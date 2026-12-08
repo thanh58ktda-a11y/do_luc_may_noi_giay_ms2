@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giám sát lực căng – Máy nối giấy sóng 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <h1>Giám sát lực căng giấy</h1>
+    <p>Máy nối giấy sóng 2 · PLC Fatek + Farwide ACS580 · chỉ đọc Modbus</p>
+  </div>
+  <div class="pills" id="pills" aria-live="polite"></div>
+</header>
+
+<main>
+  <div class="tiles" id="tiles" aria-label="Giá trị hiện tại"></div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Cảnh báo</h2>
+      <span class="muted" id="alerts-count"></span>
+    </div>
+    <ul class="alerts" id="alerts"><li class="empty">Đang chờ dữ liệu…</li></ul>
+  </section>
+
+  <section class="panel" id="window-panel" hidden>
+    <div class="panel-head">
+      <h2 id="window-title">Xem lại thời điểm nối</h2>
+      <button class="btn ghost" id="view-now" type="button">Về hiện tại</button>
+    </div>
+    <div id="window-body"></div>
+  </section>
+
+  <section class="charts" aria-label="Diễn biến theo thời gian">
+    <figure class="panel">
+      <figcaption>
+        <h2>Vị trí xe con</h2>
+        <span class="muted">count (R500) · lượng giấy dự trữ</span>
+      </figcaption>
+      <div class="canvas-wrap"><canvas id="chart-dancer" role="img" aria-label="Vị trí xe con theo thời gian"></canvas></div>
+    </figure>
+
+    <figure class="panel">
+      <figcaption>
+        <h2>Lực căng đặt</h2>
+        <span class="muted">% (R3820) · trần HMI 50 %</span>
+      </figcaption>
+      <div class="canvas-wrap"><canvas id="chart-torque" role="img" aria-label="Mô-men thực tế servo theo thời gian"></canvas></div>
+    </figure>
+
+    <figure class="panel">
+      <figcaption>
+        <h2>Phanh A / B (ngõ ra analog)</h2>
+        <span class="muted">count · 8191 = 10 V</span>
+      </figcaption>
+      <div class="canvas-wrap"><canvas id="chart-brake" role="img" aria-label="Ngõ ra phanh trạm A và B theo thời gian"></canvas></div>
+    </figure>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Nhật ký sự kiện</h2>
+      <span class="muted">ghi dày 20 mẫu/giây quanh sự kiện</span>
+    </div>
+    <div class="row">
+      <button class="btn" data-kind="splice" type="button">Ghi lần nối</button>
+      <button class="btn danger" data-kind="break" type="button">Ghi đứt giấy</button>
+      <input id="ev-note" type="text" placeholder="Ghi chú (không bắt buộc)" maxlength="200">
+    </div>
+    <ul class="events" id="events"><li class="empty">Chưa có sự kiện</li></ul>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Bảng dữ liệu</h2>
+      <button class="btn ghost" id="table-toggle" type="button" aria-expanded="false" aria-controls="table-wrap">Hiện</button>
+    </div>
+    <div class="table-wrap" id="table-wrap" hidden>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Thời gian</th>
+            <th scope="col">Tốc độ (m/ph)</th>
+            <th scope="col">Xe con (count)</th>
+            <th scope="col">Lực căng (%)</th>
+            <th scope="col">Phanh A / B (count)</th>
+            <th scope="col">VL Out</th>
+            <th scope="col">PID Out</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot muted">
+    Địa chỉ Modbus lấy từ <code>config/tags.json</code> và cần đối chiếu tại máy (xem mục [chưa xác nhận] trong hồ sơ thiết bị).
+  </p>
+</main>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

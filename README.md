@@ -1,0 +1,105 @@
+# Giám sát lực căng – Máy nối giấy sóng 2
+
+Hệ thống đọc **chỉ đọc** dữ liệu máy nối giấy qua Modbus TCP (PLC Fatek + biến tần
+Farwide ACS580), ghi vào **MySQL**, và hiển thị dashboard chẩn đoán nguyên nhân
+đứt giấy / xe con bị kéo hết về.
+
+- `backend/` – API FastAPI + bộ thu thập Modbus nền
+- `frontend/` – dashboard tĩnh (HTML/CSS/JS + Chart.js đóng gói sẵn, chạy offline)
+- `config/tags.json` – bảng địa chỉ Modbus + ngưỡng cảnh báo (sửa ở đây, không cần sửa code)
+- `.env` – cấu hình MySQL và IP thiết bị
+
+## 1. Yêu cầu
+
+- Python **3.11+** (máy hiện chưa có `python` trong PATH; có thể dùng `uv python install 3.12`)
+- MySQL 8.x (ứng dụng tự tạo database nếu tài khoản có quyền `CREATE`)
+
+## 2. Cài đặt
+
+```powershell
+cd d:\Noi_giay_may_song2
+
+uv venv .venv
+uv pip install -r backend/requirements.txt
+```
+
+Hoặc với pip thường:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r backend/requirements.txt
+```
+
+## 3. Cấu hình `.env`
+
+```ini
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=mat_khau
+DB_NAME=paper_tension
+
+PLC_IP=192.168.111.13
+PLC_PORT=502
+
+# auto = mô phỏng khi không kết nối được thiết bị | on | off
+SIMULATE=auto
+```
+
+- Ứng dụng tự chạy `CREATE DATABASE IF NOT EXISTS paper_tension` rồi tạo bảng `samples`, `events`.
+- Khi `SIMULATE=auto` và chưa nối được PLC/biến tần, dashboard hiện dữ liệu **mô phỏng**
+  (gắn nhãn "mô phỏng" rõ ràng, cột `samples.sim = 1`) để kiểm tra giao diện trước.
+
+## 4. Chạy
+
+```powershell
+.venv\Scripts\activate
+uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
+```
+
+Mở <http://localhost:8000> — API docs ở <http://localhost:8000/docs>.
+
+Mở từ máy khác trong nhà máy: `http://<IP-máy-chủ>:8000` (mở firewall cổng 8000).
+
+## 5. API
+
+| Endpoint | Ý nghĩa |
+|---|---|
+| `GET /api/health` | Trạng thái MySQL, PLC, biến tần, chế độ burst |
+| `GET /api/live` | Mẫu mới nhất + cảnh báo chẩn đoán |
+| `GET /api/samples?minutes=15` | Chuỗi thời gian (tự giảm mẫu cho biểu đồ) |
+| `GET /api/stats?hours=24` | KPI: mô-men đỉnh, số mẫu xe con cạn, tỷ lệ nối/đứt |
+| `GET/POST /api/events` | Sự kiện `splice` / `break` / `note`; POST sẽ kích hoạt ghi dày |
+| `GET /api/tags` | Bảng địa chỉ và ngưỡng đang dùng |
+
+## 6. Nhịp lấy mẫu (theo hồ sơ thiết bị)
+
+- Luôn đọc Modbus **20 lần/giây** vào bộ đệm vòng 60 giây.
+- Ghi MySQL **1 lần/giây** khi chạy bình thường.
+- Khi bấm "Ghi lần nối" / "Ghi đứt giấy": ghi **20 lần/giây** cho **10 giây trước**
+  (lấy từ bộ đệm) và **15 giây sau** sự kiện. Cột `is_burst = 1` đánh dấu các mẫu này.
+
+## 7. Bản đồ Modbus (đã kiểm chứng trên máy 08/12/2026)
+
+Xem chi tiết ở [docs/plc-map.md](docs/plc-map.md) — đã đối chiếu trực tiếp với chương trình
+PLC (file comment WinProladder) và màn hình HMI Weintek:
+
+- `R` → holding (địa chỉ = số R); `D` → holding (6000 + số D); `X` → **coil** (1000 + số X);
+  `M` → coil (2000 + số M). PLC trả lời mọi unit id.
+- Các ô HMI: Tốc độ `R114`, Vị trí `R500`, Đường kính `R1004`, Scale ĐK `D1020`,
+  Lực căng % `R3820`, Kp `R510`, P Out `R520`, R/Rmax `R524`, PID Out `R528`,
+  Phanh Max `R540`/`R640`, Base Out `R544`, VL Out `R554`.
+- Ngõ ra analog: phanh A/B `R3904`/`R3905`, mô-men→AI2 `R3906`, giới hạn tốc độ→AI1 `R3907`
+  (thang **8191 = 10 V**).
+- **X10 (coil 1010) = tín hiệu bắt đầu nối giấy** → phần mềm tự ghi Event("splice")
+  và lưu 20 Hz từ 10 giây trước tới 15 giây sau; bấm "Xem lực" trên dashboard để tra cứu.
+- Biến tần Farwide: **tạm tắt** (`"enabled": false` trong [config/tags.json](config/tags.json))
+  vì địa chỉ Modbus của hãng chưa có — trước đây đọc unit 2 trả về chính thanh ghi PLC.
+
+
+## 8. An toàn
+
+- Chương trình **chỉ đọc** (read holding/input registers), không ghi coil/register nào.
+- Không nạp (download) chương trình xuống PLC/HMI. Sao lưu trước khi thao tác tại máy.
+- `SIMULATE=off` khi đưa vào vận hành thật để không lẫn dữ liệu mô phỏng.
