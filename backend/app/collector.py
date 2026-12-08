@@ -1,14 +1,18 @@
-"""Vòng thu thập: đọc PLC 20 lần/giây, ghi MySQL 1 lần/giây,
-và 20 lần/giây trong 10 giây trước + 15 giây sau mỗi lần nối giấy (X10).
+"""Vòng thu thập: đọc PLC 20 lần/giây (dashboard trực tiếp, bắt X10).
+
+Lưu MySQL: chạy bình thường 1 mẫu / save_period_s (3 s); khi X10 lên 1 thì
+1 mẫu / burst_period_s (1 s) trong burst_post_s (30 s) kể từ X10 — cấu hình ở
+config/tags.json. Bấm tay Nối/Đứt trên dashboard chỉ ghi sự kiện, không ghi dày.
 
 X10 = 1 → tự tạo Event(kind="splice") trong bảng events, không cần bấm tay.
+
+Không có chế độ mô phỏng (anh Dũng bỏ 08/12/2026): mất PLC thì số để trống,
+dashboard hiện "—" và cảnh báo mất kết nối, không lưu gì vào DB.
 """
 
 from __future__ import annotations
 
 import logging
-import math
-import random
 import threading
 import time
 from collections import deque
@@ -17,7 +21,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import insert
 
-from .analysis import DIGITAL_KEYS, SIGNAL_KEYS, evaluate
+from .analysis import AUTO_NOTE_PREFIX, DIGITAL_KEYS, SIGNAL_KEYS, evaluate
 from .buffer import JsonBuffer
 from .config import Settings
 from .db import Session, init_db
@@ -26,6 +30,12 @@ from .modbus_client import ModbusDevice
 from .tags import TagConfig
 
 log = logging.getLogger(__name__)
+
+PROBE_OFFLINE_S = 2.0  # mất PLC: thử kết nối lại mỗi 2 giây
+
+# Tên tag trong config/tags.json (đặt theo ngõ vào PLC) → khóa tín hiệu dùng trong
+# code/DB. Thiếu ánh xạ này thì X10/X6/X9 đọc được nhưng bị bỏ (splice_sig luôn rỗng).
+TAG_ALIASES = {"x10_splice": "splice_sig", "x6_left": "at_left", "x9_right": "at_right"}
 
 
 @dataclass
@@ -63,7 +73,6 @@ class Collector:
         self._last_slow = 0.0
         self._last_db_err = 0.0
         self._fails = {name: 0 for name in self.devices}
-        self._simulating = False
         self._probe_after = 0.0
         self._prev_splice: bool | None = None
         self.last_splice: dict | None = None
@@ -82,13 +91,18 @@ class Collector:
             self._flush_locked()
 
     def trigger_burst(self, seconds: float | None = None) -> int:
-        """Ghi dày quanh sự kiện: đẩy các mẫu 10 giây trước vào hàng đợi ghi."""
+        """Ghi dày sau X10 (burst_post_s giây); burst_pre_s > 0 thì kèm các mẫu trước đó."""
         seconds = seconds if seconds is not None else self.cfg.burst_post_s
         cutoff = datetime.now() - timedelta(seconds=self.cfg.burst_pre_s)
         with self._lock:
             self._burst_until = max(self._burst_until, time.monotonic() + seconds)
+            self._last_slow = float("-inf")  # lưu ngay mẫu tại lúc X10
             queued = 0
+            if self.cfg.burst_pre_s <= 0:
+                return 0
             for item in self.ring:
+                if item.row.get("sim") or not item.row.get("ok"):
+                    continue  # chỉ ghi dày số PLC thật
                 if not item.saved and item.row["ts"] >= cutoff:
                     item.saved = True
                     self._pending.append({**item.row, "is_burst": True})
@@ -118,11 +132,12 @@ class Collector:
         ts = datetime.now()
         values: dict = {k: None for k in (*SIGNAL_KEYS, *DIGITAL_KEYS)}
         ok_any = False
-        mode = self.settings.simulate.lower()
         mono = time.monotonic()
 
-        # Đang mô phỏng thì chỉ dò lại thiết bị mỗi 5 giây (tránh chặn vòng đọc).
-        if mode != "on" and mono >= self._probe_after:
+        # Mất PLC (≥ 3 lần lỗi liên tiếp) thì chỉ dò lại mỗi PROBE_OFFLINE_S giây:
+        # mỗi lần dò có thể chặn vài giây (timeout kết nối), và các tick giữa hai
+        # lần dò để trống số (ok = False) — dashboard hiện "—", không lưu DB.
+        if mono >= self._probe_after:
             for name, dev in self.devices.items():
                 vals, ok = dev.read()
                 status = self.status[name]
@@ -131,47 +146,47 @@ class Collector:
                     status["last_ok"] = ts.isoformat(timespec="seconds")
                     status["error"] = ""
                     self._fails[name] = 0
-                    values.update({k: v for k, v in vals.items() if k in values})
+                    for k, v in vals.items():
+                        k = TAG_ALIASES.get(k, k)
+                        if k in values:
+                            values[k] = v
                     ok_any = True
                 else:
                     self._fails[name] += 1
                     status["error"] = dev.last_error
-
-        sim = mode == "on" or (
-            mode != "off"
-            and not ok_any
-            and bool(self.devices)
-            and (self._simulating or all(f >= 3 for f in self._fails.values()))
-        )
-        if sim:
-            self._simulating = True
-            values.update(self._simulate(ts.timestamp()))
-            if mode != "on":
-                self._probe_after = mono + 5.0
-        elif ok_any:
-            self._simulating = False
-            self._probe_after = 0.0
+            if ok_any or not self.devices:
+                self._probe_after = 0.0
+            elif all(f >= 3 for f in self._fails.values()):
+                # Tính từ lúc đọc xong (đọc lỗi có thể mất vài giây timeout).
+                self._probe_after = time.monotonic() + PROBE_OFFLINE_S
 
         row = {"ts": ts, **{k: values.get(k) for k in (*SIGNAL_KEYS, *DIGITAL_KEYS)},
-               "ok": ok_any, "sim": sim}
+               "ok": ok_any, "sim": False}
         alerts = evaluate(row, self.cfg.thresholds)
 
-        # X10 lên 1 = bắt đầu nối giấy.
-        splice = bool(values.get("splice_sig"))
-        if splice and self._prev_splice is False:
-            self.last_splice = {"ts": ts, **{k: row.get(k) for k in SIGNAL_KEYS}}
-            self._queue_event("splice", "Tự động: X10 = 1 (tín hiệu nối giấy)")
-            self.trigger_burst()
-            alerts.append(
-                {"level": "info", "code": "splice_start", "text": "Bắt đầu nối giấy – ghi dày 20 Hz"}
-            )
-        self._prev_splice = splice
+        # X10 lên 1 = bắt đầu nối giấy. Mất PLC thì quên trạng thái trước để khi
+        # kết nối lại không sinh sườn lên giả.
+        if ok_any:
+            splice = bool(values.get("splice_sig"))
+            if splice and self._prev_splice is False:
+                self.last_splice = {"ts": ts, **{k: row.get(k) for k in SIGNAL_KEYS}}
+                self._queue_event("splice", f"{AUTO_NOTE_PREFIX} X10 = 1 (tín hiệu nối giấy)")
+                self.trigger_burst()
+                alerts.append(
+                    {"level": "info", "code": "splice_start", "text": (f"Bắt đầu nối giấy – ghi dày {self.cfg.burst_period_s * 1000:.0f} ms/mẫu "
+                             f"trong {self.cfg.burst_post_s:.0f} s")}
+                )
+            self._prev_splice = splice
+        else:
+            self._prev_splice = None
 
         with self._lock:
             item = _Item(row)
             self.ring.append(item)
             burst = mono < self._burst_until
-            if (ok_any or sim) and (burst or mono - self._last_slow >= 1.0):
+            # Chỉ lưu khi đọc được PLC; mất PLC thì không có gì để lưu.
+            period = self.cfg.burst_period_s if burst else self.cfg.save_period_s
+            if ok_any and mono - self._last_slow >= period - 1e-6:
                 self._last_slow = mono
                 item.saved = True
                 self._pending.append({**row, "is_burst": burst})
@@ -226,46 +241,3 @@ class Collector:
                 self.buffer.add_samples(rows)
             for ev in events:
                 self.buffer.add_event(ev["kind"], ev["ts"], ev["note"])
-
-    # -------------------------------------------------------------- simulate
-    def _simulate(self, t: float) -> dict:
-        """Dữ liệu mô phỏng có chu kỳ cạn kho → nối (X10) → hồi."""
-        cycle = 90.0
-        p = t % cycle
-        splice = p < 3.0
-        speed = 180 + 35 * math.sin(t / 30) + random.uniform(-2, 2)
-        ratio = 72 + 6 * math.sin(t / 45)
-        base = 1000 * ratio / 100
-        if p < 75:
-            dancer = 3200 - (p / 75) * 1700
-        else:
-            dancer = 1500 + ((p - 75) / 15) * 1700
-        torque_pct = 18 + 10 * (1 - dancer / 3400) + random.uniform(-0.5, 0.5)
-        p_out = max(0.0, (1700 - dancer) * 0.6)
-        pid_out = p_out * ratio / 100
-        out_vl = base + pid_out
-        torque_ao = torque_pct * 80
-        return {
-            "speed_mpm": round(speed),
-            "speed_raw": round(speed * 24),
-            "dancer_pos": round(dancer),
-            "diameter_mm": round(880 - (t % 600) * 0.05),
-            "dia_scale": 154,
-            "torque_pct": round(torque_pct),
-            "kp": 500,
-            "p_out": round(p_out),
-            "p_ratio": round(ratio),
-            "pid_out": round(pid_out),
-            "base_max": 1000,
-            "base_out": round(base),
-            "out_vl": 4096 if splice else round(out_vl),
-            "brake_a": 4096 if splice else round(out_vl),
-            "brake_b": round(3839 + random.uniform(-20, 20)),
-            "torque_ao": 4000 if splice else round(torque_ao),
-            "speed_ao": 1100,
-            "splice_sig": splice,
-            "at_left": dancer <= 1500,
-            "at_right": dancer >= 3300,
-            "run": not splice,
-            "auto_mode": True,
-        }

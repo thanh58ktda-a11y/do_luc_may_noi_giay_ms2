@@ -1,7 +1,9 @@
 {
   "poll_hz": 20,
-  "burst_pre_s": 10,
-  "burst_post_s": 15,
+  "burst_pre_s": 0,
+  "burst_post_s": 30,
+  "save_period_s": 3,
+  "burst_period_s": 0.5,
   "thresholds": {
     "dancer_min": 1500,
     "dancer_max": 3300,

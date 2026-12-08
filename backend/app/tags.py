@@ -56,6 +56,8 @@ class TagConfig:
     poll_hz: int
     burst_pre_s: float
     burst_post_s: float
+    save_period_s: float  # chạy bình thường: lưu DB 1 mẫu / save_period_s giây
+    burst_period_s: float  # sau X10: lưu 1 mẫu / burst_period_s giây trong burst_post_s giây
     thresholds: dict[str, float]
     devices: dict[str, DeviceSpec]
 
@@ -96,8 +98,10 @@ def load_config() -> TagConfig:
     thresholds = {**DEFAULT_THRESHOLDS, **raw.get("thresholds", {})}
     return TagConfig(
         poll_hz=max(1, int(raw.get("poll_hz", 20))),
-        burst_pre_s=float(raw.get("burst_pre_s", 10)),
-        burst_post_s=float(raw.get("burst_post_s", 15)),
+        burst_pre_s=float(raw.get("burst_pre_s", 0)),
+        burst_post_s=float(raw.get("burst_post_s", 30)),
+        save_period_s=max(0.05, float(raw.get("save_period_s", 3))),
+        burst_period_s=max(0.05, float(raw.get("burst_period_s", 0.5))),
         thresholds={k: float(v) for k, v in thresholds.items()},
         devices=devices,
     )

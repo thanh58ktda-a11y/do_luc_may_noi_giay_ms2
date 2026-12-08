@@ -33,8 +33,6 @@ class Settings(BaseSettings):
     plc_port: int = 502
 
     tags_file: str = "config/tags.json"
-    # auto = mô phỏng khi mất kết nối | on = luôn mô phỏng | off = chỉ dùng dữ liệu thật
-    simulate: str = "auto"
 
     # Bộ đệm JSON khi chưa có MySQL: giữ dữ liệu bao nhiêu giờ
     buffer_hours: float = 2.0

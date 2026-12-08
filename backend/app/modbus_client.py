@@ -10,6 +10,7 @@ Bản đồ đã kiểm chứng trên máy ngày 08/12/2026:
 
 from __future__ import annotations
 
+import socket
 import struct
 
 from pymodbus.client import ModbusTcpClient
@@ -66,8 +67,11 @@ class ModbusDevice:
     def __init__(self, spec: DeviceSpec):
         self.spec = spec
         self.last_error = ""
-        self.client = ModbusTcpClient(
-            spec.host, port=spec.port, timeout=spec.timeout, retries=0
+        self.client = self._new_client()
+
+    def _new_client(self) -> ModbusTcpClient:
+        return ModbusTcpClient(
+            self.spec.host, port=self.spec.port, timeout=self.spec.timeout, retries=0
         )
 
     def close(self) -> None:
@@ -76,11 +80,42 @@ class ModbusDevice:
         except Exception:
             pass
 
+    def reset(self) -> None:
+        """Bỏ hẳn client cũ, tạo client mới.
+
+        Chỉ close() rồi connect() lại trên cùng đối tượng pymodbus thì có lúc
+        kẹt mãi ở "No response received" dù PLC vẫn trả lời bình thường
+        (gặp ngày 08/12/2026: kẹt từ 15:27, client mới thì đọc được ngay).
+        """
+        self.close()
+        self.client = self._new_client()
+
+    def _connect(self) -> None:
+        """Tự mở socket TCP cho client pymodbus, thử tối đa 2 lần.
+
+        Không dùng ModbusTcpClient.connect(): hàm đó nuốt lỗi (chỉ trả False), và
+        ngày 08/12/2026 backend chạy lâu có lúc lần mở đầu tiên thất bại mãi trong
+        khi một socket mở ngay sau đó lại được. pymodbus chỉ cần `client.socket`
+        là socket đã kết nối (giống hệt cách connect() của nó làm).
+        """
+        last: OSError | None = None
+        for _ in range(2):
+            try:
+                self.client.socket = socket.create_connection(
+                    (self.spec.host, self.spec.port), timeout=self.spec.timeout
+                )
+                return
+            except OSError as exc:
+                last = exc
+        raise ConnectionError(
+            f"không mở được {self.spec.host}:{self.spec.port} ({type(last).__name__}: {last})"
+        )
+
     def read(self) -> tuple[dict[str, float | bool | None], bool]:
         values: dict[str, float | bool | None] = {k: None for k in self.spec.all_tags}
         try:
-            if not self.client.connected and not self.client.connect():
-                raise ConnectionError(f"không mở được {self.spec.host}:{self.spec.port}")
+            if not self.client.connected:
+                self._connect()
 
             for tags, read_fn in (
                 (self.spec.holding, self.client.read_holding_registers),
@@ -110,5 +145,5 @@ class ModbusDevice:
             return values, True
         except Exception as exc:
             self.last_error = f"{type(exc).__name__}: {exc}"
-            self.close()
+            self.reset()
             return values, False

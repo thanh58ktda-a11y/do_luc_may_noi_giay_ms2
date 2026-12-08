@@ -35,13 +35,12 @@ async def lifespan(app: FastAPI):
     buffer.start()
     set_collector(collector)
     log.info(
-        "Thu thập %d Hz · thiết bị: %s · MySQL: %s (bộ đệm JSON giữ %.0f giờ: %s) · mô phỏng: %s",
+        "Thu thập %d Hz · thiết bị: %s · MySQL: %s (bộ đệm JSON giữ %.0f giờ: %s)",
         cfg.poll_hz,
         ", ".join(f"{d.name}@{d.host}:{d.port}/#{d.unit_id}" for d in cfg.devices.values()),
         "OK" if db_ok else "KHÔNG kết nối",
         settings.buffer_hours,
         settings.buffer_path,
-        settings.simulate,
     )
     yield
     collector.stop()

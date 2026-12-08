@@ -25,6 +25,14 @@
   <div id="tab-live">
   <div class="tiles" id="tiles" aria-label="Giá trị hiện tại"></div>
 
+  <section class="ao-row" aria-labelledby="ao-title">
+    <div class="ao-head">
+      <h2 id="ao-title">Tín hiệu điều khiển lực (analog 0–10 V)</h2>
+      <span class="muted">PLC → van phanh / biến tần lô dancer · 8191 count = 10 V</span>
+    </div>
+    <div class="tiles" id="tiles-ao" aria-label="Tín hiệu analog hiện tại"></div>
+  </section>
+
   <section class="panel">
     <div class="panel-head">
       <h2>Cảnh báo</h2>
@@ -52,18 +60,34 @@
 
     <figure class="panel">
       <figcaption>
-        <h2>Lực căng đặt</h2>
-        <span class="muted">% (R3820) · trần HMI 50 %</span>
+        <h2>Tốc độ máy &amp; đường kính cuộn</h2>
+        <span class="muted">m/phút (R114, trục trái) · mm (R1004, trục phải) · cuộn nhỏ dần → phải giảm phanh</span>
       </figcaption>
-      <div class="canvas-wrap"><canvas id="chart-torque" role="img" aria-label="Mô-men thực tế servo theo thời gian"></canvas></div>
+      <div class="canvas-wrap"><canvas id="chart-speed" role="img" aria-label="Tốc độ máy và đường kính cuộn theo thời gian"></canvas></div>
     </figure>
 
     <figure class="panel">
       <figcaption>
-        <h2>Phanh A / B (ngõ ra analog)</h2>
-        <span class="muted">count · 8191 = 10 V</span>
+        <h2>Thành phần lệnh phanh A</h2>
+        <span class="muted">count · VL Out (R554) = Base (R544, theo đường kính) + PID (R528, theo vị trí xe con) → R3904</span>
       </figcaption>
-      <div class="canvas-wrap"><canvas id="chart-brake" role="img" aria-label="Ngõ ra phanh trạm A và B theo thời gian"></canvas></div>
+      <div class="canvas-wrap"><canvas id="chart-brake-parts" role="img" aria-label="Base Out, PID Output và VL Out của phanh A theo thời gian"></canvas></div>
+    </figure>
+
+    <figure class="panel">
+      <figcaption>
+        <h2>Lực phanh A / B</h2>
+        <span class="muted">V · R3904/R3905 → van tỷ lệ · 8191 count = 10 V</span>
+      </figcaption>
+      <div class="canvas-wrap"><canvas id="chart-brake" role="img" aria-label="Điện áp lệnh phanh A và phanh B theo thời gian"></canvas></div>
+    </figure>
+
+    <figure class="panel">
+      <figcaption>
+        <h2>Biến tần lô dancer: mô-men AI2 / giới hạn tốc độ AI1</h2>
+        <span class="muted">V · R3906 → AI2, R3907 → AI1 · 8191 count = 10 V</span>
+      </figcaption>
+      <div class="canvas-wrap"><canvas id="chart-ao" role="img" aria-label="Điện áp lệnh mô-men AI2 và giới hạn tốc độ AI1 theo thời gian"></canvas></div>
     </figure>
   </section>
 
@@ -81,7 +105,7 @@
   <section class="panel">
     <div class="panel-head">
       <h2>Nhật ký sự kiện</h2>
-      <span class="muted">ghi dày 20 mẫu/giây quanh sự kiện</span>
+      <span class="muted">ghi dày 500 ms/mẫu trong 30 s sau X10</span>
     </div>
     <div class="row">
       <button class="btn" data-kind="splice" type="button">Ghi lần nối</button>

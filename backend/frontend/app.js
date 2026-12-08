@@ -8,6 +8,8 @@ const GRID = css("--grid");
 const AXIS = css("--axis");
 const S1 = css("--series-1");
 const S2 = css("--series-2");
+const S3 = css("--series-3");
+const S4 = css("--series-4");
 const INK = css("--text-primary");
 const SURFACE = css("--surface-1");
 
@@ -20,6 +22,30 @@ const fmt = (v, d = 1) =>
   v === null || v === undefined || Number.isNaN(Number(v)) ? "—" : Number(v).toFixed(d);
 const timeOf = (iso) => new Date(iso).toLocaleTimeString("vi-VN", { hour12: false });
 const pctOf = (v) => (v === null || v === undefined ? "—" : ((v / AO_FULL) * 100).toFixed(1));
+// count ngõ ra analog → điện áp (V). Thang 8191 = 10 V.
+const voltOf = (v) => (v === null || v === undefined ? null : (v / AO_FULL) * 10);
+// Mô-men: 100 % = 8191 = 10 V ≈ 40 Nm động cơ; tại xe con × tỉ số 9,73 × hiệu suất 0,95.
+const MOTOR_NM_FULL = 40;
+const DANCER_RATIO = 9.73 * 0.95;
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// Nhãn dữ liệu của sự kiện (API trả data: real | sim | none).
+const DATA_TAG = { sim: "mô phỏng", none: "không dữ liệu" };
+const dataTag = (e) =>
+  DATA_TAG[e.data] ? `<span class="tag data-${e.data}" title="Quanh sự kiện không có số PLC thật">${DATA_TAG[e.data]}</span>` : "";
+
+// Dải cảnh báo khi cửa sổ phân tích không phải toàn số PLC thật.
+function qualityBanner(q) {
+  if (!q || q.verdict === "real") return "";
+  const text = {
+    sim_only: `Toàn bộ ${q.total} mẫu quanh sự kiện là dữ liệu MÔ PHỎNG (mất PLC) — không dùng để kết luận.`,
+    no_data: "Không có dữ liệu PLC quanh sự kiện — không dùng để kết luận.",
+    mixed: `Có ${q.total - q.real} mẫu mô phỏng/lỗi trong ${q.total} mẫu — đã bỏ ra, chỉ phân tích ${q.real} mẫu PLC thật.`,
+  }[q.verdict];
+  return `<div class="dq-warn ${q.verdict}" role="alert">${text || ""}</div>`;
+}
+const kindWord = (k) => (k === "break" ? "lần đứt" : k === "splice" ? "lần nối" : "sự kiện");
 
 async function getJSON(url) {
   const res = await fetch(url, { cache: "no-store" });
@@ -96,37 +122,93 @@ const dancerChart = new Chart($("#chart-dancer"), {
   options: baseOptions("count"),
 });
 
-const torqueChart = new Chart($("#chart-torque"), {
+// Tốc độ máy (trục trái) và đường kính cuộn (trục phải): hai yếu tố ảnh hưởng lực phanh.
+const speedChart = new Chart($("#chart-speed"), {
   type: "line",
   data: {
     labels: [],
     datasets: [
-      { label: "Lực căng đặt (%)", data: [], borderColor: S2, backgroundColor: S2 },
+      { label: "Tốc độ máy (m/phút)", data: [], borderColor: S1, backgroundColor: S1, yAxisID: "y" },
       {
-        label: "Trần HMI (%)",
+        label: "Đường kính cuộn (mm)",
         data: [],
-        borderColor: INK2,
-        borderDash: [5, 4],
-        borderWidth: 1.5,
-        pointRadius: 0,
-        pointHitRadius: 0,
+        borderColor: S2,
+        backgroundColor: S2,
+        borderDash: [6, 3],
+        yAxisID: "y2",
       },
     ],
   },
-  options: baseOptions("%"),
+  options: (() => {
+    const o = baseOptions("m/phút");
+    o.scales.y.min = 0;
+    o.scales.y2 = {
+      position: "right",
+      min: 0,
+      grace: "5%",
+      title: { display: true, text: "mm", color: INK2, font: { size: 11 } },
+      ticks: { color: INK2, font: { size: 11 } },
+      grid: { drawOnChartArea: false },
+      border: { color: AXIS },
+    };
+    o.plugins.tooltip.callbacks.label = (c) => `${c.dataset.label}: ${fmt(c.parsed.y, 0)}`;
+    return o;
+  })(),
 });
 
-const brakeChart = new Chart($("#chart-brake"), {
+// Lệnh phanh A tách thành phần: VL Out = Base Out (bù đường kính) + PID (sửa theo vị trí).
+const brakePartsChart = new Chart($("#chart-brake-parts"), {
   type: "line",
   data: {
     labels: [],
     datasets: [
-      { label: "Phanh A (count)", data: [], borderColor: S1, backgroundColor: S1 },
-      { label: "Phanh B (count)", data: [], borderColor: S2, backgroundColor: S2 },
+      { label: "VL Out → phanh A", data: [], borderColor: S1, backgroundColor: S1 },
+      { label: "Base Out (theo đường kính)", data: [], borderColor: S3, backgroundColor: S3, borderDash: [6, 3] },
+      { label: "PID Output (theo vị trí)", data: [], borderColor: S4, backgroundColor: S4 },
     ],
   },
-  options: baseOptions("count"),
+  options: (() => {
+    const o = baseOptions("count");
+    o.plugins.tooltip.callbacks.label = (c) => `${c.dataset.label}: ${fmt(c.parsed.y, 0)}`;
+    return o;
+  })(),
 });
+
+// Biểu đồ điện áp ngõ ra analog (0–10 V). Số > 8191 count (vd R3906 âm đọc thành
+// 65535) được ghim ở mép trên V_TOP và đánh dấu "ngoài dải"; tooltip hiện giá trị thật.
+const V_TOP = 10.5;
+const clampV = (v) => (v === null || v === undefined ? null : Math.min(Math.max(v, 0), V_TOP));
+
+function voltChart(canvas, lines) {
+  const o = baseOptions("V");
+  o.scales.y.min = 0;
+  o.scales.y.max = V_TOP;
+  o.scales.y.grace = 0;
+  o.scales.y.afterBuildTicks = (axis) => {
+    axis.ticks = [0, 2, 4, 6, 8, 10].map((value) => ({ value }));
+  };
+  o.plugins.tooltip.callbacks.label = (c) => {
+    if (c.dataset.outRange) return `${c.dataset.label}: xem ô số`;
+    const real = c.dataset.realV ? c.dataset.realV[c.dataIndex] : c.parsed.y;
+    return `${c.dataset.label}: ${fmt(real, 2)} V`;
+  };
+  return new Chart(canvas, {
+    type: "line",
+    // monotone: không vẽ vọt quá giá trị thật (vd phanh 10 V không thành 10,2 V)
+    data: { labels: [], datasets: lines.map((l) => ({ data: [], backgroundColor: l.borderColor, cubicInterpolationMode: "monotone", ...l })) },
+    options: o,
+  });
+}
+
+const brakeChart = voltChart($("#chart-brake"), [
+  { label: "Phanh A → van (V)", borderColor: S1 },
+  { label: "Phanh B → van (V)", borderColor: S2 },
+]);
+
+const aoChart = voltChart($("#chart-ao"), [
+  { label: "Mô-men dancer → AI2 (V)", borderColor: S3 },
+  { label: "Giới hạn tốc độ → AI1 (V)", borderColor: S4, borderDash: [6, 3] },
+]);
 
 function setData(chart, labels, series) {
   chart.data.labels = labels;
@@ -149,45 +231,122 @@ function addAnomalyDataset(chart, label) {
   });
 }
 addAnomalyDataset(dancerChart, "Bất thường (vị trí)");
-addAnomalyDataset(torqueChart, "Bất thường (lực căng)");
+addAnomalyDataset(speedChart, "Bất thường (tốc độ)");
+addAnomalyDataset(brakePartsChart, "Bất thường (PID)");
 addAnomalyDataset(brakeChart, "Bất thường (phanh)");
+addAnomalyDataset(aoChart, "Bất thường (AI1/AI2)");
+
+for (const chart of [brakeChart, aoChart]) {
+  chart.data.datasets.push({
+    label: "Ngoài dải 0–10 V",
+    data: [],
+    outRange: true,
+    borderColor: css("--critical"),
+    backgroundColor: css("--critical"),
+    pointRadius: 5,
+    pointStyle: "triangle",
+    showLine: false,
+  });
+}
+
+// Điểm bất thường đặt lên đúng đường tín hiệu theo mã quy tắc (analysis.detect_anomalies).
+const RULE_KEY = {
+  brake_sat_A: "brake_a",
+  brake_jump: "brake_a",
+  brake_clamp_long_A: "brake_a",
+  brake_clamp_long_B: "brake_b",
+  pid_reset: "pid_out",
+  speed_zero: "speed_mpm",
+  speed_drop: "speed_mpm",
+  brake_sat_B: "brake_b",
+  torque_high: "torque_ao",
+  torque_jump: "torque_ao",
+  speed_limit_zero: "speed_ao",
+};
+const ruleKey = (a) => RULE_KEY[a.rule] || "dancer_pos";
+
+// Một biểu đồ điện áp: các đường (đã ghim 0–V_TOP), điểm bất thường, điểm ngoài dải.
+function setVoltData(chart, labels, pts, keys, marks) {
+  const real = keys.map((k) => pts.map((p) => voltOf(p[k])));
+  const out = pts.map((_, i) => (real.some((a) => a[i] !== null && (a[i] < 0 || a[i] > 10 + 1e-9)) ? V_TOP : null));
+  const markV = marks ? marks.map(voltOf) : null;
+  chart.data.datasets.forEach((ds, i) => {
+    ds.realV = i < keys.length ? real[i] : i === keys.length ? markV : null;
+  });
+  setData(chart, labels, [...real.map((a) => a.map(clampV)), markV ? markV.map(clampV) : null, out]);
+}
 
 function drawSamples(pts, anomalies = []) {
   const labels = pts.map((p) => timeOf(p.ts));
-  const idx = new Map(pts.map((p, i) => [p.ts, i]));
-  const mark = (key) => {
+  // Cột ts trong DB chỉ lưu tới giây → hai mẫu 500 ms có thể trùng ts. Giữ mọi chỉ số
+  // theo ts, rồi chọn mẫu có giá trị đúng bằng giá trị quy tắc ghi nhận (a.value).
+  const idx = new Map();
+  pts.forEach((p, i) => {
+    if (!idx.has(p.ts)) idx.set(p.ts, []);
+    idx.get(p.ts).push(i);
+  });
+  const mark = (keys) => {
+    if (!anomalies.length) return null;
     const arr = new Array(pts.length).fill(null);
     for (const a of anomalies) {
-      const i = idx.get(a.ts);
-      if (i !== undefined && pts[i][key] != null) arr[i] = pts[i][key];
+      const k = ruleKey(a);
+      const cands = idx.get(a.ts);
+      if (!cands || !keys.includes(k)) continue;
+      const i = cands.find((j) => pts[j][k] === a.value) ?? cands[cands.length - 1];
+      if (pts[i][k] != null) arr[i] = pts[i][k];
     }
     return arr;
   };
   setData(dancerChart, labels, [
     pts.map((p) => p.dancer_pos),
     labels.map(() => thresholds.dancer_min),
-    anomalies.length ? mark("dancer_pos") : null,
+    mark(["dancer_pos"]),
   ]);
-  setData(torqueChart, labels, [
-    pts.map((p) => p.torque_pct),
-    labels.map(() => thresholds.torque_pct_hmi_max),
-    anomalies.length ? mark("torque_pct") : null,
+  setData(speedChart, labels, [
+    pts.map((p) => p.speed_mpm),
+    pts.map((p) => p.diameter_mm),
+    mark(["speed_mpm"]),
   ]);
-  setData(brakeChart, labels, [
-    pts.map((p) => p.brake_a),
-    pts.map((p) => p.brake_b),
-    anomalies.length ? mark("brake_a") : null,
+  setData(brakePartsChart, labels, [
+    pts.map((p) => p.out_vl),
+    pts.map((p) => p.base_out),
+    pts.map((p) => p.pid_out),
+    mark(["pid_out"]),
   ]);
+  setVoltData(brakeChart, labels, pts, ["brake_a", "brake_b"], mark(["brake_a", "brake_b"]));
+  setVoltData(aoChart, labels, pts, ["torque_ao", "speed_ao"], mark(["torque_ao", "speed_ao"]));
 }
 
 /* ------------------------------------------------------------------- tiles */
 
-function tile(label, value, unit, sub, tone) {
+function tile(label, value, unit, sub, tone, sub2) {
   return `<div class="tile ${tone || ""}">
     <div class="label">${label}</div>
     <div class="value">${value}<small>${unit || ""}</small></div>
-    <div class="sub">${sub || ""}</div>
+    <div class="sub">${sub || ""}</div>${sub2 ? `
+    <div class="sub">${sub2}</div>` : ""}
   </div>`;
+}
+
+// Ngõ ra analog ngoài dải 0–8191 (vd R3906 âm bị đọc thành số lớn) → tô đỏ.
+const aoTone = (v) => (v != null && (v < 0 || v > AO_FULL) ? "bad" : "");
+
+function renderAoTiles(d) {
+  const tqAo = d.torque_ao;
+  const motorNm = tqAo == null ? null : (tqAo / AO_FULL) * MOTOR_NM_FULL;
+  const dancerNm = motorNm == null ? null : motorNm * DANCER_RATIO;
+  $("#tiles-ao").innerHTML = [
+    tile("Phanh A → van tỷ lệ A", fmt(voltOf(d.brake_a), 2), "V",
+      `${pctOf(d.brake_a)} % · R3904 = ${fmt(d.brake_a, 0)} cnt`, aoTone(d.brake_a),
+      `VL Out ${fmt(d.out_vl, 0)} = PID ${fmt(d.pid_out, 0)} + Base ${fmt(d.base_out, 0)}`),
+    tile("Phanh B → van tỷ lệ B", fmt(voltOf(d.brake_b), 2), "V",
+      `${pctOf(d.brake_b)} % · R3905 = ${fmt(d.brake_b, 0)} cnt`, aoTone(d.brake_b)),
+    tile("Mô-men lô dancer → AI2", fmt(voltOf(tqAo), 2), "V",
+      `${pctOf(tqAo)} % · R3906 = ${fmt(tqAo, 0)} cnt`, aoTone(tqAo),
+      `≈ ${fmt(motorNm, 1)} Nm động cơ · ≈ ${fmt(dancerNm, 0)} Nm tại xe con`),
+    tile("Giới hạn tốc độ → AI1", fmt(voltOf(d.speed_ao), 2), "V",
+      `≈ ${fmt(d.speed_ao_rpm, 0)} rpm · R3907 = ${fmt(d.speed_ao, 0)} cnt`, aoTone(d.speed_ao)),
+  ].join("");
 }
 
 function renderTiles(d) {
@@ -206,11 +365,8 @@ function renderTiles(d) {
     tile("Vị trí xe con", fmt(pos, 0), "", `R500 · ngưỡng cạn ${thresholds.dancer_min}`, posTone),
     tile("Đường kính cuộn", fmt(d.diameter_mm, 0), "mm", `R1004 · scale ${fmt(d.dia_scale, 0)}`),
     tile("Lực căng đặt", fmt(tq, 0), "%", `R3820 · trần ${thresholds.torque_pct_hmi_max}%`, tqTone),
-    tile("Phanh A", fmt(d.brake_a, 0), "cnt", `${pctOf(d.brake_a)}% thang 10 V`),
-    tile("Phanh B", fmt(d.brake_b, 0), "cnt", `${pctOf(d.brake_b)}% thang 10 V`),
-    tile("VL Out (lệnh phanh A)", fmt(d.out_vl, 0), "cnt", `PID ${fmt(d.pid_out, 0)} + Base ${fmt(d.base_out, 0)}`),
-    tile("Giới hạn tốc độ servo", fmt(d.speed_ao_rpm, 0), "rpm", `R3907 = ${fmt(d.speed_ao, 0)} cnt`),
   ].join("");
+  renderAoTiles(d);
 }
 
 /* ---------------------------------------------------------------- alerts  */
@@ -250,15 +406,25 @@ function renderPills(health, live) {
     );
   }
   if (live) {
-    items.push(pill("Dữ liệu", live.sim ? "warn" : "ok", live.sim ? "mô phỏng" : "thật"));
+    // Không còn mô phỏng: mất PLC thì báo "mất", các ô số hiện "—".
+    items.push(pill("Dữ liệu", live.ok ? "ok" : "bad", live.ok ? "thật" : "mất"));
     items.push(
       pill("Chế độ", live.auto_mode === false ? "warn" : "ok", live.auto_mode === false ? "TAY" : "TỰ ĐỘNG"),
     );
     if (live.splice_sig) items.push(pill("Nối giấy", "warn", "X10 = 1"));
-    items.push(pill("Cập nhật", "ok", timeOf(live.ts)));
+    if (live.ok) {
+      items.push(pill("Cập nhật", "ok", timeOf(live.ts)));
+    } else {
+      const lastOk = Object.values(health.devices || {})
+        .map((d) => d.last_ok)
+        .filter(Boolean)
+        .sort()
+        .pop();
+      items.push(pill("Đọc PLC lần cuối", "bad", lastOk ? lastOk.replace("T", " ") : "chưa có"));
+    }
   }
   if (health.last_splice) items.push(pill("Nối gần nhất", "ok", health.last_splice.slice(11)));
-  if (health.burst) items.push(pill("Burst", "warn", "20 Hz"));
+  if (health.burst) items.push(pill("Ghi dày", "warn", "500 ms/mẫu"));
   $("#pills").innerHTML = items.join("");
 }
 
@@ -321,10 +487,12 @@ async function openWindow(id, anomalies = null) {
     const at = w.at || {};
     const s = w.summary || {};
     $("#window-panel").hidden = false;
-    $("#window-title").textContent = `Xem lại lần nối ${w.event.ts.replace("T", " ")} · ${w.count} mẫu`;
+    $("#window-title").textContent =
+      `Xem lại ${kindWord(w.event.kind)} ${w.event.ts.replace("T", " ")} · ${w.count} mẫu PLC thật`;
     $("#window-body").innerHTML = `
+      ${qualityBanner(w.data_quality)}
       <div class="kv">
-        <div><span>Tại lúc X10 = 1</span>
+        <div><span>Tại thời điểm sự kiện</span>
           lực căng <b>${fmt(at.torque_pct, 0)} %</b> ·
           phanh A <b>${fmt(at.brake_a, 0)}</b> cnt (${pctOf(at.brake_a)} %) ·
           VL Out <b>${fmt(at.out_vl, 0)}</b> ·
@@ -335,10 +503,10 @@ async function openWindow(id, anomalies = null) {
           phanh A đỉnh <b>${fmt(s.max_brake_a, 0)}</b> cnt ·
           mô-men AO đỉnh <b>${fmt(s.max_torque_ao, 0)}</b> cnt ·
           vị trí thấp nhất <b>${fmt(s.min_dancer_pos, 0)}</b></div>
-        ${w.event.note ? `<div><span>Ghi chú</span>${w.event.note}</div>` : ""}
+        ${w.event.note ? `<div><span>Ghi chú</span>${esc(w.event.note)}</div>` : ""}
         ${w.post_check ? `<div><span>Quy trình 30 s</span>${w.post_check.text}</div>` : ""}
         ${w.summary && w.summary.dancer_hit_min
-          ? `<div><span>Bất thường</span>Xe con chạm ngưỡng cạn trong cửa sổ này</div>`
+          ? `<div><span>Bất thường</span>Xe con tụt dưới mức cạn cho phép trong cửa sổ này</div>`
           : ""}
       </div>`;
     drawSamples(w.points, anomalies || []);
@@ -368,7 +536,8 @@ async function refreshEvents() {
             (e) => `<li>
               <span class="ts">${e.ts.replace("T", " ")}</span>
               <span class="tag ${e.kind}">${KIND_LABEL[e.kind] || e.kind}</span>
-              <span class="ev-note">${e.note || ""}</span>
+              ${dataTag(e)}
+              <span class="ev-note">${esc(e.note)}</span>
               <button class="btn ghost" type="button" data-window="${e.id}">Xem lực</button>
             </li>`,
           )
@@ -384,17 +553,48 @@ $("#events").addEventListener("click", (ev) => {
   if (btn) openWindow(btn.dataset.window);
 });
 
+function evMessage(text, tone = "error") {
+  let el = $("#ev-msg");
+  if (!el) {
+    el = document.createElement("p");
+    el.id = "ev-msg";
+    el.setAttribute("role", "status");
+    $("#ev-note").closest(".row").after(el);
+  }
+  el.className = `ev-msg ${tone}`;
+  el.textContent = text;
+  el.hidden = !text;
+}
+
 document.querySelectorAll("[data-kind]").forEach((btn) => {
   btn.addEventListener("click", async () => {
+    const kind = btn.dataset.kind;
+    if (kind === "break") {
+      const now = new Date().toLocaleTimeString("vi-VN", { hour12: false });
+      if (!window.confirm(`Xác nhận ghi ĐỨT GIẤY lúc ${now}?`)) return;
+    }
     btn.disabled = true;
     try {
-      await fetch("/api/events", {
+      const res = await fetch("/api/events", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: btn.dataset.kind, note: $("#ev-note").value.trim() }),
+        body: JSON.stringify({ kind, note: $("#ev-note").value.trim() }),
       });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        evMessage(typeof body.detail === "string" ? body.detail : `Không ghi được sự kiện (${res.status})`);
+        return;
+      }
+      evMessage(
+        body.note && body.note.includes("[lúc ghi: mất PLC]")
+          ? "Đã ghi, nhưng lúc này đang mất PLC — sự kiện không có số thật để phân tích."
+          : "",
+        "warn",
+      );
       $("#ev-note").value = "";
       await Promise.all([refreshEvents(), refreshSamples()]);
+    } catch {
+      evMessage("Không gửi được tới máy chủ");
     } finally {
       btn.disabled = false;
     }
@@ -417,7 +617,7 @@ const PARAM_LABELS = {
   torque_ao: "Mô-men → AI2 (R3906)",
   speed_ao: "Giới hạn tốc độ (R3907)",
   splice_sig: "X10 nối giấy",
-  is_burst: "Ghi dày 20 Hz",
+  is_burst: "Ghi dày 500 ms/mẫu (30 s sau X10)",
 };
 
 document.querySelectorAll(".tab").forEach((btn) => {
@@ -439,7 +639,8 @@ async function renderAbnList() {
             (e) => `<li>
               <span class="ts">${e.ts.replace("T", " ")}</span>
               <span class="tag ${e.kind}">${KIND_LABEL[e.kind] || e.kind}</span>
-              <span class="ev-note">${e.note || ""}</span>
+              ${dataTag(e)}
+              <span class="ev-note">${esc(e.note)}</span>
               <button class="btn ghost" type="button" data-abn="${e.id}">Tra cứu</button>
             </li>`,
           )
@@ -479,11 +680,12 @@ async function showAbnormal(id) {
       : `<p class="muted">Không phát hiện điểm bất thường theo các luật hiện có trong cửa sổ này.</p>`;
 
     $("#abn-detail").innerHTML = `
+      ${qualityBanner(a.data_quality || w.data_quality)}
       <div class="kv">
         <div><span>Sự kiện</span>${w.event.ts.replace("T", " ")} ·
-          ${KIND_LABEL[w.event.kind] || w.event.kind}${w.event.note ? " · " + w.event.note : ""}</div>
+          ${KIND_LABEL[w.event.kind] || w.event.kind}${w.event.note ? " · " + esc(w.event.note) : ""}</div>
         ${pc ? `<div><span>Quy trình 30 s</span>${pc.text}</div>` : ""}
-        <div><span>Kết quả</span>${a.total} điểm bất thường / ${a.count} mẫu
+        <div><span>Kết quả</span>${a.total} điểm bất thường / ${a.count} mẫu PLC thật
           (${w.pre_s}s trước → ${w.post_s}s sau)</div>
       </div>
       <div class="param-grid">

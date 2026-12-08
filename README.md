@@ -43,13 +43,11 @@ DB_NAME=paper_tension
 PLC_IP=192.168.111.13
 PLC_PORT=502
 
-# auto = mô phỏng khi không kết nối được thiết bị | on | off
-SIMULATE=auto
 ```
 
 - Ứng dụng tự chạy `CREATE DATABASE IF NOT EXISTS paper_tension` rồi tạo bảng `samples`, `events`.
-- Khi `SIMULATE=auto` và chưa nối được PLC/biến tần, dashboard hiện dữ liệu **mô phỏng**
-  (gắn nhãn "mô phỏng" rõ ràng, cột `samples.sim = 1`) để kiểm tra giao diện trước.
+- **Không có chế độ mô phỏng** (bỏ từ 08/12/2026): mất PLC thì dashboard hiện "—" và
+  cảnh báo "MẤT KẾT NỐI PLC", không lưu gì vào DB. Cột `samples.sim` chỉ còn cho dữ liệu cũ.
 
 ## 4. Chạy
 
@@ -70,15 +68,18 @@ Mở từ máy khác trong nhà máy: `http://<IP-máy-chủ>:8000` (mở firewa
 | `GET /api/live` | Mẫu mới nhất + cảnh báo chẩn đoán |
 | `GET /api/samples?minutes=15` | Chuỗi thời gian (tự giảm mẫu cho biểu đồ) |
 | `GET /api/stats?hours=24` | KPI: mô-men đỉnh, số mẫu xe con cạn, tỷ lệ nối/đứt |
-| `GET/POST /api/events` | Sự kiện `splice` / `break` / `note`; POST sẽ kích hoạt ghi dày |
+| `GET/POST /api/events` | Sự kiện `splice` / `break` / `note`; POST chỉ ghi sự kiện (không kích hoạt ghi dày) |
 | `GET /api/tags` | Bảng địa chỉ và ngưỡng đang dùng |
 
-## 6. Nhịp lấy mẫu (theo hồ sơ thiết bị)
+## 6. Nhịp lấy mẫu (anh Dũng chốt 08/12/2026)
 
-- Luôn đọc Modbus **20 lần/giây** vào bộ đệm vòng 60 giây.
-- Ghi MySQL **1 lần/giây** khi chạy bình thường.
-- Khi bấm "Ghi lần nối" / "Ghi đứt giấy": ghi **20 lần/giây** cho **10 giây trước**
-  (lấy từ bộ đệm) và **15 giây sau** sự kiện. Cột `is_burst = 1` đánh dấu các mẫu này.
+- Luôn đọc Modbus **20 lần/giây** (dashboard trực tiếp, bắt tín hiệu X10).
+- Ghi MySQL **1 mẫu / 3 giây** khi chạy bình thường (`save_period_s` trong `config/tags.json`).
+- Khi **X10 = 1** (nối giấy): ghi **1 mẫu / 500 ms** trong **30 giây** kể từ X10
+  (`burst_period_s`, `burst_post_s`; `burst_pre_s = 0` → không ghi trước X10).
+  Cột `is_burst = 1` đánh dấu các mẫu này.
+- Bấm "Ghi lần nối" / "Ghi đứt giấy" chỉ ghi sự kiện, không ghi dày.
+- Chỉ lưu số PLC thật: mất PLC thì không lưu, cứ 2 giây thử kết nối lại.
 
 ## 7. Bản đồ Modbus (đã kiểm chứng trên máy 08/12/2026)
 
@@ -93,7 +94,7 @@ PLC (file comment WinProladder) và màn hình HMI Weintek:
 - Ngõ ra analog: phanh A/B `R3904`/`R3905`, mô-men→AI2 `R3906`, giới hạn tốc độ→AI1 `R3907`
   (thang **8191 = 10 V**).
 - **X10 (coil 1010) = tín hiệu bắt đầu nối giấy** → phần mềm tự ghi Event("splice")
-  và lưu 20 Hz từ 10 giây trước tới 15 giây sau; bấm "Xem lực" trên dashboard để tra cứu.
+  và lưu 500 ms/mẫu (2 mẫu/giây) trong 30 giây sau X10 (ổn định: 3 giây/mẫu); bấm "Xem lực" trên dashboard để tra cứu.
 - Biến tần Farwide: **tạm tắt** (`"enabled": false` trong [config/tags.json](config/tags.json))
   vì địa chỉ Modbus của hãng chưa có — trước đây đọc unit 2 trả về chính thanh ghi PLC.
 
@@ -121,4 +122,3 @@ khi DB xuất hiện thì tự chuyển sang ghi DB. Sự kiện trong bộ đ�
 
 - Chương trình **chỉ đọc** (read holding/input registers), không ghi coil/register nào.
 - Không nạp (download) chương trình xuống PLC/HMI. Sao lưu trước khi thao tác tại máy.
-- `SIMULATE=off` khi đưa vào vận hành thật để không lẫn dữ liệu mô phỏng.
