@@ -1,0 +1,6 @@
+INFO:     Started server process [17612]
+INFO:     Waiting for application startup.
+2026-12-08 14:15:53,087 ERROR app.db: Không kết nối được MySQL ((2003, "Can't connect to MySQL server on '127.0.0.1' ([WinError 10061] No connection could be made because the target machine actively refused it)")). Kiểm tra DB_* trong .env. Ứng dụng vẫn chạy nhưng không ghi dữ liệu.
+2026-12-08 14:15:53,097 INFO app: Thu thập 20 Hz · thiết bị: plc@192.168.111.13:502/#1 · MySQL: KHÔNG kết nối · mô phỏng: auto
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

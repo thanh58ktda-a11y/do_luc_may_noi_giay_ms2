@@ -39,6 +39,29 @@ def _read(read_fn, address: int, count: int, unit_id: int):
         return read_fn(address, count=count, device_id=unit_id)
 
 
+def _clusters(tags: list[Tag], gap: int = 40, limit: int = 120):
+    """Gom tag thành các khối đọc liền nhau (Modbus đọc tối đa ~125 thanh ghi/lần).
+
+    Dải lớn (vd R100 → D1020) bị PLC từ chối nếu đọc một khối, nên chia thành
+    các cụm cách nhau ≤ `gap` thanh ghi và dài tối đa `limit` thanh ghi.
+    """
+    ordered = sorted(tags, key=lambda t: t.addr)
+    out: list[tuple[int, int, list[Tag]]] = []
+    cur: list[Tag] = []
+    cur_lo = cur_hi = 0
+    for tag in ordered:
+        nlo = tag.addr if not cur else min(cur_lo, tag.addr)
+        nhi = tag.addr + tag.width if not cur else max(cur_hi, tag.addr + tag.width)
+        if cur and (tag.addr - cur_hi > gap or nhi - nlo > limit):
+            out.append((cur_lo, cur_hi, cur))
+            cur, nlo, nhi = [], tag.addr, tag.addr + tag.width
+        cur.append(tag)
+        cur_lo, cur_hi = nlo, nhi
+    if cur:
+        out.append((cur_lo, cur_hi, cur))
+    return out
+
+
 class ModbusDevice:
     def __init__(self, spec: DeviceSpec):
         self.spec = spec
@@ -63,27 +86,22 @@ class ModbusDevice:
                 (self.spec.holding, self.client.read_holding_registers),
                 (self.spec.input, self.client.read_input_registers),
             ):
-                if not tags:
-                    continue
-                lo = min(t.addr for t in tags.values())
-                hi = max(t.addr + t.width for t in tags.values())
-                resp = _read(read_fn, lo, hi - lo, self.spec.unit_id)
-                if resp is None or resp.isError():
-                    raise IOError(f"Modbus trả lỗi: {resp}")
-                regs = list(resp.registers)
-                for tag in tags.values():
-                    off = tag.addr - lo
-                    if off + tag.width <= len(regs):
-                        values[tag.key] = _decode(regs, off, tag)
+                for lo, hi, group in _clusters(list(tags.values())):
+                    resp = _read(read_fn, lo, hi - lo, self.spec.unit_id)
+                    if resp is None or resp.isError():
+                        raise IOError(f"Modbus trả lỗi: {resp}")
+                    regs = list(resp.registers)
+                    for tag in group:
+                        off = tag.addr - lo
+                        if off + tag.width <= len(regs):
+                            values[tag.key] = _decode(regs, off, tag)
 
-            if self.spec.coils:
-                lo = min(t.addr for t in self.spec.coils.values())
-                hi = max(t.addr + 1 for t in self.spec.coils.values())
+            for lo, hi, group in _clusters(list(self.spec.coils.values()), limit=1900):
                 resp = _read(self.client.read_coils, lo, hi - lo, self.spec.unit_id)
                 if resp is None or resp.isError():
                     raise IOError(f"Modbus coil trả lỗi: {resp}")
                 bits = list(resp.bits)
-                for tag in self.spec.coils.values():
+                for tag in group:
                     off = tag.addr - lo
                     if off < len(bits):
                         values[tag.key] = bool(bits[off])
