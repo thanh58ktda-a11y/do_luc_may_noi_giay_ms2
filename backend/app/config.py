@@ -28,19 +28,22 @@ class Settings(BaseSettings):
     db_name: str = "paper_tension"
     db_echo: bool = False
 
-    # Bộ chuyển RS485 -> Ethernet, hoặc module Ethernet của PLC Fatek
-    plc_ip: str = "192.168.111.13"
-    plc_port: int = 502
-
     tags_file: str = "config/tags.json"
 
-    # Bộ đệm JSON khi chưa có MySQL: giữ dữ liệu bao nhiêu giờ
+    # Bộ đệm khi MySQL lỗi: ghi nối tiếp JSONL trong spool_dir (không giới hạn, đẩy lên khi
+    # có DB lại); API xem được buffer_hours giờ gần nhất khi mất DB.
     buffer_hours: float = 2.0
-    buffer_file: str = "data/buffer.json"
+    spool_dir: str = "data/spool"
+    buffer_file: str = "data/buffer.json"  # định dạng cũ (1 máy): chỉ đọc để chuyển đổi 1 lần
 
     @property
     def buffer_path(self) -> Path:
         path = Path(self.buffer_file)
+        return path if path.is_absolute() else ROOT / path
+
+    @property
+    def spool_path(self) -> Path:
+        path = Path(self.spool_dir)
         return path if path.is_absolute() else ROOT / path
 
     @property

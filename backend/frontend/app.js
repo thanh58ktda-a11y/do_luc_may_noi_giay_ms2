@@ -390,7 +390,9 @@ function renderAlerts(alerts) {
 
 /* ----------------------------------------------------------------- pills   */
 
-const DEVICE_LABEL = { plc: "PLC", vfd: "Biến tần" };
+// GĐ1 (FEAT-002): trang chi tiết vẫn là máy Sóng C; bộ chọn máy làm ở GĐ2.
+const MACHINE = "SC";
+const DEVICE_LABEL = { GM: "Giấy mặt", SB: "Sóng B", MB: "Mặt B", SC: "Sóng C", MC: "Mặt C" };
 const pill = (label, state, value) =>
   `<span class="pill ${state}"><span class="dot"></span>${label} <b>${value}</b></span>`;
 
@@ -578,7 +580,7 @@ document.querySelectorAll("[data-kind]").forEach((btn) => {
       const res = await fetch("/api/events", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, note: $("#ev-note").value.trim() }),
+        body: JSON.stringify({ kind, machine: MACHINE, note: $("#ev-note").value.trim() }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {

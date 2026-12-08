@@ -39,13 +39,14 @@ DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=mat_khau
 DB_NAME=paper_tension
-
-PLC_IP=192.168.111.13
-PLC_PORT=502
-
 ```
 
-- Ứng dụng tự chạy `CREATE DATABASE IF NOT EXISTS paper_tension` rồi tạo bảng `samples`, `events`.
+- 5 máy nối giấy (mã, tên, IP) và bảng địa chỉ PLC chung nằm trong
+  [config/tags.json](config/tags.json): GM Giấy mặt .16 · SB Sóng B .15 · MB Mặt B .14 ·
+  SC Sóng C .13 · MC Mặt C .12.
+- **Bảng dữ liệu tạo bằng migration, ứng dụng không tự tạo bảng** (FEAT-002):
+  `backend/migrations/feat002_up.sql` (xem mục 10). Chưa chạy migration thì ứng dụng
+  vẫn đọc PLC nhưng chỉ ghi bộ đệm `data/spool/`, `/api/health` báo `schema_error`.
 - **Không có chế độ mô phỏng** (bỏ từ 08/12/2026): mất PLC thì dashboard hiện "—" và
   cảnh báo "MẤT KẾT NỐI PLC", không lưu gì vào DB. Cột `samples.sim` chỉ còn cho dữ liệu cũ.
 
@@ -98,14 +99,14 @@ PLC (file comment WinProladder) và màn hình HMI Weintek:
 - Biến tần Farwide: **tạm tắt** (`"enabled": false` trong [config/tags.json](config/tags.json))
   vì địa chỉ Modbus của hãng chưa có — trước đây đọc unit 2 trả về chính thanh ghi PLC.
 
-## 8. Chưa có MySQL: bộ đệm JSON (mặc định 2 giờ)
+## 8. Mất MySQL: bộ đệm JSONL (không mất dữ liệu)
 
-Khi chưa kết nối được MySQL, dữ liệu được ghi vào `data/buffer.json`
-(`BUFFER_HOURS=2`, `BUFFER_FILE` trong `.env`) — nạp lại khi khởi động, tự xoá
-qua 2 giờ. Dashboard vẫn xem biểu đồ, nhật ký, "Xem lực" như bình thường
-(API trả `source: "json-buffer"`). Mỗi 60 giây chương trình tự thử lại MySQL;
-khi DB xuất hiện thì tự chuyển sang ghi DB. Sự kiện trong bộ đệm có **id âm**
-(id dương là của MySQL).
+Khi MySQL lỗi hoặc chưa chạy migration, mọi mẫu/sự kiện được ghi **nối tiếp** vào
+`data/spool/spool.jsonl` (`SPOOL_DIR` trong `.env`). Có DB lại (thử mỗi 10 s) thì luồng
+ghi tự đẩy toàn bộ lên DB rồi xoá file — mẫu trùng bị bỏ nhờ khoá (máy, thời gian).
+Trong lúc mất DB, dashboard vẫn xem được `BUFFER_HOURS` giờ gần nhất (API trả
+`source: "buffer"`). Sự kiện trong bộ đệm có **id âm**. File cũ `data/buffer.json`
+(bản 1 máy) được tự chuyển sang spool một lần rồi đổi tên `.migrated-feat002`.
 
 ## 9. Quy trình 30 s và tab "Bất thường nối giấy"
 
@@ -122,3 +123,36 @@ khi DB xuất hiện thì tự chuyển sang ghi DB. Sự kiện trong bộ đ�
 
 - Chương trình **chỉ đọc** (read holding/input registers), không ghi coil/register nào.
 - Không nạp (download) chương trình xuống PLC/HMI. Sao lưu trước khi thao tác tại máy.
+
+## 10. 5 máy nối giấy (FEAT-002) — dữ liệu và chạy migration
+
+- Mỗi máy **một luồng đọc** PLC riêng, **8 Hz** (một vòng 5 lần hỏi Modbus khoảng 70–80 ms);
+  PLC nào mất mạng chỉ ảnh hưởng máy đó. Tốc độ đọc thật xem ở `/api/health` → `machines.*.read`.
+- Một luồng ghi DB duy nhất, gom lô mỗi giây, không bao giờ làm chậm luồng đọc.
+- Bảng:
+  - `samples2` — mẫu thường **1 mẫu/giây/máy**, giữ **60 ngày** (phân vùng theo ngày).
+  - `splice_samples` — mẫu dày **10 s trước → 40 s sau X10**, đủ 8 Hz, giữ **1 năm** (phân vùng theo tháng).
+  - `events` — thêm cột `machine`, thời gian có mili-giây.
+  - `samples_legacy_sc` — bảng `samples` cũ (giữ nguyên làm bản lưu).
+- Phân vùng tự tạo trước 7 ngày và tự xoá phần hết hạn lúc khởi động + mỗi ngày sau 02:00.
+- Đồng hồ máy chủ bị chỉnh lùi trong lúc đang ghi dày một lần nối thì phần mẫu dày trùng
+  khoảng thời gian lùi đó bị bỏ (khoá máy + thời gian); mẫu thường không ảnh hưởng.
+
+**Runbook (anh Dũng chạy trên máy thật):**
+
+```powershell
+# 1. Dừng backend (Ctrl+C cửa sổ run.ps1)
+# 2. Sao lưu
+& "C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysqldump.exe" -u <user> -p --column-statistics=0 --result-file=backup_feat002.sql paper_tension samples events
+# 3. Lên
+.venv\Scripts\python.exe backend\migrations\run.py backend\migrations\feat002_up.sql
+# 4. Kiểm số (so với bảng đối chiếu)
+.venv\Scripts\python.exe backend\migrations\run.py backend\migrations\feat002_check.sql
+# 5. Chạy backend mới (run.ps1)
+```
+
+- Hoàn nguyên: `feat002_down.sql` rồi chạy lại bản code cũ (mất dữ liệu ghi sau khi lên).
+  Nếu `feat002_up.sql` dừng giữa chừng thì xem lệnh nào đã chạy (run.py in số thứ tự lệnh)
+  và chỉ đảo ngược các lệnh đó, không chạy nguyên file down.
+- Cài mới trên DB trống: `feat002_up.sql` giả định đã có bảng `samples` và `events` của bản cũ;
+  DB trống thì chạy bản cũ một lần cho nó tạo bảng, rồi mới chạy migration.

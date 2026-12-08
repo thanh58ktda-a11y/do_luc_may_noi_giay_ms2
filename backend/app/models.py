@@ -1,60 +1,89 @@
-"""Bảng dữ liệu."""
+"""Bảng dữ liệu (FEAT-002, 5 máy).
+
+Các bảng có phân vùng (`samples2`, `splice_samples`) CHỈ được tạo bằng SQL migration
+(`backend/migrations/feat002_up.sql`), không bao giờ bằng `create_all`: tạo bằng
+SQLAlchemy sẽ ra bảng không phân vùng và việc dọn dữ liệu cũ sẽ hỏng. Vì vậy hai bảng
+này nằm trong MetaData riêng (`partitioned`), không thuộc `Base.metadata`.
+"""
 
 from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, DateTime, Float, Integer, String, Text
+from sqlalchemy import BigInteger, Column, MetaData, SmallInteger, String, Table, Text
+from sqlalchemy.dialects.mysql import CHAR, DATETIME, SMALLINT, TINYINT
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
 
+# Cột tín hiệu → có dấu hay không (khớp kiểu int16/uint16 trong config/tags.json)
+SIGNED = {"dancer_pos", "p_out", "pid_out", "base_out", "out_vl"}
+SIGNAL_COLS = (
+    "speed_mpm", "speed_raw", "dancer_pos", "diameter_mm", "dia_scale", "torque_pct", "kp",
+    "p_out", "p_ratio", "pid_out", "base_max", "base_out", "out_vl", "brake_a", "brake_b",
+    "torque_ao", "speed_ao",
+)
+# bits: b0 X10, b1 X6, b2 X9, b3 M4, b4 M1023
+BIT_KEYS = ("splice_sig", "at_left", "at_right", "run", "auto_mode")
 
-class Sample(Base):
-    """Một mẫu đọc từ PLC Fatek (máy nối 2)."""
+partitioned = MetaData()
 
-    __tablename__ = "samples"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    ts: Mapped[datetime] = mapped_column(DateTime(6), index=True)
+def _sample_table(name: str) -> Table:
+    return Table(
+        name,
+        partitioned,
+        Column("machine", CHAR(2, charset="ascii"), primary_key=True),
+        Column("ts", DATETIME(fsp=3), primary_key=True),
+        *[Column(c, SmallInteger if c in SIGNED else SMALLINT(unsigned=True)) for c in SIGNAL_COLS],
+        Column("bits", TINYINT(unsigned=True), nullable=False),
+        Column("ts_est", TINYINT(1), nullable=False, default=0),
+    )
 
-    # --- Giá trị analog (thanh ghi R/D) ---
-    speed_mpm: Mapped[float | None] = mapped_column(Float)
-    speed_raw: Mapped[float | None] = mapped_column(Float)
-    dancer_pos: Mapped[float | None] = mapped_column(Float)  # R500, đơn vị xung
-    diameter_mm: Mapped[float | None] = mapped_column(Float)  # R1004
-    dia_scale: Mapped[float | None] = mapped_column(Float)  # D1020
-    torque_pct: Mapped[float | None] = mapped_column(Float)  # R3820 "Lực căng %"
-    kp: Mapped[float | None] = mapped_column(Float)  # R510
-    p_out: Mapped[float | None] = mapped_column(Float)  # R520
-    p_ratio: Mapped[float | None] = mapped_column(Float)  # R524 R/Rmax
-    pid_out: Mapped[float | None] = mapped_column(Float)  # R528
-    base_max: Mapped[float | None] = mapped_column(Float)  # R540
-    base_out: Mapped[float | None] = mapped_column(Float)  # R544
-    out_vl: Mapped[float | None] = mapped_column(Float)  # R554
-    brake_a: Mapped[float | None] = mapped_column(Float)  # R3904 ngõ ra phanh A
-    brake_b: Mapped[float | None] = mapped_column(Float)  # R3905 ngõ ra phanh B
-    torque_ao: Mapped[float | None] = mapped_column(Float)  # R3906 → VFD AI2
-    speed_ao: Mapped[float | None] = mapped_column(Float)  # R3907 → VFD AI1
 
-    # --- Tín hiệu số ---
-    splice_sig: Mapped[bool | None] = mapped_column(Boolean)  # X10
-    at_left: Mapped[bool | None] = mapped_column(Boolean)  # X6
-    at_right: Mapped[bool | None] = mapped_column(Boolean)  # X9
-    run: Mapped[bool | None] = mapped_column(Boolean)  # M4
-    auto_mode: Mapped[bool | None] = mapped_column(Boolean)  # M1023
-
-    ok: Mapped[bool] = mapped_column(Boolean, default=True)
-    sim: Mapped[bool] = mapped_column(Boolean, default=False)
-    is_burst: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+samples2 = _sample_table("samples2")
+splice_samples = _sample_table("splice_samples")
 
 
 class Event(Base):
-    """Sự kiện: nối giấy (tự động từ X10), đứt giấy, ghi chú."""
+    """Sự kiện: nối giấy (tự động từ X10), đứt giấy, ghi chú — theo máy."""
 
     __tablename__ = "events"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    ts: Mapped[datetime] = mapped_column(DateTime(6), index=True)
+    machine: Mapped[str] = mapped_column(CHAR(2, charset="ascii"))
+    ts: Mapped[datetime] = mapped_column(DATETIME(fsp=3), index=True)
     kind: Mapped[str] = mapped_column(String(32), index=True)
     note: Mapped[str] = mapped_column(Text, default="")
+
+
+def to_db_row(machine: str, row: dict) -> dict:
+    """Mẫu đọc PLC (dict, số float) → dòng DB (số nguyên + bits)."""
+    out = {"machine": machine, "ts": row["ts"], "ts_est": 0}
+    for c in SIGNAL_COLS:
+        v = row.get(c)
+        out[c] = None if v is None else int(round(v))
+    bits = 0
+    for i, k in enumerate(BIT_KEYS):
+        if row.get(k):
+            bits |= 1 << i
+    out["bits"] = bits
+    return out
+
+
+def from_db_row(r) -> dict:
+    """Dòng DB (Row/mapping/dict) → dict phân tích (ts datetime, bit tách ra)."""
+    m = r._mapping if hasattr(r, "_mapping") else r
+    est = bool(m["ts_est"])
+    # Dữ liệu cũ mất ms (ts_est = 1): mốc ms chỉ để HIỂN THỊ (ts_disp, không trùng nhau);
+    # phân tích dùng mốc giây gốc (ts) để kết quả giống hệt trước migration.
+    out = {"ts": m["ts"].replace(microsecond=0) if est else m["ts"], "ts_disp": m["ts"], "machine": m["machine"]}
+    for c in SIGNAL_COLS:
+        v = m[c]
+        out[c] = None if v is None else float(v)
+    bits = int(m["bits"] or 0)
+    for i, k in enumerate(BIT_KEYS):
+        out[k] = bool(bits >> i & 1)
+    out["ts_est"] = est
+    out["ok"], out["sim"] = True, False  # bảng mới chỉ chứa mẫu PLC thật
+    return out

@@ -1,4 +1,9 @@
-"""REST API cho giao diện."""
+"""REST API cho giao diện (FEAT-002: 5 máy).
+
+Mọi API dữ liệu nhận `machine` (mã 2 ký tự trong config/tags.json). Để trang cũ vẫn chạy
+trong lúc chuyển đổi (GĐ1), các API GET mặc định là máy SC (Sóng C).
+Mẫu đọc từ bảng mới: `samples2` (1 mẫu/giây) ghép `splice_samples` (mẫu dày quanh nối).
+"""
 
 from __future__ import annotations
 
@@ -9,7 +14,8 @@ from datetime import datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, case, func, literal, or_, select, union_all
+from sqlalchemy import func, literal, or_, select, union_all
+from sqlalchemy.exc import SQLAlchemyError
 
 from . import db
 from .analysis import (
@@ -22,22 +28,25 @@ from .analysis import (
 )
 from .config import get_settings
 from .db import Session
-from .models import Event, Sample
+from .models import Event, from_db_row, samples2, splice_samples
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
 settings = get_settings()
-collector = None  # gán từ main.set_collector
+collector = None  # Hub, gán từ main.set_collector
 
+DEFAULT_MACHINE = "SC"  # GĐ1: trang cũ chưa có bộ chọn máy
 # Thang ngõ ra analog: 8191 counts = 10 V (suy ra từ R3907=1100 ↔ AI1=1,341 V ↔ 201 rpm).
 AO_FULL = 8191
 ZERO_SPEED_MPM = 5.0  # coi là "máy đã dừng" khi tốc độ ≤ giá trị này
 POST_CHECK_S = 30.0  # quy trình: sau khi ấn nối, nếu đứt thì ≤ 30 s máy về 0
-MANUAL_EVENT_GAP_S = 10.0  # bấm tay Nối/Đứt cách lần trước < 10 s → từ chối (chặn bấm trùng)
-EVENT_DATA_S = 2  # nhãn thật/mô phỏng của sự kiện lấy từ mẫu ±2 s
+MANUAL_EVENT_GAP_S = 10.0  # bấm tay Nối/Đứt cùng máy cách lần trước < 10 s → từ chối
+EVENT_DATA_S = 2  # nhãn "có dữ liệu" của sự kiện lấy từ mẫu ±2 s
 GAP_GRACE_S = 10.0  # quá mốc 30 s + 10 s mà vẫn thiếu số → "gap", không còn "pending"
+LEGACY_SAVE_S = 3.0  # nhịp lưu của bản cũ (trước FEAT-002): khe hở > 2 × max(nhịp, 3 s) mới là "gap"
 OFFLINE_NOTE = "[lúc ghi: mất PLC]"
 KIND_LABEL = {"splice": "Nối", "break": "Đứt", "note": "Ghi chú"}
+DANCER_RULES = ("dancer_min", "dancer_splice_low")
 _event_lock = threading.Lock()
 
 POINT_KEYS = (
@@ -51,6 +60,34 @@ def set_collector(c) -> None:
     collector = c
 
 
+# ------------------------------------------------------------------ helpers
+
+
+def _hub():
+    if collector is None:
+        raise HTTPException(503, "Chưa khởi động thu thập")
+    return collector
+
+
+def _machine(code: str | None):
+    """Mã máy → MachineCollector; sai mã → 404."""
+    hub = _hub()
+    mc = hub.get(code or DEFAULT_MACHINE)
+    if mc is None:
+        raise HTTPException(404, f"Không có máy {code!r} (có: {', '.join(hub.machines)})")
+    return mc
+
+
+def _thr(code: str) -> dict:
+    """Ngưỡng của máy; máy đã bỏ khỏi cấu hình (sự kiện cũ) thì dùng ngưỡng chung."""
+    hub = collector
+    if hub is None:
+        from .tags import DEFAULT_THRESHOLDS
+        return dict(DEFAULT_THRESHOLDS)
+    mc = hub.get(code)
+    return mc.spec.thresholds if mc is not None else hub.cfg.thresholds
+
+
 def _pct(v):
     return round(v / AO_FULL * 100, 1) if v is not None else None
 
@@ -58,8 +95,10 @@ def _pct(v):
 def _live_out(row: dict) -> dict:
     out = {"ts": row["ts"].isoformat(timespec="milliseconds")}
     out.update({k: row.get(k) for k in (*SIGNAL_KEYS, *DIGITAL_KEYS)})
+    out["machine"] = row.get("machine")
+    out["provisional"] = bool(row.get("provisional"))
     out["ok"] = bool(row.get("ok"))
-    out["sim"] = bool(row.get("sim"))
+    out["sim"] = False
     out["burst"] = bool(row.get("burst"))
     out["brake_a_pct"] = _pct(row.get("brake_a"))
     out["brake_b_pct"] = _pct(row.get("brake_b"))
@@ -71,178 +110,178 @@ def _live_out(row: dict) -> dict:
     return out
 
 
-def _point(s: Sample) -> dict:
-    return {
-        "ts": s.ts.isoformat(timespec="milliseconds"),
-        **{k: getattr(s, k) for k in POINT_KEYS},
-        "sim": s.sim,
-        "is_burst": s.is_burst,
-    }
-
-
 def _point_dict(r: dict) -> dict:
     return {
-        "ts": r["ts"].isoformat(timespec="milliseconds"),
+        "ts": r.get("ts_disp", r["ts"]).isoformat(timespec="milliseconds"),
         **{k: r.get(k) for k in POINT_KEYS},
-        "sim": bool(r.get("sim")),
-        "is_burst": bool(r.get("is_burst")),
+        "sim": False,
+        "ts_est": bool(r.get("ts_est")),
     }
 
 
-def _row_from_sample(s: Sample) -> dict:
-    """Chuẩn hoá một dòng DB về dạng dict (ts giữ datetime)."""
+def _db_rows(session, table, machine: str, start: datetime, end: datetime) -> list[dict]:
+    q = (select(table)
+         .where(table.c.machine == machine, table.c.ts >= start, table.c.ts <= end)
+         .order_by(table.c.ts))
+    return [from_db_row(r) for r in session.execute(q)]
+
+
+def _merge(*lists: list[dict]) -> list[dict]:
+    """Ghép, bỏ trùng theo mốc lưu trong DB (mẫu thường và mẫu dày của cùng một vòng đọc
+    có cùng mốc). Sắp theo (ts phân tích, mốc lưu) — với dữ liệu cũ là thứ tự id như trước."""
+    seen: dict[datetime, dict] = {}
+    for rows in lists:
+        for r in rows:
+            seen.setdefault(r.get("ts_disp", r["ts"]), r)
+    return sorted(seen.values(), key=lambda r: (r["ts"], r.get("ts_disp", r["ts"])))
+
+
+def _window_rows(machine: str, start: datetime, end: datetime) -> tuple[list[dict], str]:
+    """Mẫu của một máy trong [start, end]: splice_samples ∪ samples2 (hoặc bộ đệm khi mất DB)."""
+    try:
+        with Session() as session:
+            # Nạp dư 1 s: mẫu cũ ts_est lưu mốc ms rải trong giây, nhưng thuộc giây gốc.
+            pad = end + timedelta(seconds=1)
+            dense = _db_rows(session, splice_samples, machine, start, pad)
+            normal = _db_rows(session, samples2, machine, start, pad)
+        return [r for r in _merge(dense, normal) if start <= r["ts"] <= end], "db"
+    except SQLAlchemyError:
+        hub = _hub()
+        return hub.buffer.samples_window(machine, start, end), "buffer"
+
+
+# ------------------------------------------------------------------ status
+
+
+@router.get("/machines")
+def machines() -> dict:
+    hub = _hub()
     return {
-        "ts": s.ts,
-        **{k: getattr(s, k) for k in POINT_KEYS},
-        # X10/X6/X9/M4/M1023: quy tắc "xe con ở cữ trái" cần at_left khi phân tích lại.
-        **{k: getattr(s, k) for k in DIGITAL_KEYS},
-        "ok": s.ok,
-        "sim": s.sim,
-        "is_burst": s.is_burst,
+        "machines": [
+            {"code": m.code, "name": m.spec.name, "host": m.spec.host, "sort_no": m.spec.sort_no,
+             "provisional": m.spec.provisional, "connected": m.status["connected"],
+             "last_ok": m.status["last_ok"]}
+            for m in hub.machines.values()
+        ]
     }
 
 
 @router.get("/health")
 def health() -> dict:
+    hub = collector
+    if hub is None:
+        return {"db": db.db_alive(), "collecting": False, "machines": {}, "devices": {}}
+    sc = hub.get(DEFAULT_MACHINE)
+    per = {}
+    for code, m in hub.machines.items():
+        per[code] = {
+            "name": m.spec.name, "host": m.spec.host, **m.status, "burst": m.burst_active,
+            "provisional": m.spec.provisional, "read": m.stats(),
+            "last_splice": m.last_splice["ts"].isoformat(timespec="seconds") if m.last_splice else None,
+        }
     return {
         "db": db.db_alive(),
-        "collecting": bool(collector and collector.live),
-        "burst": bool(collector and collector.burst_active),
-        "buffer": collector.buffer.count() if collector and collector.buffer else 0,
-        "devices": collector.status if collector else {},
-        "last_splice": (
-            collector.last_splice["ts"].isoformat(timespec="seconds")
-            if collector and collector.last_splice
-            else None
-        ),
+        "db_ready": hub.writer.db_ok,
+        "schema_error": db.schema_error,
+        "collecting": any(m.live for m in hub.machines.values()),
+        # Tương thích trang cũ (máy SC)
+        "burst": bool(sc and sc.burst_active),
+        "last_splice": (sc.last_splice["ts"].isoformat(timespec="seconds")
+                        if sc and sc.last_splice else None),
+        "devices": {code: m.status for code, m in hub.machines.items()},
+        "buffer": hub.buffer.count(),
+        "machines": per,
+        "writer": {"queue": hub.writer.queue_size, **hub.writer.stats, "last_error": hub.writer.last_error},
+        "partitions": {"last_ok": str(hub.keeper.last_ok) if hub.keeper.last_ok else None,
+                       "last_error": hub.keeper.last_error},
     }
 
 
 @router.get("/live")
-def live() -> dict:
-    if collector is None or collector.live is None:
+def live(machine: str = Query(DEFAULT_MACHINE)) -> dict:
+    mc = _machine(machine)
+    if mc.live is None:
         raise HTTPException(503, "Chưa có dữ liệu thu thập")
-    return _live_out(collector.live)
+    return _live_out(mc.live)
 
 
 @router.get("/samples")
 def samples(
+    machine: str = Query(DEFAULT_MACHINE),
     minutes: int = Query(15, ge=1, le=1440),
     max_points: int = Query(1200, ge=100, le=5000),
 ) -> dict:
+    mc = _machine(machine)
     since = datetime.now() - timedelta(minutes=minutes)
-    points: list[dict]
-    source = "db"
     try:
         with Session() as session:
-            rows = session.scalars(
-                select(Sample).where(Sample.ts >= since).order_by(Sample.ts, Sample.id)
-            ).all()
-        points = [_point(r) for r in rows]
-    except Exception:
-        # Chưa có MySQL → đọc bộ đệm JSON (giữ BUFFER_HOURS giờ).
-        if collector is None or collector.buffer is None:
-            raise HTTPException(503, "Chưa có MySQL và chưa có bộ đệm") from None
-        raw = collector.buffer.samples_window(since, datetime.now())
-        points = [_point_dict(r) for r in raw]
-        source = "json-buffer"
-
-    step = max(1, len(points) // max_points)
-    return {
-        "minutes": minutes,
-        "count": len(points),
-        "step": step,
-        "source": source,
-        "points": points[::step],
-    }
+            rows = _db_rows(session, samples2, mc.code, since, datetime.now() + timedelta(seconds=5))
+        source = "db"
+    except SQLAlchemyError:
+        rows = _hub().buffer.samples_window(mc.code, since, datetime.now())
+        source = "buffer"
+    points = [_point_dict(r) for r in rows]
+    step = max(1, math.ceil(len(points) / max_points))
+    return {"machine": mc.code, "minutes": minutes, "count": len(points), "step": step,
+            "source": source, "points": points[::step]}
 
 
 @router.get("/stats")
-def stats(hours: int = Query(24, ge=1, le=720)) -> dict:
+def stats(machine: str = Query(DEFAULT_MACHINE), hours: int = Query(24, ge=1, le=720)) -> dict:
+    mc = _machine(machine)
     since = datetime.now() - timedelta(hours=hours)
-    thr = collector.cfg.thresholds if collector else {}
-    dancer_min = thr.get("dancer_min", 1500.0)
+    dancer_min = mc.spec.thresholds.get("dancer_min", 1500.0)
+    t = samples2.c
     try:
         with Session() as session:
             count, avg_torque, max_torque, min_dancer, max_speed = session.execute(
-                select(
-                    func.count(Sample.id),
-                    func.avg(Sample.torque_pct),
-                    func.max(Sample.torque_pct),
-                    func.min(Sample.dancer_pos),
-                    func.max(Sample.speed_mpm),
-                ).where(Sample.ts >= since, Sample.sim.is_(False), Sample.ok.is_(True))
+                select(func.count(), func.avg(t.torque_pct), func.max(t.torque_pct),
+                       func.min(t.dancer_pos), func.max(t.speed_mpm))
+                .where(t.machine == mc.code, t.ts >= since)
             ).one()
             drained = session.scalar(
-                select(func.count(Sample.id)).where(
-                    Sample.ts >= since, Sample.dancer_pos <= dancer_min,
-                    Sample.sim.is_(False), Sample.ok.is_(True),
-                )
+                select(func.count()).where(t.machine == mc.code, t.ts >= since, t.dancer_pos <= dancer_min)
             )
-            kinds = dict(
-                session.execute(
-                    select(Event.kind, func.count(Event.id))
-                    .where(Event.ts >= since)
-                    .group_by(Event.kind)
-                ).all()
-            )
-    except Exception as exc:
+            kinds = dict(session.execute(
+                select(Event.kind, func.count(Event.id))
+                .where(Event.machine == mc.code, Event.ts >= since).group_by(Event.kind)
+            ).all())
+    except SQLAlchemyError as exc:
         raise HTTPException(503, f"MySQL không sẵn sàng: {exc}") from exc
-
-    splices = kinds.get("splice", 0)
-    breaks = kinds.get("break", 0)
+    splices, breaks = kinds.get("splice", 0), kinds.get("break", 0)
     return {
+        "machine": mc.code,
         "hours": hours,
         "samples": count,
-        "avg_torque_pct": round(avg_torque, 1) if avg_torque is not None else None,
+        "avg_torque_pct": round(float(avg_torque), 1) if avg_torque is not None else None,
         "max_torque_pct": max_torque,
         "min_dancer": min_dancer,
-        "max_speed_mpm": round(max_speed, 1) if max_speed is not None else None,
+        "max_speed_mpm": max_speed,
         "drained_samples": drained,
         "drained_ratio": round(drained / count * 100, 1) if count else None,
         "events": kinds,
-        "splice_success_ratio": (
-            round(splices / (splices + breaks) * 100, 1) if splices + breaks else None
-        ),
+        "splice_success_ratio": round(splices / (splices + breaks) * 100, 1) if splices + breaks else None,
     }
 
 
 @router.get("/tags")
-def tags() -> dict:
-    if collector is None:
-        raise HTTPException(503, "Chưa nạp cấu hình")
-    devices = []
-    for dev in collector.cfg.devices.values():
-        items = []
-        for area, group in (
-            ("holding", dev.holding),
-            ("input", dev.input),
-            ("coil", dev.coils),
-        ):
-            for tag in group.values():
-                items.append(
-                    {
-                        "key": tag.key,
-                        "label": tag.label,
-                        "unit": tag.unit,
-                        "addr": tag.addr,
-                        "area": area,
-                    }
-                )
-        devices.append(
-            {
-                "name": dev.name,
-                "host": dev.host,
-                "port": dev.port,
-                "unit_id": dev.unit_id,
-                "tags": items,
-            }
-        )
+def tags(machine: str = Query(DEFAULT_MACHINE)) -> dict:
+    mc = _machine(machine)
+    hub = _hub()
+    dev = mc.spec.device
+    items = [{"key": t.key, "label": t.label, "unit": t.unit, "addr": t.addr, "area": area, "slow": t.slow}
+             for area, group in (("holding", dev.holding), ("coil", dev.coils)) for t in group.values()]
     return {
-        "poll_hz": collector.cfg.poll_hz,
-        "thresholds": collector.cfg.thresholds,
+        "machine": mc.code,
+        "poll_hz": hub.cfg.poll_hz,
+        "save_period_s": hub.cfg.save_period_s,
+        "splice_pre_s": hub.cfg.splice_pre_s,
+        "splice_post_s": hub.cfg.splice_post_s,
+        "thresholds": mc.spec.thresholds,
+        "provisional": mc.spec.provisional,
         "ao_full": AO_FULL,
-        "devices": devices,
+        "machines": [{"code": m.code, "name": m.spec.name, "host": m.spec.host} for m in hub.machines.values()],
+        "devices": [{"name": mc.code, "host": dev.host, "port": dev.port, "unit_id": dev.unit_id, "tags": items}],
     }
 
 
@@ -251,94 +290,81 @@ def tags() -> dict:
 
 class EventIn(BaseModel):
     kind: str = Field(pattern="^(splice|break|note)$")
+    machine: str = Field(min_length=2, max_length=2)
     note: str = ""
 
 
-def _event_dict(e: Event) -> dict:
-    return {"id": e.id, "ts": e.ts.isoformat(timespec="seconds"), "kind": e.kind, "note": e.note}
+def _event_dict(e) -> dict:
+    return {"id": e.id, "machine": e.machine, "ts": e.ts.isoformat(timespec="seconds"),
+            "kind": e.kind, "note": e.note}
 
 
 def _is_manual(note: str | None) -> bool:
     return not (note or "").startswith(AUTO_NOTE_PREFIX)
 
 
-def _events_data_query(events: list[dict]):
-    """Truy vấn: có mẫu thật / mẫu mô phỏng trong ±EVENT_DATA_S giây quanh từng sự kiện.
+def _events_data_flags(session, events: list) -> dict[int, bool]:
+    """Có mẫu PLC (samples2, hoặc splice_samples — giữ lâu hơn) trong ±EVENT_DATA_S quanh sự kiện.
 
-    UNION ALL, mỗi sự kiện một khoảng thời gian HẰNG (tính sẵn ở Python) để
-    MySQL/MariaDB dùng index ix_samples_ts (range). Viết dạng EXISTS phụ thuộc
-    e.ts thì MariaDB 10.4 quét toàn bảng samples cho từng sự kiện.
+    UNION ALL, mỗi sự kiện một khoảng HẰNG (tính ở Python) trên khoá chính (machine, ts)
+    để MariaDB dùng range scan, không quét bảng.
     """
     w = timedelta(seconds=EVENT_DATA_S)
-    real_case = case((and_(Sample.sim.is_(False), Sample.ok.is_(True)), 1), else_=0)
-    sim_case = case((Sample.sim.is_(True), 1), else_=0)
-    parts = []
-    for e in events:
-        ts = e["ts_dt"]
-        parts.append(
-            select(
-                literal(e["id"]).label("id"),
-                func.coalesce(func.max(real_case), 0).label("has_real"),
-                func.coalesce(func.max(sim_case), 0).label("has_sim"),
-            ).where(Sample.ts.between(ts - w, ts + w))
-        )
+    parts = [
+        select(literal(e.id).label("id"), func.count().label("n"))
+        .where(t.c.machine == e.machine, t.c.ts.between(e.ts - w, e.ts + w))
+        for e in events
+        for t in (samples2, splice_samples)  # mẫu thường hết hạn sau 60 ngày, mẫu nối giữ 1 năm
+    ]
     if not parts:
-        return None
-    return parts[0] if len(parts) == 1 else union_all(*parts)
-
-
-def _events_data_flags(session, events: list[dict]) -> dict[int, tuple[bool, bool]]:
-    query = _events_data_query(events)
-    if query is None:
         return {}
-    return {r.id: (bool(r.has_real), bool(r.has_sim)) for r in session.execute(query)}
-
-
-def _data_label(has_real: bool, has_sim: bool) -> str:
-    return "real" if has_real else ("sim" if has_sim else "none")
+    query = parts[0] if len(parts) == 1 else union_all(*parts)
+    out: dict[int, bool] = {}
+    for r in session.execute(query):
+        out[r.id] = out.get(r.id, False) or bool(r.n)
+    return out
 
 
 @router.get("/events")
-def list_events(limit: int = Query(50, ge=1, le=500)) -> dict:
+def list_events(
+    machine: str = Query(DEFAULT_MACHINE, description="mã máy, hoặc ALL"),
+    limit: int = Query(50, ge=1, le=500),
+) -> dict:
+    code = None if machine.upper() == "ALL" else _machine(machine).code
     try:
         with Session() as session:
-            rows = session.scalars(
-                select(Event).order_by(Event.ts.desc()).limit(limit)
-            ).all()
+            q = select(Event).order_by(Event.ts.desc()).limit(limit)
+            if code:
+                q = q.where(Event.machine == code)
+            rows = session.scalars(q).all()
             events = [_event_dict(e) for e in rows]
             try:
-                flags = _events_data_flags(
-                    session, [{"id": e.id, "ts_dt": e.ts} for e in rows]
-                )
+                flags = _events_data_flags(session, rows)
                 for e in events:
-                    e["data"] = _data_label(*flags.get(e["id"], (False, False)))
-            except Exception as exc:  # nhãn là phụ: lỗi thì vẫn trả danh sách MySQL
+                    e["data"] = "real" if flags.get(e["id"]) else "none"
+            except Exception as exc:  # nhãn là phụ: lỗi thì vẫn trả danh sách
                 log.warning("Không gắn được nhãn dữ liệu cho sự kiện: %s", exc)
                 for e in events:
                     e["data"] = "unknown"
-    except Exception:
-        if collector is None or collector.buffer is None:
-            raise HTTPException(503, "Chưa có MySQL và chưa có bộ đệm") from None
+    except SQLAlchemyError:
+        hub = _hub()
         events = []
-        for e in collector.buffer.list_events(limit):
-            near = collector.buffer.samples_window(
-                e["ts"] - timedelta(seconds=EVENT_DATA_S), e["ts"] + timedelta(seconds=EVENT_DATA_S)
-            )
-            events.append(
-                {"id": e["id"], "ts": e["ts"].isoformat(timespec="seconds"),
-                 "kind": e["kind"], "note": e["note"],
-                 "data": _data_label(any(is_real(r) for r in near), any(r.get("sim") for r in near))}
-            )
-    return {"events": events}
+        for e in hub.buffer.list_events(code, limit):
+            near = hub.buffer.samples_window(e["machine"], e["ts"] - timedelta(seconds=EVENT_DATA_S),
+                                             e["ts"] + timedelta(seconds=EVENT_DATA_S))
+            events.append({"id": e["id"], "machine": e["machine"], "ts": e["ts"].isoformat(timespec="seconds"),
+                           "kind": e["kind"], "note": e["note"], "data": "real" if near else "none"})
+    return {"machine": code or "ALL", "events": events}
 
 
-def _last_manual_event(since: datetime) -> dict | None:
-    """Sự kiện nối/đứt bấm tay gần nhất kể từ `since` (MySQL, hoặc bộ đệm JSON)."""
+def _last_manual_event(machine: str, since: datetime) -> dict | None:
+    """Sự kiện nối/đứt bấm tay gần nhất của MỘT máy kể từ `since` (MySQL, hoặc bộ đệm)."""
     try:
         with Session() as session:
             ev = session.scalars(
                 select(Event)
                 .where(
+                    Event.machine == machine,
                     Event.ts >= since,
                     Event.kind.in_(("splice", "break")),
                     or_(Event.note.is_(None), ~Event.note.startswith(AUTO_NOTE_PREFIX)),
@@ -347,10 +373,8 @@ def _last_manual_event(since: datetime) -> dict | None:
                 .limit(1)
             ).first()
             return {"ts": ev.ts, "kind": ev.kind} if ev else None
-    except Exception:
-        if collector is None or collector.buffer is None:
-            return None
-        for e in collector.buffer.list_events(50):
+    except SQLAlchemyError:
+        for e in _hub().buffer.list_events(machine, 50):
             if e["ts"] >= since and e["kind"] in ("splice", "break") and _is_manual(e["note"]):
                 return {"ts": e["ts"], "kind": e["kind"]}
         return None
@@ -358,53 +382,48 @@ def _last_manual_event(since: datetime) -> dict | None:
 
 @router.post("/events")
 def add_event(body: EventIn) -> dict:
+    mc = _hub().get(body.machine)
+    if mc is None:  # dữ liệu gửi lên sai → 422 (plan §5)
+        raise HTTPException(422, f"Không có máy {body.machine!r} (có: {', '.join(_hub().machines)})")
     note = body.note.strip()
     with _event_lock:  # kiểm tra trùng + ghi là một bước (2 lần bấm cùng lúc)
         ts = datetime.now()
         if body.kind in ("splice", "break"):
-            prev = _last_manual_event(ts - timedelta(seconds=MANUAL_EVENT_GAP_S))
+            prev = _last_manual_event(mc.code, ts - timedelta(seconds=MANUAL_EVENT_GAP_S))
             if prev is not None:
                 wait = MANUAL_EVENT_GAP_S - (ts - prev["ts"]).total_seconds()
                 raise HTTPException(
                     409,
-                    f"Vừa ghi {KIND_LABEL.get(prev['kind'], prev['kind'])} lúc "
-                    f"{prev['ts']:%H:%M:%S} — bấm lại sau {max(1, math.ceil(wait))} s "
-                    "(chặn bấm trùng)",
+                    f"{mc.spec.name}: vừa ghi {KIND_LABEL.get(prev['kind'], prev['kind'])} lúc "
+                    f"{prev['ts']:%H:%M:%S} — bấm lại sau {max(1, math.ceil(wait))} s (chặn bấm trùng)",
                 )
-            plc_ok = bool(collector and collector.live and collector.live.get("ok")
-                          and not collector.live.get("sim"))
-            if collector is not None and not plc_ok:
+            if not (mc.live and mc.live.get("ok")):
                 note = f"{note} {OFFLINE_NOTE}".strip()
-
-        event_id: int
         try:
             with Session() as session:
-                event = Event(ts=ts, kind=body.kind, note=note)
+                event = Event(machine=mc.code, ts=ts, kind=body.kind, note=note)
                 session.add(event)
                 session.commit()
                 session.refresh(event)
                 event_id = event.id
-        except Exception:
-            if collector is None or collector.buffer is None:
-                raise HTTPException(503, "Chưa có MySQL và chưa có bộ đệm") from None
-            event_id = collector.buffer.add_event(body.kind, ts, note)["id"]
+        except SQLAlchemyError:
+            event_id = _hub().buffer.add_event(mc.code, body.kind, ts, note)["id"]
+    # Bấm tay chỉ ghi sự kiện; ghi dày chỉ do tín hiệu X10 (machine.py).
+    return {"id": event_id, "machine": mc.code, "kind": body.kind, "note": note}
 
-    # Bấm tay chỉ ghi sự kiện; ghi dày 500 ms/30 s chỉ do tín hiệu X10 (collector).
-    return {"id": event_id, "kind": body.kind, "note": note}
+
+# ------------------------------------------------------------------ cửa sổ sự kiện
 
 
 def _save_period_s() -> float:
-    """Nhịp lưu khi ổn định (s) — dùng làm thước đo khoảng hở dữ liệu."""
+    """Nhịp lưu mẫu thường (s) — dùng làm thước đo khoảng hở dữ liệu."""
     cfg = getattr(collector, "cfg", None)
-    return float(getattr(cfg, "save_period_s", 3.0) or 3.0)
+    return float(getattr(cfg, "save_period_s", 1.0) or 1.0)
 
 
 def _fetch_post_s(post: int) -> int:
-    """Số giây cần nạp sau sự kiện: đủ mốc 30 s + một nhịp lưu dài nhất + 3 s dư."""
-    cfg = getattr(collector, "cfg", None)
-    period = max(float(getattr(cfg, "save_period_s", 3.0) or 3.0),
-                 float(getattr(cfg, "burst_period_s", 1.0) or 1.0))
-    return max(post, int(math.ceil(POST_CHECK_S + period)) + 3)
+    """Số giây cần nạp sau sự kiện: đủ mốc 30 s + một nhịp lưu + 3 s dư."""
+    return max(post, int(math.ceil(POST_CHECK_S + _save_period_s())) + 3)
 
 
 def _post_check(rows: list[dict], event_ts: datetime, kind: str = "splice") -> dict:
@@ -416,19 +435,15 @@ def _post_check(rows: list[dict], event_ts: datetime, kind: str = "splice") -> d
     rows = [r for r in rows if is_real(r)]
     after = [r for r in rows if r["ts"] >= event_ts]
     if not rows:
-        return {"verdict": "no_real_data",
-                "text": "Không có dữ liệu PLC thật quanh sự kiện (đang mô phỏng / mất PLC)"}
+        return {"verdict": "no_real_data", "text": "Không có dữ liệu PLC thật quanh sự kiện (đang mô phỏng / mất PLC)"}
     if not after:
         return {"verdict": "no_data", "text": "Không có dữ liệu PLC thật sau thời điểm sự kiện"}
 
     horizon = event_ts + timedelta(seconds=POST_CHECK_S)
     in30 = [r for r in after if r["ts"] <= horizon]
     speed30 = next((r["speed_mpm"] for r in reversed(in30) if r["speed_mpm"] is not None), None)
-    # Đủ 30 s dữ liệu khi đã có ít nhất một mẫu thật ở/sau mốc 30 s (nhịp lưu 3 s nên
-    # mẫu có thể rơi lệch pha, không đòi mẫu cuối cùng trùng mốc).
     covered = any(r["ts"] >= horizon for r in after)
     save_p = _save_period_s()
-    # Khoảng hở lớn nhất giữa các mẫu thật trong [sự kiện, mẫu đầu tiên ≥ mốc 30 s].
     marks = [event_ts]
     for r in after:
         marks.append(r["ts"])
@@ -441,7 +456,7 @@ def _post_check(rows: list[dict], event_ts: datetime, kind: str = "splice") -> d
             hole_s, hole_at = d, (a - event_ts).total_seconds()
 
     time_to_zero = None
-    prev_s = 0.0  # giây của mẫu thật liền trước mẫu tốc độ 0 đầu tiên
+    prev_s = 0.0
     for r in after:
         sp = r["speed_mpm"]
         if sp is not None and sp <= ZERO_SPEED_MPM:
@@ -455,11 +470,9 @@ def _post_check(rows: list[dict], event_ts: datetime, kind: str = "splice") -> d
         text_ = (f"Tốc độ về 0 sau {time_to_zero:.0f} s kể từ lúc ghi Đứt (máy đã dừng)"
                  if is_break else f"Tốc độ về 0 sau {time_to_zero:.0f} s (đạt yêu cầu ≤ 30 s)")
     elif time_to_zero is not None and prev_s < POST_CHECK_S:
-        # Nhịp lưu 3 s: máy về 0 giữa mẫu trước mốc và mẫu sau mốc 30 s → không
-        # biết được về 0 trước hay sau mốc, không kết luận "quá 30 s".
         verdict = "zero_near_limit"
         text_ = (f"Tốc độ về 0 trong khoảng {prev_s:.0f}–{time_to_zero:.0f} s (nhịp lưu "
-                 f"{_save_period_s():.0f} s) — không xác định được có quá {POST_CHECK_S:.0f} s không")
+                 f"{save_p:.0f} s) — không xác định được có quá {POST_CHECK_S:.0f} s không")
     elif time_to_zero is not None:
         verdict = "late_zero"
         text_ = f"Tốc độ về 0 sau {time_to_zero:.0f} s — quá {POST_CHECK_S:.0f} s theo quy trình"
@@ -471,7 +484,7 @@ def _post_check(rows: list[dict], event_ts: datetime, kind: str = "splice") -> d
         verdict = "gap"
         text_ = (f"Thiếu dữ liệu PLC thật sau {last_s:.0f} s (mất kết nối) — "
                  "không kết luận được")
-    elif hole_s > 2 * save_p:
+    elif hole_s > 2 * max(save_p, LEGACY_SAVE_S):
         verdict = "gap"
         text_ = (f"Thiếu dữ liệu PLC thật {hole_s:.0f} s (từ giây {hole_at:.0f} sau sự kiện, "
                  "mất kết nối) — không kết luận được")
@@ -485,13 +498,8 @@ def _post_check(rows: list[dict], event_ts: datetime, kind: str = "splice") -> d
                  "(nối thành công hoặc chưa xử lý dừng)")
     else:
         verdict, text_ = "no_data", "Không có số tốc độ sau thời điểm sự kiện"
-    return {
-        "verdict": verdict,
-        "text": text_,
-        "time_to_zero_s": time_to_zero,
-        "speed_at_30s": speed30,
-        "limit_s": POST_CHECK_S,
-    }
+    return {"verdict": verdict, "text": text_, "time_to_zero_s": time_to_zero,
+            "speed_at_30s": speed30, "limit_s": POST_CHECK_S}
 
 
 def _nearest(rows: list[dict], ts: datetime) -> dict | None:
@@ -499,27 +507,28 @@ def _nearest(rows: list[dict], ts: datetime) -> dict | None:
 
 
 def _split(event: dict, rows: list[dict], post: int) -> tuple[list[dict], list[dict], dict]:
-    """→ (mẫu thật trong cửa sổ hiển thị, mẫu thật cho kiểm tra 30 s, chất lượng dữ liệu)."""
+    """→ (mẫu trong cửa sổ hiển thị, mẫu cho kiểm tra 30 s, chất lượng dữ liệu)."""
     end = event["ts_dt"] + timedelta(seconds=post)
     shown = [r for r in rows if r["ts"] <= end]
     return [r for r in shown if is_real(r)], [r for r in rows if is_real(r)], data_quality(shown)
 
 
-DANCER_RULES = ("dancer_min", "dancer_splice_low")
-
-
 def _anomalies(event: dict, real: list[dict]) -> list[dict]:
-    """Luật bất thường cho một cửa sổ; sự kiện nối thì mốc sự kiện cũng tính là lúc nối."""
+    """Luật bất thường cho một cửa sổ (ngưỡng của đúng máy đó)."""
     if not real:
         return []
-    thr = collector.cfg.thresholds if collector else {}
     splice_at = event["ts_dt"] if event.get("kind") == "splice" else None
-    return detect_anomalies(real, thr, splice_at=splice_at)
+    return detect_anomalies(real, _thr(event["machine"]), splice_at=splice_at)
+
+
+def _event_out(event: dict) -> dict:
+    return {"id": event["id"], "machine": event["machine"],
+            "ts": event["ts_dt"].isoformat(timespec="seconds"), "kind": event["kind"],
+            "note": event["note"]}
 
 
 def _build_window(event: dict, rows: list[dict], pre: int, post: int) -> dict:
     real, check_rows, quality = _split(event, rows, post)
-    points = [_point_dict(r) for r in real]
     at = _nearest(real, event["ts_dt"])
 
     def _mx(attr):
@@ -530,16 +539,10 @@ def _build_window(event: dict, rows: list[dict], pre: int, post: int) -> dict:
         vals = [r[attr] for r in real if r.get(attr) is not None]
         return min(vals) if vals else None
 
-    min_dancer = _mn("dancer_pos")
     # Cùng luật với tab bất thường: khi nối, xe con tụt dưới 1500 là bình thường.
     dancer_low = any(a["rule"] in DANCER_RULES for a in _anomalies(event, real))
     return {
-        "event": {
-            "id": event["id"],
-            "ts": event["ts_dt"].isoformat(timespec="seconds"),
-            "kind": event["kind"],
-            "note": event["note"],
-        },
+        "event": _event_out(event),
         "pre_s": pre,
         "post_s": post,
         "count": len(real),
@@ -551,55 +554,40 @@ def _build_window(event: dict, rows: list[dict], pre: int, post: int) -> dict:
             "max_brake_a": _mx("brake_a"),
             "max_brake_b": _mx("brake_b"),
             "max_torque_ao": _mx("torque_ao"),
-            "min_dancer_pos": min_dancer,
+            "min_dancer_pos": _mn("dancer_pos"),
             "max_dancer_pos": _mx("dancer_pos"),
             "max_speed_mpm": _mx("speed_mpm"),
             "dancer_hit_min": dancer_low,
         },
         "post_check": _post_check(check_rows, event["ts_dt"], event["kind"]),
-        "points": points,
+        "points": [_point_dict(r) for r in real],
     }
 
 
 def _load_event(event_id: int, pre: int, post: int) -> tuple[dict, list[dict]]:
-    """Nạp một sự kiện + các mẫu xung quanh (từ MySQL hoặc bộ đệm JSON).
+    """Nạp một sự kiện + mẫu của ĐÚNG máy đó quanh sự kiện (MySQL, hoặc bộ đệm).
 
     Luôn nạp quá mốc POST_CHECK_S một nhịp lưu để kiểm tra 30 s đủ dữ liệu.
     """
     fetch_post = _fetch_post_s(post)
-    if event_id < 0:  # sự kiện nằm trong bộ đệm JSON (id âm)
-        if collector is None or collector.buffer is None:
-            raise HTTPException(503, "Chưa có bộ đệm") from None
-        ev = collector.buffer.get_event(event_id)
+    if event_id < 0:  # sự kiện nằm trong bộ đệm (id âm)
+        ev = _hub().buffer.get_event(event_id)
         if ev is None:
             raise HTTPException(404, "Không có sự kiện này")
         event = {**ev, "ts_dt": ev["ts"]}
-        rows = collector.buffer.samples_window(
-            ev["ts"] - timedelta(seconds=pre), ev["ts"] + timedelta(seconds=fetch_post)
-        )
-        return event, rows
-
-    try:
-        with Session() as session:
-            ev = session.get(Event, event_id)
-            if ev is None:
-                raise HTTPException(404, "Không có sự kiện này")
-            event = {"id": ev.id, "ts_dt": ev.ts, "kind": ev.kind, "note": ev.note}
-            rows = [
-                _row_from_sample(s)
-                for s in session.scalars(
-                    select(Sample)
-                    .where(
-                        Sample.ts >= ev.ts - timedelta(seconds=pre),
-                        Sample.ts <= ev.ts + timedelta(seconds=fetch_post),
-                    )
-                    .order_by(Sample.ts, Sample.id)
-                ).all()
-            ]
-    except HTTPException:
-        raise
-    except Exception as exc:
-        raise HTTPException(503, f"MySQL không sẵn sàng: {exc}") from exc
+    else:
+        try:
+            with Session() as session:
+                ev = session.get(Event, event_id)
+                if ev is None:
+                    raise HTTPException(404, "Không có sự kiện này")
+                event = {"id": ev.id, "machine": ev.machine, "ts_dt": ev.ts, "kind": ev.kind, "note": ev.note}
+        except HTTPException:
+            raise
+        except SQLAlchemyError as exc:
+            raise HTTPException(503, f"MySQL không sẵn sàng: {exc}") from exc
+    rows, _ = _window_rows(event["machine"], event["ts_dt"] - timedelta(seconds=pre),
+                           event["ts_dt"] + timedelta(seconds=fetch_post))
     return event, rows
 
 
@@ -609,7 +597,7 @@ def event_window(
     pre: int = Query(10, ge=1, le=120),
     post: int = Query(15, ge=1, le=300),
 ) -> dict:
-    """Dữ liệu ±giây quanh một sự kiện + kiểm tra 30 s tốc độ về 0 (chỉ số PLC thật)."""
+    """Dữ liệu ±giây quanh một sự kiện + kiểm tra 30 s tốc độ về 0."""
     event, rows = _load_event(event_id, pre, post)
     return _build_window(event, rows, pre, post)
 
@@ -620,7 +608,7 @@ def event_anomalies(
     pre: int = Query(10, ge=1, le=120),
     post: int = Query(15, ge=1, le=300),
 ) -> dict:
-    """Các điểm bất thường quanh một sự kiện, kèm lý do từng điểm (chỉ số PLC thật)."""
+    """Các điểm bất thường quanh một sự kiện, kèm lý do từng điểm."""
     event, rows = _load_event(event_id, pre, post)
     real, check_rows, quality = _split(event, rows, post)
     anomalies = _anomalies(event, real)
@@ -628,12 +616,7 @@ def event_anomalies(
     anomalies.sort(key=lambda a: (a["ts"], levels.get(a["level"], 3)))
     at = _nearest(real, event["ts_dt"])
     return {
-        "event": {
-            "id": event["id"],
-            "ts": event["ts_dt"].isoformat(timespec="seconds"),
-            "kind": event["kind"],
-            "note": event["note"],
-        },
+        "event": _event_out(event),
         "count": len(real),
         "data_quality": quality,
         "total": len(anomalies),
