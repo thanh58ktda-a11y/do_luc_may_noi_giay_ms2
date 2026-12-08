@@ -17,6 +17,12 @@
 </header>
 
 <main>
+  <nav class="tabs" aria-label="Chế độ xem">
+    <button class="tab active" type="button" data-tab="live">Giám sát trực tiếp</button>
+    <button class="tab" type="button" data-tab="abn">Bất thường nối giấy</button>
+  </nav>
+
+  <div id="tab-live">
   <div class="tiles" id="tiles" aria-label="Giá trị hiện tại"></div>
 
   <section class="panel">
@@ -59,6 +65,17 @@
       </figcaption>
       <div class="canvas-wrap"><canvas id="chart-brake" role="img" aria-label="Ngõ ra phanh trạm A và B theo thời gian"></canvas></div>
     </figure>
+  </section>
+
+  </div><!-- /tab-live -->
+
+  <section class="panel" id="tab-abn" hidden>
+    <div class="panel-head">
+      <h2>Bất thường nối giấy</h2>
+      <span class="muted">chọn một lần nối để tra cứu toàn bộ thông số tại thời điểm đó</span>
+    </div>
+    <ul class="events" id="abn-events"><li class="empty">Chưa có sự kiện</li></ul>
+    <div id="abn-detail"></div>
   </section>
 
   <section class="panel">

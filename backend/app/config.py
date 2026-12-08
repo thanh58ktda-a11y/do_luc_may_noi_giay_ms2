@@ -36,6 +36,15 @@ class Settings(BaseSettings):
     # auto = mô phỏng khi mất kết nối | on = luôn mô phỏng | off = chỉ dùng dữ liệu thật
     simulate: str = "auto"
 
+    # Bộ đệm JSON khi chưa có MySQL: giữ dữ liệu bao nhiêu giờ
+    buffer_hours: float = 2.0
+    buffer_file: str = "data/buffer.json"
+
+    @property
+    def buffer_path(self) -> Path:
+        path = Path(self.buffer_file)
+        return path if path.is_absolute() else ROOT / path
+
     @property
     def db_url(self) -> str:
         return (

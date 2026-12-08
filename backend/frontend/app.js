@@ -131,24 +131,52 @@ const brakeChart = new Chart($("#chart-brake"), {
 function setData(chart, labels, series) {
   chart.data.labels = labels;
   chart.data.datasets.forEach((ds, i) => {
-    if (series[i]) ds.data = series[i];
+    ds.data = series[i] || [];
   });
   chart.update("none");
 }
 
-function drawSamples(pts) {
+function addAnomalyDataset(chart, label) {
+  chart.data.datasets.push({
+    label,
+    data: [],
+    borderColor: css("--critical"),
+    backgroundColor: css("--critical"),
+    pointRadius: 4,
+    pointHoverRadius: 6,
+    pointStyle: "rectRot",
+    showLine: false,
+  });
+}
+addAnomalyDataset(dancerChart, "Bất thường (vị trí)");
+addAnomalyDataset(torqueChart, "Bất thường (lực căng)");
+addAnomalyDataset(brakeChart, "Bất thường (phanh)");
+
+function drawSamples(pts, anomalies = []) {
   const labels = pts.map((p) => timeOf(p.ts));
+  const idx = new Map(pts.map((p, i) => [p.ts, i]));
+  const mark = (key) => {
+    const arr = new Array(pts.length).fill(null);
+    for (const a of anomalies) {
+      const i = idx.get(a.ts);
+      if (i !== undefined && pts[i][key] != null) arr[i] = pts[i][key];
+    }
+    return arr;
+  };
   setData(dancerChart, labels, [
     pts.map((p) => p.dancer_pos),
     labels.map(() => thresholds.dancer_min),
+    anomalies.length ? mark("dancer_pos") : null,
   ]);
   setData(torqueChart, labels, [
     pts.map((p) => p.torque_pct),
     labels.map(() => thresholds.torque_pct_hmi_max),
+    anomalies.length ? mark("torque_pct") : null,
   ]);
   setData(brakeChart, labels, [
     pts.map((p) => p.brake_a),
     pts.map((p) => p.brake_b),
+    anomalies.length ? mark("brake_a") : null,
   ]);
 }
 
@@ -279,9 +307,16 @@ async function refreshSamples() {
 
 /* ------------------------------------------------------------ window view  */
 
-async function openWindow(id) {
+async function openWindow(id, anomalies = null) {
   try {
     const w = await getJSON(`/api/events/${id}/window`);
+    if (anomalies === null) {
+      try {
+        anomalies = (await getJSON(`/api/events/${id}/anomalies`)).anomalies;
+      } catch {
+        anomalies = [];
+      }
+    }
     viewMode = w.event;
     const at = w.at || {};
     const s = w.summary || {};
@@ -301,8 +336,12 @@ async function openWindow(id) {
           mô-men AO đỉnh <b>${fmt(s.max_torque_ao, 0)}</b> cnt ·
           vị trí thấp nhất <b>${fmt(s.min_dancer_pos, 0)}</b></div>
         ${w.event.note ? `<div><span>Ghi chú</span>${w.event.note}</div>` : ""}
+        ${w.post_check ? `<div><span>Quy trình 30 s</span>${w.post_check.text}</div>` : ""}
+        ${w.summary && w.summary.dancer_hit_min
+          ? `<div><span>Bất thường</span>Xe con chạm ngưỡng cạn trong cửa sổ này</div>`
+          : ""}
       </div>`;
-    drawSamples(w.points);
+    drawSamples(w.points, anomalies || []);
     $("#window-panel").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch {
     /* API chưa sẵn sàng */
@@ -360,6 +399,116 @@ document.querySelectorAll("[data-kind]").forEach((btn) => {
       btn.disabled = false;
     }
   });
+});
+
+/* -------------------------------------------------- tab bất thường nối giấy */
+
+const PARAM_LABELS = {
+  speed_mpm: "Tốc độ máy (R114, m/phút)",
+  dancer_pos: "Vị trí xe con (R500)",
+  diameter_mm: "Đường kính (R1004, mm)",
+  torque_pct: "Lực căng % (R3820)",
+  p_out: "P Out (R520)",
+  pid_out: "PID Out (R528)",
+  base_out: "Base Out (R544)",
+  out_vl: "VL Out (R554)",
+  brake_a: "Phanh A (R3904)",
+  brake_b: "Phanh B (R3905)",
+  torque_ao: "Mô-men → AI2 (R3906)",
+  speed_ao: "Giới hạn tốc độ (R3907)",
+  splice_sig: "X10 nối giấy",
+  is_burst: "Ghi dày 20 Hz",
+};
+
+document.querySelectorAll(".tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
+    $("#tab-live").hidden = btn.dataset.tab !== "live";
+    $("#tab-abn").hidden = btn.dataset.tab !== "abn";
+    if (btn.dataset.tab === "abn") renderAbnList();
+  });
+});
+
+async function renderAbnList() {
+  try {
+    const data = await getJSON("/api/events?limit=60");
+    const evs = (data.events || []).filter((e) => e.kind === "splice" || e.kind === "break");
+    $("#abn-events").innerHTML = evs.length
+      ? evs
+          .map(
+            (e) => `<li>
+              <span class="ts">${e.ts.replace("T", " ")}</span>
+              <span class="tag ${e.kind}">${KIND_LABEL[e.kind] || e.kind}</span>
+              <span class="ev-note">${e.note || ""}</span>
+              <button class="btn ghost" type="button" data-abn="${e.id}">Tra cứu</button>
+            </li>`,
+          )
+          .join("")
+      : `<li class="empty">Chưa có lần nối/đứt nào trong bộ nhớ</li>`;
+  } catch {
+    /* API chưa sẵn sàng */
+  }
+}
+
+const fmtVal = (v) => (typeof v === "boolean" ? (v ? "CÓ" : "—") : fmt(v, 0));
+
+async function showAbnormal(id) {
+  try {
+    const [w, a] = await Promise.all([
+      getJSON(`/api/events/${id}/window`),
+      getJSON(`/api/events/${id}/anomalies`),
+    ]);
+    const at = a.at || w.at || {};
+    const pc = a.post_check || w.post_check;
+    const anomRows = a.anomalies.length
+      ? `<table class="anom-table"><thead><tr>
+            <th scope="col">Thời gian</th><th scope="col">Mức</th>
+            <th scope="col">Điểm bất thường – lý do</th><th scope="col">Giá trị</th>
+          </tr></thead><tbody>
+          ${a.anomalies
+            .map(
+              (x) => `<tr class="${x.level}">
+                <td>${timeOf(x.ts)}</td>
+                <td class="lvl">${x.level === "serious" ? "NGHIÊM TRỌNG" : "CẢNH BÁO"}</td>
+                <td>${x.text}</td>
+                <td class="num">${x.value == null ? "" : fmt(x.value, 0)}</td>
+              </tr>`,
+            )
+            .join("")}
+        </tbody></table>`
+      : `<p class="muted">Không phát hiện điểm bất thường theo các luật hiện có trong cửa sổ này.</p>`;
+
+    $("#abn-detail").innerHTML = `
+      <div class="kv">
+        <div><span>Sự kiện</span>${w.event.ts.replace("T", " ")} ·
+          ${KIND_LABEL[w.event.kind] || w.event.kind}${w.event.note ? " · " + w.event.note : ""}</div>
+        ${pc ? `<div><span>Quy trình 30 s</span>${pc.text}</div>` : ""}
+        <div><span>Kết quả</span>${a.total} điểm bất thường / ${a.count} mẫu
+          (${w.pre_s}s trước → ${w.post_s}s sau)</div>
+      </div>
+      <div class="param-grid">
+        ${Object.entries(at)
+          .filter(([k]) => PARAM_LABELS[k])
+          .map(([k, v]) => `<div><span>${PARAM_LABELS[k]}</span><b>${fmtVal(v)}</b></div>`)
+          .join("")}
+      </div>
+      ${anomRows}
+      <div class="row" style="margin-top: 10px">
+        <button class="btn" type="button" id="abn-chart">Xem trên biểu đồ (điểm đỏ)</button>
+      </div>`;
+    $("#abn-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("#abn-chart").addEventListener("click", () => {
+      document.querySelector('[data-tab="live"]').click();
+      openWindow(id, a.anomalies);
+    });
+  } catch {
+    $("#abn-detail").innerHTML = `<p class="muted">Không tải được dữ liệu sự kiện.</p>`;
+  }
+}
+
+$("#abn-events").addEventListener("click", (ev) => {
+  const btn = ev.target.closest("[data-abn]");
+  if (btn) showAbnormal(btn.dataset.abn);
 });
 
 /* ------------------------------------------------------------------ table  */

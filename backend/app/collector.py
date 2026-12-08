@@ -18,8 +18,9 @@ from datetime import datetime, timedelta
 from sqlalchemy import insert
 
 from .analysis import DIGITAL_KEYS, SIGNAL_KEYS, evaluate
+from .buffer import JsonBuffer
 from .config import Settings
-from .db import Session
+from .db import Session, init_db
 from .models import Event, Sample
 from .modbus_client import ModbusDevice
 from .tags import TagConfig
@@ -38,6 +39,7 @@ class Collector:
     cfg: TagConfig
     settings: Settings
     db_ok: bool
+    buffer: JsonBuffer
 
     devices: dict[str, ModbusDevice] = field(init=False)
     ring: deque[_Item] = field(init=False)
@@ -65,6 +67,7 @@ class Collector:
         self._probe_after = 0.0
         self._prev_splice: bool | None = None
         self.last_splice: dict | None = None
+        self._db_retry_after = 0.0
 
     # ------------------------------------------------------------------ life
     def start(self) -> None:
@@ -190,20 +193,39 @@ class Collector:
         rows, self._pending = self._pending, []
         events, self._pending_events = self._pending_events, []
         self._last_flush = time.monotonic()
-        if not self.db_ok or not (rows or events):
+        if not rows and not events:
             return
-        try:
-            with Session() as session:
-                if rows:
-                    session.execute(insert(Sample), rows)
-                if events:
-                    session.execute(insert(Event), events)
-                session.commit()
-        except Exception as exc:
-            now = time.monotonic()
-            if now - self._last_db_err > 30:
-                log.warning("Ghi MySQL thất bại: %s", exc)
-                self._last_db_err = now
+
+        mono = time.monotonic()
+        wrote_db = False
+        # Chưa có MySQL (hoặc DB vừa lỗi) → thử lại định kỳ; khi thành công tự chuyển sang DB.
+        if mono >= self._db_retry_after:
+            if not self.db_ok:
+                self.db_ok = init_db()
+                self._db_retry_after = mono + 60.0
+                if self.db_ok:
+                    log.info("Đã kết nối được MySQL – chuyển sang ghi database")
+            if self.db_ok:
+                try:
+                    with Session() as session:
+                        if rows:
+                            session.execute(insert(Sample), rows)
+                        if events:
+                            session.execute(insert(Event), events)
+                        session.commit()
+                    wrote_db = True
+                    self._db_retry_after = 0.0
+                except Exception as exc:
+                    self._db_retry_after = mono + 10.0
+                    if mono - self._last_db_err > 30:
+                        log.warning("Ghi MySQL thất bại, tạm ghi bộ đệm JSON: %s", exc)
+                        self._last_db_err = mono
+
+        if not wrote_db:
+            if rows:
+                self.buffer.add_samples(rows)
+            for ev in events:
+                self.buffer.add_event(ev["kind"], ev["ts"], ev["note"])
 
     # -------------------------------------------------------------- simulate
     def _simulate(self, t: float) -> dict:

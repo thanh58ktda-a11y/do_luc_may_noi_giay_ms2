@@ -194,6 +194,37 @@ input[type="text"] {
 .kv > div > span { color: var(--text-secondary); margin-right: 8px; }
 .kv b { font-variant-numeric: tabular-nums; }
 
+.tabs { display: flex; gap: 6px; }
+.tab {
+  font: inherit;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.tab.active { color: var(--text-primary); border-color: var(--axis); font-weight: 600; }
+
+.param-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.param-grid > div { border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; }
+.param-grid span { color: var(--text-secondary); display: block; font-size: 11px; }
+.param-grid b { font-variant-numeric: tabular-nums; }
+
+.anom-table { margin-top: 10px; }
+.anom-table td:first-child { text-align: left; }
+.anom-table td, .anom-table th { text-align: left; }
+.anom-table .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+tr.serious { background: color-mix(in srgb, var(--critical) 7%, transparent); }
+tr.serious .lvl { color: var(--critical); font-weight: 600; }
+tr.warning .lvl { color: var(--serious); font-weight: 600; }
+.lvl { font-size: 11px; white-space: nowrap; }
+
 .table-wrap { overflow: auto; max-height: 320px; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }

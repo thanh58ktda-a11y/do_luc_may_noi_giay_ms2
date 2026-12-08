@@ -97,6 +97,25 @@ PLC (file comment WinProladder) và màn hình HMI Weintek:
 - Biến tần Farwide: **tạm tắt** (`"enabled": false` trong [config/tags.json](config/tags.json))
   vì địa chỉ Modbus của hãng chưa có — trước đây đọc unit 2 trả về chính thanh ghi PLC.
 
+## 8. Chưa có MySQL: bộ đệm JSON (mặc định 2 giờ)
+
+Khi chưa kết nối được MySQL, dữ liệu được ghi vào `data/buffer.json`
+(`BUFFER_HOURS=2`, `BUFFER_FILE` trong `.env`) — nạp lại khi khởi động, tự xoá
+qua 2 giờ. Dashboard vẫn xem biểu đồ, nhật ký, "Xem lực" như bình thường
+(API trả `source: "json-buffer"`). Mỗi 60 giây chương trình tự thử lại MySQL;
+khi DB xuất hiện thì tự chuyển sang ghi DB. Sự kiện trong bộ đệm có **id âm**
+(id dương là của MySQL).
+
+## 9. Quy trình 30 s và tab "Bất thường nối giấy"
+
+- Mỗi lần nối (X10) được kiểm tra: **nếu đứt, trong 30 s máy sóng phải về 0**
+  (`R114 ≤ 5 m/phút`) — kết quả hiện ở "Quy trình 30 s" trong cửa sổ xem lại.
+- Tab **"Bất thường nối giấy"**: chọn một lần nối → toàn bộ thông số tại thời điểm
+  X10 = 1 + bảng điểm bất thường (hàng đỏ = nghiêm trọng, kèm lý do):
+  xe con chạm cữ cạn, phanh nhảy bậc 4096/8191, PID bị RST, lệnh mô-men nhảy,
+  giới hạn tốc độ về 0, tốc độ tụt về 0, lực căng chạm trần.
+- Điểm đỏ cũng được vẽ lên 3 biểu đồ khi mở cửa sổ xem lại.
+
 
 ## 8. An toàn
 
