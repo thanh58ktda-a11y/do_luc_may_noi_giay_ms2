@@ -12,10 +12,16 @@
     "torque_pct_hmi_max": 50,
     "torque_pct_warn": 45,
     "brake_full": 8000,
-    "speed_warn_mpm": 250
+    "speed_warn_mpm": 250,
+    "run_speed_min": 20,
+    "floor_s": 3,
+    "cap_s": 3,
+    "drift_max": 200,
+    "side_change_max_s": 15,
+    "dia_conv_max_s": 20
   },
   "profile": {
-    "note": "Fatek FBs-24MC-R2 + 4DA. Bản đồ chung cho 5 máy nối giấy, đã đọc thử (chỉ đọc) cả 5 PLC ngày 08/12/2026. R3820-3907 và M4-M1023 đọc gộp được 1 khối; X và M không gộp chung được.",
+    "note": "Fatek FBs-24MC-R2 + 4DA. Bản đồ chung cho 5 máy nối giấy, đã đọc thử (chỉ đọc) cả 5 PLC ngày 08/12/2026. R3800-3907 và M0-M1023 đọc gộp được 1 khối; X0-X35 đọc 1 khối (xbits); X và M không gộp chung được. FEAT-003: thêm R502/504/518, R3800/3802, bit M, khối luân phiên Y/R900-R1004/R640/R50.",
     "unit_id": 1,
     "port": 502,
     "timeout": 1.0,
@@ -26,7 +32,6 @@
       "speed_mpm":       {"addr": 114,  "type": "uint16", "label": "Tốc độ máy",       "unit": "m/phút"},
       "speed_raw":       {"addr": 100,  "type": "uint16", "label": "Xung tốc độ thô",  "unit": "xung"},
       "dancer_pos":      {"addr": 500,  "type": "int16",  "label": "Vị trí xe con",    "unit": "cnt"},
-      "diameter_mm":     {"addr": 1004, "type": "uint16", "label": "Đường kính cuộn",  "unit": "mm", "slow": true},
       "dia_scale":       {"addr": 7020, "type": "uint16", "label": "Scale ĐK (D1020)", "unit": "",   "slow": true},
       "torque_pct":      {"addr": 3820, "type": "uint16", "label": "Lực căng %",       "unit": "%"},
       "kp":              {"addr": 510,  "type": "uint16", "label": "Kp",               "unit": ""},
@@ -36,18 +41,41 @@
       "base_max":        {"addr": 540,  "type": "uint16", "label": "Phanh Max (trạm A)", "unit": ""},
       "base_out":        {"addr": 544,  "type": "int16",  "label": "Base Out",         "unit": ""},
       "out_vl":          {"addr": 554,  "type": "int16",  "label": "VL Out (lệnh phanh A)", "unit": "cnt"},
-      "brake_a":         {"addr": 3904, "type": "uint16", "label": "Ngõ ra phanh A",   "unit": "cnt"},
-      "brake_b":         {"addr": 3905, "type": "uint16", "label": "Ngõ ra phanh B",   "unit": "cnt"},
-      "torque_ao":       {"addr": 3906, "type": "uint16", "label": "Ngõ ra mô-men (→AI2)", "unit": "cnt"},
-      "speed_ao":        {"addr": 3907, "type": "uint16", "label": "Ngõ ra giới hạn tốc độ (→AI1)", "unit": "cnt"}
+      "brake_a":         {"addr": 3904, "type": "int16",  "label": "Ngõ ra phanh A (thật)", "unit": "cnt"},
+      "brake_b":         {"addr": 3905, "type": "int16",  "label": "Ngõ ra phanh B (theo tốc độ)", "unit": "cnt"},
+      "torque_ao":       {"addr": 3906, "type": "int16",  "label": "Ngõ ra mô-men (→AI2)", "unit": "cnt"},
+      "speed_ao":        {"addr": 3907, "type": "int16",  "label": "Ngõ ra giới hạn tốc độ (→AI1)", "unit": "cnt"},
+      "sv":              {"addr": 502,  "type": "int16",  "label": "SV xe con (R502)",  "unit": "cnt"},
+      "err":             {"addr": 504,  "type": "int16",  "label": "Sai lệch PV−SV (R504)", "unit": "cnt"},
+      "ki_off":          {"addr": 518,  "type": "int16",  "label": "Kp Offset / tích phân (R518)", "unit": ""},
+      "torque_cmd":      {"addr": 3800, "type": "int16",  "label": "Lệnh mô-men trước chiều (R3800)", "unit": "cnt"},
+      "torque_dir":      {"addr": 3802, "type": "int16",  "label": "Chiều mô-men (R3802)", "unit": ""}
     },
     "coils": {
       "x10_splice":  {"addr": 1010, "type": "bool", "label": "X10 Nối giấy"},
       "x6_left":     {"addr": 1006, "type": "bool", "label": "X6 Cữ xe con trái"},
       "x9_right":    {"addr": 1009, "type": "bool", "label": "X9 Cữ xe con phải"},
       "run":         {"addr": 2004, "type": "bool", "label": "M4 Máy chạy"},
-      "auto_mode":   {"addr": 3023, "type": "bool", "label": "M1023 Tự động"}
-    }
+      "auto_mode":   {"addr": 3023, "type": "bool", "label": "M1023 Tự động"},
+      "m0_ok":       {"addr": 2000, "type": "bool", "label": "M0 không E-stop"},
+      "m5_stop":     {"addr": 2005, "type": "bool", "label": "M5 Stop_Bit"},
+      "m50_zero":    {"addr": 2050, "type": "bool", "label": "M50 ép phanh A = 0"},
+      "m100_side":   {"addr": 2100, "type": "bool", "label": "M100 = X11 bên chạy"},
+      "m1020":       {"addr": 3020, "type": "bool", "label": "M1020 Dancer Origin"},
+      "m1021":       {"addr": 3021, "type": "bool", "label": "M1021 Dancer → Left"},
+      "m1022":       {"addr": 3022, "type": "bool", "label": "M1022 Dancer → Right"}
+    },
+    "bit_blocks": {
+      "xbits": {"area": "coil", "addr": 1000, "count": 36, "label": "X0…X35 (bit i = Xi)"}
+    },
+    "rotate": [
+      {"key": "ybits",       "area": "coil",    "addr": 0,   "count": 28, "label": "Y0…Y27 (bit i = Yi)"},
+      {"key": "rev_dia",     "area": "holding", "addr": 900, "count": 105,
+       "fields": {"rev_pulses":  {"offset": 0,   "type": "uint16", "label": "Xung giấy / vòng (R900)", "unit": "xung"},
+                  "diameter_mm": {"offset": 104, "type": "uint16", "label": "Đường kính cuộn (R1004)", "unit": "mm"}}},
+      {"key": "base_max_b",  "area": "holding", "addr": 640, "count": 1, "type": "uint16", "label": "Phanh Max (trạm B, R640)"},
+      {"key": "pass_torque", "area": "holding", "addr": 50,  "count": 1, "type": "uint16", "label": "Mô-men lúc Pass (R50)"}
+    ]
   },
   "machines": [
     {"code": "GM", "name": "Giấy mặt", "host": "192.168.111.16"},

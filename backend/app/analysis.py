@@ -20,9 +20,38 @@ SIGNAL_KEYS = (
     "brake_b",
     "torque_ao",
     "speed_ao",
+    # FEAT-003
+    "sv",
+    "err",
+    "ki_off",
+    "torque_cmd",
+    "torque_dir",
+    "pass_torque",
+    "base_max_b",
+    "rev_pulses",
 )
 
-DIGITAL_KEYS = ("splice_sig", "at_left", "at_right", "run", "auto_mode")
+DIGITAL_KEYS = (
+    "splice_sig", "at_left", "at_right", "run", "auto_mode",
+    # FEAT-003: M0 (không E-stop), M5, M50, M100 (= X11), chế độ xe con M1020–M1022
+    "m0_ok", "m5_stop", "m50_zero", "m100_side", "m1020", "m1021", "m1022",
+)
+
+# Khối bit gói thành số: xbits bit i = Xi (X0…X35), ybits bit i = Yi (Y0…Y27)
+PACKED_KEYS = ("xbits", "ybits")
+
+
+def xbit(row: dict, n: int) -> bool | None:
+    """Ngõ vào Xn từ khối xbits (None nếu mẫu không có khối)."""
+    v = row.get("xbits")
+    return None if v is None else bool(int(v) >> n & 1)
+
+
+def is_running(row: dict, thr: dict[str, float]) -> bool:
+    """Đang chạy = tốc độ ≥ run_speed_min (dưới mức này PLC xuất phanh A = Base, plan F13)
+    và M4 không tắt (mẫu có M4 = 0 thì không coi là chạy, plan §4.2 PR#16)."""
+    sp = row.get("speed_mpm")
+    return sp is not None and sp >= thr.get("run_speed_min", 20.0) and row.get("run") is not False
 
 # Ghi chú của sự kiện do hệ thống tự tạo (X10) bắt đầu bằng chuỗi này;
 # sự kiện bấm tay trên dashboard thì không.
@@ -105,6 +134,22 @@ def evaluate(row: dict, thr: dict[str, float]) -> list[dict]:
                 "phanh đang bị đẩy hết dải (giữ cuộn / nối giấy)",
             }
         )
+
+    # FEAT-003 (plan §4.3a)
+    if row.get("m0_ok") is False:
+        out.append({"level": "serious", "code": "estop", "text": "E-STOP đang tác động (M0 = 0)"})
+    if is_running(row, thr):
+        # Xét thẳng Base Out R544 (giá trị PLC thực dùng), không suy từ X11: đo thật 09/12/2026 trên
+        # MB, MC (X11 = 1, R640 = 0) PLC vẫn tính R544 = R540 × R524 / 100 → plan F3 không đúng
+        # với chương trình đang nạp (kiểm toán DA1-01).
+        base = row.get("base_out")
+        if base is not None and base <= 0:
+            out.append({"level": "warning", "code": "base_zero",
+                        "text": f"Base Out (R544) = {base:.0f} khi máy chạy – phanh A chỉ còn phần PID"})
+        mode = [n for n, k in (("Origin", "m1020"), ("→Right", "m1022")) if row.get(k)]
+        if mode:
+            out.append({"level": "info", "code": "dancer_mode",
+                        "text": f"Xe con đang ở chế độ {', '.join(mode)} khi máy chạy"})
 
     if row.get("auto_mode") is False:
         out.append(

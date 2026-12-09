@@ -88,7 +88,7 @@ Xem chi tiết ở [docs/plc-map.md](docs/plc-map.md) — đã đối chiếu tr
 PLC (file comment WinProladder) và màn hình HMI Weintek:
 
 - `R` → holding (địa chỉ = số R); `D` → holding (6000 + số D); `X` → **coil** (1000 + số X);
-  `M` → coil (2000 + số M). PLC trả lời mọi unit id.
+  `M` → coil (2000 + số M); `Y` → coil (số Y). PLC trả lời mọi unit id.
 - Các ô HMI: Tốc độ `R114`, Vị trí `R500`, Đường kính `R1004`, Scale ĐK `D1020`,
   Lực căng % `R3820`, Kp `R510`, P Out `R520`, R/Rmax `R524`, PID Out `R528`,
   Phanh Max `R540`/`R640`, Base Out `R544`, VL Out `R554`.
@@ -156,3 +156,45 @@ Trong lúc mất DB, dashboard vẫn xem được `BUFFER_HOURS` giờ gần nh�
   và chỉ đảo ngược các lệnh đó, không chạy nguyên file down.
 - Cài mới trên DB trống: `feat002_up.sql` giả định đã có bảng `samples` và `events` của bản cũ;
   DB trống thì chạy bản cũ một lần cho nó tạo bảng, rồi mới chạy migration.
+
+## 11. Chẩn đoán đứt giấy theo PLC (FEAT-003) — dữ liệu mới và chạy migration
+
+- Đọc thêm mỗi vòng (không tăng số lần hỏi): SV/sai lệch/tích phân xe con `R502/R504/R518`, lệnh mô-men
+  `R3800/R3802`, toàn bộ ngõ vào `X0…X35` (cột `xbits`, bit i = Xi), bit `M0, M5, M50, M100, M1020–M1022`
+  (cột `mbits`: b0 M0, b1 M5, b2 M50, b3 M100, b4 M1020, b5 M1021, b6 M1022).
+- Đọc **luân phiên** (mỗi vòng tối đa 1 khối, khi vòng còn thời gian; khối quá 1 s chưa đọc thì đọc luôn):
+  `Y0…Y27` (`ybits`), `R900` xung/vòng + `R1004` đường kính, `R640`, `R50`. Mỗi mẫu mang giá trị gần nhất
+  (cũ tối đa khoảng 1,2 s), quá 2 s chưa đọc lại thì để trống. Tuổi từng khối xem ở `/api/health` →
+  `machines.*.read.rotate` (`p95_s` phải ≤ 1,5).
+- 4 ngõ ra analog `R3904–R3907` đọc **có dấu**: trước đây 65331 thực ra là lệnh phanh **−205**.
+- Sự kiện tự tạo mới: `estop` (M0 1 → 0, chặn trùng 10 s), `drift` (chạm cữ X6/X9 mà R500 lệch > 200).
+
+**Runbook (anh Dũng chạy trên máy thật — sau khi FEAT-002 đã lên):**
+
+```powershell
+# 1. Dừng backend (Ctrl+C cửa sổ run.ps1). Từ đây KHÔNG chạy lại bản code cũ trên DB này.
+# 2. Xem bộ đệm: dòng còn lại do bản cũ ghi sẽ được bản mới đổi dấu đúng khi đẩy lên (không cần làm rỗng)
+Get-ChildItem data\spool\*.jsonl | Select-Object Name, Length
+# 3. Sao lưu 2 bảng mẫu
+& "C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysqldump.exe" -u <user> -p --column-statistics=0 --result-file=backup_feat003.sql paper_tension samples2 splice_samples
+# 4. Lên
+.venv\Scripts\python.exe backend\migrations\run.py backend\migrations\feat003_up.sql
+# 5. Kiểm số: mọi dòng ket_qua phải là KHOP (chạy TRƯỚC khi mở backend)
+.venv\Scripts\python.exe backend\migrations\run.py backend\migrations\feat003_check.sql
+# 6. Chạy backend bản FEAT-003 (run.ps1), mở /api/health: db_ready = true, schema_error rỗng
+```
+
+- **Thứ tự bắt buộc:** DB đã chạy `feat003_up` thì chỉ chạy backend bản FEAT-003 trở lên. Bản cũ (FEAT-002)
+  ghi `65331` vào cột đã có dấu bằng `INSERT IGNORE` sẽ bị **kẹp âm thầm thành 32767** (sai dữ liệu, không báo lỗi).
+  Ngược lại, backend FEAT-003 trên DB chưa `feat003_up` thì tự nhận ra (`schema_error`), chỉ ghi bộ đệm,
+  không mất dữ liệu, nhưng trang lịch sử chỉ xem được 2 giờ gần nhất.
+- **Hoàn nguyên:** dừng backend → `feat003_down.sql` → chạy bản code FEAT-002. **Mất dữ liệu các cột mới**
+  (sv, err, ki_off, torque_cmd, torque_dir, pass_torque, base_max_b, rev_pulses, xbits, ybits, mbits);
+  4 ngõ ra analog trở về dạng không dấu như bản cũ ghi.
+- **`feat003_up.sql` dừng giữa chừng:** `run.py` in số thứ tự lệnh đã chạy.
+  - Dừng ở lệnh 2 (`CREATE TABLE _feat003_pre` đã có): migration đã chạy trước đó → chạy `feat003_check.sql` để xem.
+  - Dừng ở lệnh 3–10 (đang ghi ảnh chụp `_feat003_pre`, chưa đổi bảng nào): xoá `_feat003_pre` (`DROP TABLE _feat003_pre`) rồi chạy lại nguyên file.
+  - Dừng ở lệnh 11–16 (ALTER/UPDATE `samples2` rồi `splice_samples`): nếu cột mới đã có thì chỉ chạy tay các lệnh còn lại theo thứ tự
+    (UPDATE chỉ đổi giá trị > 32767 nên chạy lại không đổi dấu 2 lần); không chạy lại nguyên file.
+    Chạy tay thì chạy trước lệnh `SET SESSION sql_mode = ...` ở đầu file trong cùng phiên.
+  - Muốn bỏ hẳn: chạy `feat003_down.sql` (bỏ qua lỗi "không có cột" của bảng chưa kịp ALTER) rồi xoá `_feat003_pre`.

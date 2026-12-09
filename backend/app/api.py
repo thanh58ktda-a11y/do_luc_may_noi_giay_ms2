@@ -21,6 +21,7 @@ from . import db
 from .analysis import (
     AUTO_NOTE_PREFIX,
     DIGITAL_KEYS,
+    PACKED_KEYS,
     SIGNAL_KEYS,
     data_quality,
     detect_anomalies,
@@ -94,7 +95,7 @@ def _pct(v):
 
 def _live_out(row: dict) -> dict:
     out = {"ts": row["ts"].isoformat(timespec="milliseconds")}
-    out.update({k: row.get(k) for k in (*SIGNAL_KEYS, *DIGITAL_KEYS)})
+    out.update({k: row.get(k) for k in (*SIGNAL_KEYS, *DIGITAL_KEYS, *PACKED_KEYS)})
     out["machine"] = row.get("machine")
     out["provisional"] = bool(row.get("provisional"))
     out["ok"] = bool(row.get("ok"))
@@ -271,6 +272,15 @@ def tags(machine: str = Query(DEFAULT_MACHINE)) -> dict:
     dev = mc.spec.device
     items = [{"key": t.key, "label": t.label, "unit": t.unit, "addr": t.addr, "area": area, "slow": t.slow}
              for area, group in (("holding", dev.holding), ("coil", dev.coils)) for t in group.values()]
+    items += [{"key": b.key, "label": b.label, "unit": "bit", "addr": b.addr, "area": "coil", "slow": False}
+              for b in dev.bit_blocks.values()]
+    for blk in dev.rotate:  # khối luân phiên (FEAT-003 §3.2)
+        if blk.area == "coil":
+            items.append({"key": blk.key, "label": blk.label, "unit": "bit", "addr": blk.addr, "area": "coil",
+                          "slow": True})
+        else:
+            items += [{"key": f.key, "label": f.label, "unit": f.unit, "addr": blk.addr + f.offset,
+                       "area": "holding", "slow": True} for f in blk.fields]
     return {
         "machine": mc.code,
         "poll_hz": hub.cfg.poll_hz,

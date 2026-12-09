@@ -5,18 +5,35 @@ Bản đồ đã kiểm chứng trên máy ngày 08/12/2026:
 - D thanh ghi  → holding, địa chỉ = 6000 + số D
 - X ngõ vào    → coil, địa chỉ = 1000 + số X
 - M rơ-le      → coil, địa chỉ = 2000 + số M
+- Y ngõ ra     → coil, địa chỉ = số Y
 - PLC trả lời mọi unit id (dùng unit_id=1).
+
+FEAT-003: khối bit (X0–X35 gói thành 1 số, đọc mỗi vòng) và khối luân phiên (Y, R900–R1004,
+R640, R50): mỗi vòng đọc tối đa 1 khối luân phiên, chỉ khi vòng còn thời gian; lỗi khối
+luân phiên chỉ làm khối đó trống, không làm hỏng cả vòng.
 """
 
 from __future__ import annotations
 
+import logging
 import socket
 import struct
 import time
+from collections import deque
 
 from pymodbus.client import ModbusTcpClient
 
-from .tags import DeviceSpec, Tag
+from .tags import DeviceSpec, RotBlock, Tag
+
+log = logging.getLogger(__name__)
+
+ROTATE_BUDGET_S = 0.095  # chỉ đọc khối luân phiên nếu vòng mới dùng ≤ 95 ms (125 − 30, plan §3.2)
+ROTATE_STALE_S = 2.0  # khối quá 2 s chưa đọc lại → để trống (NULL)
+# Lưới an toàn: khối đến lượt đã quá 1 s chưa đọc được thì đọc luôn dù vòng đã hết thời gian
+# (vòng thật có lúc > 95 ms liên tục, vd khi 2 tiến trình cùng đọc PLC: không có lưới này thì
+# ĐK cuộn R1004 không bao giờ được đọc). Giữ tuổi mỗi khối ≈ ≤ 1,1–1,3 s (tiêu chí plan §3.2: p95 ≤ 1,5 s).
+ROTATE_FORCE_S = 1.0
+ROTATE_FAIL_LOG = 3  # lỗi liền 3 lần thì ghi log
 
 
 def _decode(regs: list[int], offset: int, tag: Tag) -> float:
@@ -31,6 +48,23 @@ def _decode(regs: list[int], offset: int, tag: Tag) -> float:
     else:
         raise ValueError(f"Kiểu tag không hỗ trợ: {tag.type}")
     return round(raw * tag.scale, 4)
+
+
+def _decode16(value: int, typ: str) -> int:
+    return struct.unpack(">h", struct.pack(">H", value))[0] if typ == "int16" else value
+
+
+def _pack_bits(bits, count: int) -> int:
+    """Danh sách bit (pymodbus đệm tới bội số 8) → số nguyên, bit i = phần tử i."""
+    v = 0
+    for i in range(count):
+        if bits[i]:
+            v |= 1 << i
+    return v
+
+
+class _BlockError(Exception):
+    """PLC trả mã lỗi Modbus cho một khối (kết nối vẫn dùng được)."""
 
 
 def _read(read_fn, address: int, count: int, unit_id: int):
@@ -77,11 +111,26 @@ class ModbusDevice:
         self._fast = _clusters([t for t in regs if not t.slow], gap=spec.reg_gap)
         self._slow = _clusters([t for t in regs if t.slow], gap=spec.reg_gap)
         self._inputs = _clusters(list(spec.input.values()), gap=spec.reg_gap)
-        self._coils = _clusters(list(spec.coils.values()), gap=spec.coil_gap, limit=1900,
-                                 breaks=spec.coil_breaks)
+        # Coil nằm trong một khối bit (vd X10 trong X0–X35) lấy từ khối đó, không đọc riêng.
+        blocks = list(spec.bit_blocks.values())
+        self._block_tags = {b.key: [t for t in spec.coils.values() if b.addr <= t.addr < b.addr + b.count]
+                            for b in blocks}
+        in_block = {t.key for ts in self._block_tags.values() for t in ts}
+        self._coils = _clusters([t for t in spec.coils.values() if t.key not in in_block],
+                                gap=spec.coil_gap, limit=1900, breaks=spec.coil_breaks)
         self._slow_vals: dict[str, float] = {}
         self._slow_at = float("-inf")
-        self.requests = sum(map(len, (self._fast, self._inputs, self._coils)))
+        self.requests = sum(map(len, (self._fast, self._inputs, self._coils))) + len(blocks)
+        # Khối luân phiên: giá trị gần nhất + lúc đọc được, theo từng khối.
+        self.rotate_budget_s = ROTATE_BUDGET_S
+        self._rot_i = 0
+        self._rot_vals: dict[str, dict] = {}
+        self._rot_at: dict[str, float] = {}
+        self._rot_fails: dict[str, int] = {b.key: 0 for b in spec.rotate}
+        self._rot_gaps: dict[str, deque] = {b.key: deque(maxlen=4800) for b in spec.rotate}
+        self._rot_last_ok: dict[str, float] = {}  # lần đọc được gần nhất, không xoá khi lỗi (thống kê tuổi)
+        self.rot_skipped = 0  # số vòng không đủ thời gian đọc khối luân phiên
+        self.rot_forced = 0  # số lần đọc ép vì khối đến lượt đã quá ROTATE_FORCE_S
 
     def _new_client(self) -> ModbusTcpClient:
         return ModbusTcpClient(
@@ -136,8 +185,81 @@ class ModbusDevice:
                 if off + tag.width <= len(regs):
                     values[tag.key] = _decode(regs, off, tag)
 
-    def read(self) -> tuple[dict[str, float | bool | None], bool]:
-        values: dict[str, float | bool | None] = {k: None for k in self.spec.all_tags}
+    def _read_bits(self, addr: int, count: int) -> list:
+        resp = _read(self.client.read_coils, addr, count, self.spec.unit_id)
+        if resp is None or resp.isError():
+            raise _BlockError(f"Modbus coil trả lỗi: {resp}")
+        bits = list(resp.bits)
+        if len(bits) < count:
+            raise _BlockError(f"Modbus coil trả thiếu bit ({len(bits)} < {count})")
+        return bits
+
+    def _read_rotate(self, blk: RotBlock) -> dict:
+        if blk.area == "coil":
+            return {blk.key: _pack_bits(self._read_bits(blk.addr, blk.count), blk.count)}
+        resp = _read(self.client.read_holding_registers, blk.addr, blk.count, self.spec.unit_id)
+        if resp is None or resp.isError():
+            raise _BlockError(f"Modbus trả lỗi: {resp}")
+        regs = list(resp.registers)
+        if len(regs) < blk.count:
+            raise _BlockError(f"Modbus trả thiếu thanh ghi ({len(regs)} < {blk.count})")
+        return {f.key: _decode16(regs[f.offset], f.type) for f in blk.fields}
+
+    def _rotate_step(self, t0: float) -> None:
+        """Đọc khối luân phiên kế tiếp nếu vòng còn thời gian; không đủ thì để vòng sau (đúng khối đó)."""
+        if not self.spec.rotate:
+            return
+        blk = self.spec.rotate[self._rot_i]
+        if time.perf_counter() - t0 > self.rotate_budget_s:
+            at = self._rot_at.get(blk.key)
+            if at is not None and time.monotonic() - at < ROTATE_FORCE_S:
+                self.rot_skipped += 1
+                return
+            self.rot_forced += 1  # quá hạn: đọc luôn (vòng này dài thêm 1 lần hỏi)
+        self._rot_i = (self._rot_i + 1) % len(self.spec.rotate)
+        try:
+            vals = self._read_rotate(blk)
+        except _BlockError as exc:  # PLC trả mã lỗi: kết nối vẫn tốt, chỉ khối này trống
+            self._rot_fail(blk, exc)
+            return
+        except Exception as exc:
+            # Hết giờ / lỗi socket giữa chừng: khối này trống, các giá trị đã đọc của vòng vẫn dùng.
+            # Bỏ socket để vòng sau mở lại (tránh nhận nhầm câu trả lời muộn của lần hỏi này).
+            self._rot_fail(blk, exc)
+            self.reset()
+            return
+        now = time.monotonic()
+        prev = self._rot_last_ok.get(blk.key)
+        if prev is not None:  # khoảng cách tính cả thời gian khối bị lỗi (DA1-10)
+            self._rot_gaps[blk.key].append(now - prev)
+        self._rot_vals[blk.key], self._rot_at[blk.key] = vals, now
+        self._rot_last_ok[blk.key] = now
+        self._rot_fails[blk.key] = 0
+
+    def _rot_fail(self, blk: RotBlock, exc: Exception) -> None:
+        self._rot_fails[blk.key] += 1
+        self._rot_vals.pop(blk.key, None)
+        self._rot_at.pop(blk.key, None)
+        if self._rot_fails[blk.key] == ROTATE_FAIL_LOG:
+            log.warning("%s: khối luân phiên %s lỗi %d lần liền (%s: %s) – để trống tới khi đọc lại được",
+                        self.spec.name, blk.key, ROTATE_FAIL_LOG, type(exc).__name__, exc)
+
+    def rotate_stats(self) -> dict:
+        """Tuổi khối luân phiên: khoảng cách giữa 2 lần đọc được liên tiếp (p50/p95/max, giây)."""
+        out = {"skipped": self.rot_skipped, "forced": self.rot_forced}
+        for key, gaps in self._rot_gaps.items():
+            d = sorted(gaps)
+            if not d:
+                out[key] = {"n": 0, "fails": self._rot_fails[key]}
+                continue
+            out[key] = {"n": len(d), "p50_s": round(d[len(d) // 2], 3),
+                        "p95_s": round(d[min(len(d) - 1, int(0.95 * len(d)))], 3),
+                        "max_s": round(d[-1], 3), "fails": self._rot_fails[key]}
+        return out
+
+    def read(self) -> tuple[dict[str, float | bool | int | None], bool]:
+        values: dict[str, float | bool | int | None] = {k: None for k in self.spec.all_keys}
+        t0 = time.perf_counter()
         try:
             if not self.client.connected:
                 self._connect()
@@ -152,19 +274,26 @@ class ModbusDevice:
             values.update(self._slow_vals)
 
             for lo, hi, group in self._coils:
-                resp = _read(self.client.read_coils, lo, hi - lo, self.spec.unit_id)
-                if resp is None or resp.isError():
-                    raise IOError(f"Modbus coil trả lỗi: {resp}")
-                bits = list(resp.bits)
+                bits = self._read_bits(lo, hi - lo)
                 for tag in group:
-                    off = tag.addr - lo
-                    if off < len(bits):
-                        values[tag.key] = bool(bits[off])
+                    values[tag.key] = bool(bits[tag.addr - lo])
 
-            self.last_error = ""
-            return values, True
+            for blk in self.spec.bit_blocks.values():
+                bits = self._read_bits(blk.addr, blk.count)
+                values[blk.key] = _pack_bits(bits, blk.count)
+                for tag in self._block_tags[blk.key]:
+                    values[tag.key] = bool(bits[tag.addr - blk.addr])
         except Exception as exc:
             self.last_error = f"{type(exc).__name__}: {exc}"
             self._slow_at = float("-inf")  # kết nối lại thì đọc lại ngay giá trị chậm
             self.reset()
             return values, False
+
+        self._rotate_step(t0)
+        now = time.monotonic()
+        for blk in self.spec.rotate:
+            at = self._rot_at.get(blk.key)
+            if at is not None and now - at <= ROTATE_STALE_S:
+                values.update(self._rot_vals[blk.key])
+        self.last_error = ""
+        return values, True
