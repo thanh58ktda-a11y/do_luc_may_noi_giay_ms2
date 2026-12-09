@@ -1,0 +1,26 @@
+{
+  "id": "FIX-002-luat-cham-theo-tung-may",
+  "level": "L1",
+  "mode": "A",
+  "files_in_scope": [
+    "config/tags.json",
+    "backend/app/tags.py",
+    "backend/app/analysis.py",
+    "backend/app/checks.py",
+    "backend/app/api.py",
+    "backend/frontend/app.js",
+    "backend/frontend/index.html",
+    "backend/frontend/style.css"
+  ],
+  "db_changes": "none (no schema/migration); splice_checks rows re-graded automatically via rules_ver; samples2/splice_samples/events/splice_marks untouched",
+  "restart_required": true,
+  "acceptance": [
+    "Hằng số PLC theo máy (pid_rst_lo/hi, ao_zero_speed, brake_base_speed) đúng bảng §2 plan, mặc định = SC",
+    "pid_reset không báo khi PID về 0 trong 1,2 s sau khi R500 vào dải (lo,hi) của máy, trong bước nối, hoặc tốc độ < brake_base_speed",
+    "Mọi luật so mẫu trước chỉ so khi Δt ≤ 1,2 s",
+    "brake_jump/torque_jump chỉ xét khi tốc độ ≥ brake_base_speed ở cả hai mẫu; speed_limit_zero chỉ khi tốc độ ≥ ao_zero_speed",
+    "Verdict idle khi tốc độ lớn nhất trong [X10−3 s, X10] ≤ 5 m/phút; không tính vào stopped/abnormal; có trong bộ lọc, thống kê, nhãn giao diện",
+    "Bảng đối chiếu chỉ đọc trước/sau: GM 202,194,130,121,96 → normal; 4 lần GM nối khi đứng → idle; SC/SB/MC không đổi ngoài dự kiến",
+    "Không có lệnh ghi Modbus; không đổi schema; compileall + node --check + test luật đạt"
+  ]
+}

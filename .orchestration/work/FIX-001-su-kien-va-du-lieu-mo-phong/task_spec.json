@@ -1,0 +1,40 @@
+{
+  "id": "FIX-001-su-kien-va-du-lieu-mo-phong",
+  "level": "L1",
+  "mode": "A",
+  "files_in_scope": [
+    "backend/app/collector.py",
+    "backend/app/api.py",
+    "backend/app/analysis.py",
+    "backend/frontend/app.js",
+    "backend/frontend/style.css",
+    "backend/app/modbus_client.py",
+    "backend/app/tags.py",
+    "backend/app/config.py",
+    "backend/app/main.py",
+    "config/tags.json",
+    "README.md",
+    ".env.example",
+    "backend/frontend/index.html"
+  ],
+  "db_changes": "none (no schema/migration); only new writes change",
+  "restart_required": true,
+  "acceptance": [
+    "Chế độ mô phỏng không tạo sự kiện splice tự động, không bật ghi dày",
+    "Xem lực / bất thường / post_check chỉ dùng mẫu sim=0 và ok=1; trả data_quality",
+    "3 sự kiện 15:35:10/12/14 ngày 08/12/2026 cho data_quality.verdict = sim_only",
+    "post_check cho break: phân biệt tụt tốc độ / break_unconfirmed",
+    "POST /api/events chặn bấm tay trùng trong N giây (409), không chặn sự kiện tự động",
+    "Danh sách sự kiện gắn nhãn mô phỏng / không dữ liệu; Xem lực hiện cảnh báo khi verdict != real",
+    "Không có lệnh ghi Modbus; vòng thu thập không chết khi lỗi",
+    "Lưu DB 3 s/mẫu khi bình thường; X10 → 1 s/mẫu trong 30 s, không lưu trước X10; bấm tay không ghi dày",
+    "Không còn chế độ mô phỏng: mất PLC thì số để trống, cảnh báo MẤT KẾT NỐI PLC, không lưu DB",
+    "Kết nối Modbus tự mở socket, thử 2 lần, lỗi có lý do OSError",
+    "Màn hình giám sát hiển thị tín hiệu analog điều khiển lực (anh Dũng chọn 'Ô số + biểu đồ'): 4 ô V/%/count cho phanh A (R3904, kèm VL Out/PID/Base), phanh B (R3905), mô-men lô dancer → AI2 (R3906, kèm Nm động cơ = cnt/8191×40 và Nm tại xe con ×9,73×0,95), giới hạn tốc độ → AI1 (R3907, kèm rpm = cnt/8191×1500); biểu đồ 4 đường đơn vị V (8191 = 10 V); số ngoài 0–8191 tô đỏ; mất PLC hiện '—'",
+    "Kiểm tra 30 s sau sự kiện đúng với nhịp lưu 3 s (không báo gap giả), chỉ báo gap khi thiếu mẫu tới mốc 30 s hoặc hở > 2 × save_period_s",
+    "Tín hiệu X10/X6/X9 đọc từ PLC (tag config x10_splice/x6_left/x9_right) được nhận vào splice_sig/at_left/at_right: /api/live không còn None khi PLC kết nối; X10 lên 1 sinh sự kiện 'Tự động: X10 = 1' và bật ghi dày",
+    "Sau X10: lưu 1 mẫu / 500 ms (burst_period_s = 0.5) trong 30 s; bình thường 3 s/mẫu; nút bấm tay trên dashboard không bật ghi dày",
+    "Dashboard: bỏ biểu đồ Lực căng đặt; biểu đồ 'Lực phanh A / B' (V) và biểu đồ 'mô-men AI2 / giới hạn tốc độ AI1' (V) riêng; điểm bất thường nằm đúng đường theo mã quy tắc; số ngoài 0–8191 ghim mép trên + đánh dấu, tooltip hiện giá trị thật",
+    "Kiểm tra 30 s: máy về 0 giữa mẫu trước mốc và mẫu sau mốc 30 s → 'zero_near_limit', không cáo buộc late_zero"
+  ]
+}

@@ -1,0 +1,7 @@
+ M backend/app/analysis.py
+ M backend/app/api.py
+ M backend/app/collector.py
+ M backend/app/modbus_client.py
+ M backend/frontend/app.js
+ M backend/frontend/style.css
+?? .orchestration/

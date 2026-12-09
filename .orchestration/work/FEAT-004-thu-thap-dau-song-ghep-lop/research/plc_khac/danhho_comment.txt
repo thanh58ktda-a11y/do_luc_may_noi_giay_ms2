@@ -1,0 +1,476 @@
+REF	COMMENT	DESCRIPTION
+X0	speed1 sw	
+X1	speed2 sw	
+X2	han the sw	
+X3	cap nuoc sw	
+X4	cap bot 1 sw	
+X5	rung1 sw	
+X6	cap bot2 sw	
+X7	rung2	
+X8	cap sut sw	
+X9	nuoc muc sw	
+X10	Bom Hô 1	
+X11	Bom Hô 2	
+X12	Khuay Sut SW	
+X13	Sut be chua SW	
+X14	Cáp Ôn Đinh	
+X15	Câp Kêt Dính	
+X16	Run	
+X17	Zanh	
+X18	SS Câp Bôt	
+X19	Bom Xa Thai	
+X20	SS HànThe	
+X21	SS Ôn Đinh	
+X22	SS Câp Kêt Dính	
+X23	Khuây Hô	
+X24	SS Bom Sút	
+X33	DRIVE ERR	
+X34	Auto	
+X35	Estop	
+X36	SS Zanh Hight	
+X37	SS Zanh Low	
+X38	Bom Hô 3	
+Y0	Mix Run	
+Y1	Mix_Spd High	
+Y2	Cap han the	
+Y3	SV cap nuoc	
+Y4	Bom cap bot1	
+Y5	MC rung1	
+Y6	MC cap bot 2	
+Y7	MC rung 2	
+Y8	SV C.Sut Nhanh	
+Y9	SV nuoc muc	
+Y10	SV bom ho 2	
+Y11	SV bom ho 1	
+Y12	MC khuay sut	
+Y13	SV cap sut be	
+Y14	SV Nuoc cham	
+Y15	Water Hot	
+Y16	SV Bom Chính	
+Y17	Cáp Ôn Đinh	
+Y18	Chemical	
+Y20	SV Bom Zanh	
+Y23	Auto Lamp	
+Y24	Valve Câp Bôt	
+Y25	Bom Chính	
+Y26	SL Cap han the	
+Y27	SL Cáp Ôn Đinh	
+Y28	Câp Kêt Dính	
+Y29	SL Câp Kêt Dính	
+Y30	Khuây bôn G Lop	
+Y31	Khuây bôn giua	
+Y32	Khuây bôn Đâu so	
+Y33	SV C.Sut Châm	
+Y34	Trôn Phu Gia	
+Y35	SV Zanh Feed	
+Y36	SV Zanh Disch	
+Y37	SV Bom -> Bôn	
+Y38	SV Rua Bôn	
+Y39	Vàng	
+Y40	Xanh	
+Y41	Đo	
+Y42	SV Nuoc NaOH	
+Y43	SV Bom Hô 3	
+Y47	Alarm Glue<SV	
+Y48	den xanh ap suat	
+Y49	bom ho GL	
+Y50	bom ho SB	
+Y51	bom ho SC	
+Y63	den do ap suat	
+M0	E-Stop	
+M1	Auto Mode	
+M2	Run Auto	
+M3	DRIVE ERR	
+M5	Hole Mode	
+M10	Hi Speed	
+M15	Zanh Cup Fault	
+M16	Zanh Valve Fault	
+M17	Zanh Start	
+M18	Zanh Timer	
+M19	Zanh Finish	
+M28	Alarm Temp_L	
+M29	Alarm Temp_H	
+M30	Temp Auto	
+M70	Mix-Pum->Tank	
+M81	Fomular_1	
+M82	Fomular_2	
+M83	Fomular_3	
+M84	Fomular_4	
+M90	Alarm Soda_Pum	
+M99	Arlam Out	
+M100	Run Auto	
+M101	Finish Auto	
+M102	M0 Erro	
+M104	Soda Begin	
+M105	Water Begin	
+M108	HMI Record	
+M109	Record Bit	
+M110	ON Step_1	
+M111	Low Step_1	
+M112	OK Step_1	
+M113	Mix Step_1	
+M116	Hot Water 1	
+M118	Alarm Step1	
+M120	ON Step_2	
+M121	Low Step_2	
+M122	OK Step_2	
+M123	Mix Step_2	
+M128	Alarm Step2	
+M130	ON Step_3	
+M131	Low Step_3	
+M132	OK Step_3	
+M133	Mix Step_3	
+M138	Alarm Step3	
+M140	ON Step_4	
+M141	Low Step_4	
+M142	OK Step_4	
+M143	Mix Step_4	
+M146	Hot Water 4	
+M148	Alarm Step4	
+M150	ON Step_5	
+M151	Low Step_5	
+M152	OK Step_5	
+M153	Mix Step_5	
+M158	Alarm Step5	
+M160	ON Step_6	
+M161	Low Step_6	
+M162	OK Step_6	
+M163	Mix Step_6	
+M168	Alarm Step6	
+M170	ON Step_7	
+M171	Low Step_7	
+M172	OK Step_7	
+M173	Mix Step_7	
+M178	Alarm Step7	
+M179	Step 1-7 End	
+M180	ON Step_8	
+M181	Low Step_8	
+M182	OK Step_8	
+M183	Mix Step_8	
+M190	ON Step_9	
+M191	Low Step_9	
+M192	OK Step_9	
+M193	Mix Step_9	
+M198	Alarm Step9	
+M200	ON Step_10	
+M201	Low Step_10	
+M202	OK Step_10	
+M203	Mix Step_10	
+M208	Alarm Step10	
+M210	ON Step_11	
+M211	Low Step_11	
+M212	OK Step_11	
+M213	Mix Step_11	
+M220	ON Step_12	
+M221	Low Step_12	
+M222	OK Step_12	
+M223	Mix Step_12	
+M228	Alarm Step12	
+M230	ON Step_13	
+M231	Low Step_13	
+M232	OK Step_13	
+M233	Mix Step_13	
+M238	Alarm Step13	
+M239	Step 8-13 End	
+M240	Process Alarm	
+M241	Alarm Soda_Pum	
+M242	Alarm Water_Zero	
+M249	Alarm Reset	
+M1000	Run Auto	
+M1001	Step 1	
+M1002	Step 2	
+M1003	Step 3	
+M1004	Step 4	
+M1005	Step 5	
+M1006	Step 6	
+M1007	Step 7	
+M1008	Step 8	
+M1009	Step 9	
+M1010	Step 10	
+M1011	Step 11	
+M1012	Step 12	
+M1013	Step 13	
+M1014	Step 14	
+M1015	Step 15	
+S30	SV Zanh Feed	
+S31	SV Zanh Disch	
+S32	SV Zanh Pum	
+S33	Zanh Begin	
+S110	Auto Glue 1	
+S150	Auto Glue 2	
+S200	Auto glue 3	
+S300	NaOH Auto	
+S310	NaOH ON	
+S311	NaOH Slow	
+S312	NaOH OK	
+S400	Auto Tank1	
+S500	Auto Tank2	
+S600	Auto Tank3	
+T201	Mix Step_1	
+T202	Mix Step_2	
+T203	Mix Step_3	
+T204	Mix Step_4	
+T205	Mix Step_5	
+T206	Mix Step_6	
+T207	Mix Step_7	
+T208	Mix Step_8	
+T209	Mix Step_9	
+T210	Mix Step_10	
+T211	Mix Step_11	
+T212	Mix Step_12	
+T213	Mix Step_13	
+T219	Process OK	
+T239	Process OK	
+R999	No. Process	
+R1000	SV Total	
+R1001	SV Step_1	
+R1002	SV Step_2	
+R1003	SV Step_3	
+R1004	SV Step_4	
+R1005	SV Step_5	
+R1006	SV Step_6	
+R1007	SV Step_7	
+R1008	SV Step_8	
+R1009	SV Step_9	
+R1010	SV Step_10	
+R1011	SV Step_11	
+R1012	SV Step_12	
+R1013	SV Step_13	
+R1014	SV Step_14	
+R1015	SV Step_15	
+R1100	M0 Step_1	
+R1110	M1 Step_1	
+R1116	PV Step_1	
+R1120	SV Step_1	
+R1124	#V Step_1	
+R1128	LV Step_1	
+R1132	FV Step_1	
+R1134	Mix Step_1	
+R1200	M0 Step_2	
+R1210	M1 Step_2	
+R1216	PV Step_2	
+R1220	SV Step_2	
+R1224	#V Step_2	
+R1228	LV Step_2	
+R1232	FV Step_2	
+R1234	Mix Step_2	
+R1300	M0 Step_3	
+R1310	M1 Step_3	
+R1316	PV Step_3	
+R1320	SV Step_3	
+R1324	#V Step_3	
+R1328	LV Step_3	
+R1332	FV Step_3	
+R1334	Mix Step_3	
+R1400	M0 Step_4	
+R1410	M1 Step_4	
+R1416	PV Step_4	
+R1420	SV Step_4	
+R1424	#V Step_4	
+R1428	LV Step_4	
+R1432	FV Step_4	
+R1434	Mix Step_4	
+R1500	M0 Step_5	
+R1510	M1 Step_5	
+R1516	PV Step_5	
+R1520	SV Step_5	
+R1524	#V Step_5	
+R1528	LV Step_5	
+R1532	FV Step_5	
+R1534	Mix Step_5	
+R1600	M0 Step_6	
+R1610	M1 Step_6	
+R1616	PV Step_6	
+R1620	SV Step_6	
+R1624	#V Step_6	
+R1628	LV Step_6	
+R1632	FV Step_6	
+R1634	Mix Step_6	
+R1700	M0 Step_7	
+R1710	M1 Step_7	
+R1716	PV Step_7	
+R1720	SV Step_7	
+R1724	#V Step_7	
+R1728	LV Step_7	
+R1732	FV Step_7	
+R1734	Mix Step_7	
+R1800	M0 Step_8	
+R1810	M1 Step_8	
+R1816	PV Step_8	
+R1820	SV Step_8	
+R1824	#V Step_8	
+R1828	LV Step_8	
+R1832	FV Step_8	
+R1834	Mix Step_8	
+R1900	M0 Step_9	
+R1910	M1 Step_9	
+R1916	PV Step_9	
+R1920	SV Step_9	
+R1924	#V Step_9	
+R1928	LV Step_9	
+R1932	FV Step_9	
+R1934	Mix Step_9	
+R2000	M0 Step_10	
+R2010	M1 Step_10	
+R2016	PV Step_10	
+R2020	SV Step_10	
+R2024	#V Step_10	
+R2028	LV Step_10	
+R2032	FV Step_10	
+R2034	Mix Step_10	
+R2100	M0 Step_11	
+R2110	M1 Step_11	
+R2116	PV Step_11	
+R2120	SV Step_11	
+R2124	#V Step_11	
+R2128	LV Step_11	
+R2132	FV Step_11	
+R2134	Mix Step_11	
+R2200	M0 Step_12	
+R2210	M1 Step_12	
+R2216	PV Step_12	
+R2220	SV Step_12	
+R2224	#V Step_12	
+R2228	LV Step_12	
+R2232	FV Step_12	
+R2234	Mix Step_12	
+R2300	M0 Step_13	
+R2310	M1 Step_13	
+R2316	PV Step_13	
+R2320	SV Step_13	
+R2324	#V Step_13	
+R2328	LV Step_13	
+R2332	FV Step_13	
+R2334	Mix Step_13	
+R2501	PV Step_1	
+R2502	PV Step_2	
+R2503	PV Step_3	
+R2504	PV Step_4	
+R2505	PV Step_5	
+R2506	PV Step_6	
+R2507	PV Step_7	
+R2508	PV Step_8	
+R2509	PV Step_9	
+R2510	PV Step_10	
+R2511	PV Step_11	
+R2512	PV Step_12	
+R2513	PV Step_13	
+R2514	PV Total	
+R2515	Zanh Cup	
+R2516	Temp	
+R3840	Loadcell 1	
+R3841	Loadcell 2	
+R3842	Loadcell 3	
+D20	Mode Tank1	
+D30	Mode Tank2	
+D40	Mode Tank3	
+D100	Total FM_1	
+D101	Step1 FM_1	
+D102	Step2 FM_1	
+D103	Step3 FM_1	
+D104	Step4 FM_1	
+D105	Step5 FM_1	
+D106	Step6 FM_1	
+D107	Step7 FM_1	
+D108	Step8 FM_1	
+D109	Step9 FM_1	
+D110	Step10 FM_1	
+D111	Step11 FM_1	
+D112	Step12 FM_1	
+D113	Step13 FM_1	
+D114	Step14 FM_1	
+D115	Step15 FM_1	
+D120	weight GL	
+D122	SV DW	
+D124	SV UP	
+D130	weight SB	
+D132	SV DW	
+D134	SV UP	
+D140	weight SC	
+D142	SV DW	
+D144	SV UP	
+D200	Total FM_2	
+D201	Step1 FM_2	
+D202	Step2 FM_2	
+D203	Step3 FM_2	
+D204	Step4 FM_2	
+D205	Step5 FM_2	
+D206	Step6 FM_2	
+D207	Step7 FM_2	
+D208	Step8 FM_2	
+D209	Step9 FM_2	
+D210	Step10 FM_2	
+D211	Step11 FM_2	
+D212	Step12 FM_2	
+D213	Step13 FM_2	
+D214	Step14 FM_2	
+D215	Step15 FM_2	
+D300	Total FM_3	
+D301	Step1 FM_3	
+D302	Step2 FM_3	
+D303	Step3 FM_3	
+D304	Step4 FM_3	
+D305	Step5 FM_3	
+D306	Step6 FM_3	
+D307	Step7 FM_3	
+D308	Step8 FM_3	
+D309	Step9 FM_3	
+D310	Step10 FM_3	
+D311	Step11 FM_3	
+D312	Step12 FM_3	
+D313	Step13 FM_3	
+D314	Step14 FM_3	
+D315	Step15 FM_3	
+D400	Total FM_4	
+D401	Step1 FM_4	
+D402	Step2 FM_4	
+D403	Step3 FM_4	
+D404	Step4 FM_4	
+D405	Step5 FM_4	
+D406	Step6 FM_4	
+D407	Step7 FM_4	
+D408	Step8 FM_4	
+D409	Step9 FM_4	
+D410	Step10 FM_4	
+D411	Step11 FM_4	
+D412	Step12 FM_4	
+D413	Step13 FM_4	
+D414	Step14 FM_4	
+D415	Step15 FM_4	
+D500	Total FM_5	
+D501	Step1 FM_5	
+D502	Step2 FM_5	
+D503	Step3 FM_5	
+D504	Step4 FM_5	
+D505	Step5 FM_5	
+D506	Step6 FM_5	
+D507	Step7 FM_5	
+D508	Step8 FM_5	
+D509	Step9 FM_5	
+D510	Step10 FM_5	
+D511	Step11 FM_5	
+D512	Step12 FM_5	
+D513	Step13 FM_5	
+D514	Step14 FM_5	
+D515	Step15 FM_5	
+D591	Step SV	
+D596	Step #V	
+D598	Total PV	
+D800	SV NaOH	
+D802	M0 NaOH	
+D804	PV NaOH	
+D806	# VL	
+D810	NaOH Stop	
+D812	NaOH Slow	
+D1000	Chemical Tank	
+D1001	MixingTank	
+D1002	NaOH Tank	
+D1003	Temp	
+D1200	Weight Tank1	
+D1210	SV Weight Tank1	
+D1300	Weight Tank2	
+D1310	SV Weight tank2	
+D1400	Weight Tank3	
+D1410	SV Weight Tank3	
+D3841	LoadCell ChemTan	
+D3842	LoadCell ZanhCup	

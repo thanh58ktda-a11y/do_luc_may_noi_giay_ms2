@@ -20,8 +20,13 @@ DEFAULT_THRESHOLDS: dict[str, float] = {
     "torque_pct_warn": 45.0,
     "brake_full": 8000.0,
     "speed_warn_mpm": 250.0,
-    # FEAT-003 (plan §4.3)
-    "run_speed_min": 20.0,  # "đang chạy" = tốc độ ≥ mức này (dưới mức này PLC xuất phanh A = Base, F13)
+    # Hằng số trong chương trình PLC (FIX-002; mặc định = máy Sóng C, máy khác ghi đè trong
+    # config/tags.json → machines[].thresholds). Nguồn: D:\May song_2\CTR PLC+HMI\MAY NOI n.
+    "pid_rst_lo": 1500.0,       # xe con VÀO dải (lo, hi) → PLC xoá R528 (PID) trong 1 s (T15)
+    "pid_rst_hi": 2000.0,
+    "ao_zero_speed": 5.0,       # R114 < mức này (không X8) → PLC đặt R3907 (giới hạn tốc độ) = 0
+    "brake_base_speed": 20.0,   # R114 < mức này → R3904 = R544 (Base), không theo vòng PID
+    # FEAT-003 (plan §4.3). "Đang chạy" = tốc độ ≥ brake_base_speed của máy (F13).
     "floor_s": 3.0,
     "cap_s": 3.0,
     "drift_max": 200.0,  # lệch R500 khi chạm cữ X6 / X9

@@ -1,0 +1,1 @@
+{"event": {"id": 33, "machine": "SC", "ts": "2026-12-08T16:16:30", "kind": "splice", "note": "Tự động: X10 = 1 (tín hiệu nối giấy)"}, "count": 0, "data_quality": {"real": 0, "sim": 0, "total": 0, "verdict": "no_data"}, "total": 0, "anomalies": [], "post_check": {"verdict": "no_real_data", "text": "Không có dữ liệu PLC thật quanh sự kiện (đang mô phỏng / mất PLC)"}, "at": null}

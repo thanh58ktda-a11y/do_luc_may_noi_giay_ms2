@@ -1,0 +1,5139 @@
+Printed Item: Ladder Diagram - Main_unit1
+
+N0000  S951     S952                                                                          S960
+0000M
+       To A     To B                                                                              A+B
+
+                S953                                                                          S969
+
+                To C                                                                          S961
+
+N0001  S951     S952                                                                              Only A
+0008M
+       To A     To B                                                                          S962
+
+N0002  S951     S952                                                                              Only B
+0011M
+       To A     To B                                                                          S925
+
+N0003  S961                                                                                      LINE A
+0014M
+       Only A                                                                                 S926
+
+N0004  S962                                                                                      LINE B
+0018M
+       Only B                                                                                 S926
+
+N0005    X30                                                     .1S                             LINE B
+0022M
+          SW                                        EN                                        S925
+N0006   Only A
+0024M                                                            T5                              LINE A
+         X30                                       SS BT3
+N0007                                                                                         S951
+0026M     SW
+        Only A                                                                                     To A
+N0008
+0028M    X31                                                                                  S951
+
+N0009     SW                                                                                       To A
+0030M   Only B
+                                                                                              S952
+N0010    X31
+0032M                                                                                              To B
+          SW
+N0011   Only B                                                                                S952
+0034M
+         X32                                                                                       To B
+
+          SW                                                                                  S953
+        Only C
+                                                                                                   To C
+         X32
+                                                                                              S953
+          SW
+        Only C                                                                                     To C
+
+          X5                                                                      TUP
+
+       SS1_BT3                                                        20
+
+       S960       T5                       S925                                               S950
+
+N0012  A+B      SS BT3                     LINE A
+0036M
+Printed Item: Ladder Diagram - Main_unit1
+
+       S960                                S950    S925
+
+N0013  A+B                                         LINE A
+0041M
+                                                   S926
+                                           S950
+                                                   LINE B
+N0014  S952  S953      S951
+0055M                                              S926
+       To B  To C      To A
+N0015                                              LINE B
+0059M  S952  S953      S951
+                                                   S925
+N0016  To B  To C      To A
+0063M                                              LINE A
+       S952  S953      S951
+N0017                                              S970
+0067M  To B  To C      To A
+                                                    B+C
+       S971
+                                                   S971
+       S972
+                                                   S972
+N0018
+0071M                                              S926
+
+       S970     X15                        S926    LINE B
+
+       B+C   SS1 BT11                      LINE B  S927
+
+                                                   LINE C
+
+                                                   S927
+
+                                                   LINE C
+
+                                                   S926
+
+                                                   LINE B
+
+                                                   S980
+
+N0019
+0075M
+
+N0020
+0080M
+Printed Item: Ladder Diagram - Main_unit1
+
+       S970                                S980                          S926
+
+N0021  B+C                                                               LINE B
+0081M
+                                                                         S927
+                                           S980
+                                                                         LINE C
+N0022  Y11                   S952
+0095M                                                                    S927
+       BT11                  To B
+N0023                                                                    LINE C
+0099M  X34                                                    10
+                                                                         S926
+N0024                                            TGU               S900
+0101M                                                             START  LINE B
+                                                           TOGG
+N0025                                                                    S980
+0106M  S901
+                                                                          Y39
+
+                                                                          LED
+
+       S900        M1922
+
+       START
+
+             170.  D1000                                                 S951
+
+              =           1                                              To A
+
+             170.  D1000                                                 S952
+
+N0026         =           2                                              To B
+0111M
+                                                                         S953
+
+                                                                         To C
+
+                                                                         S952
+
+                                                                         To B
+
+                                                                         S951
+
+                                                                         To A
+
+                                                                         S953
+
+                                                                         To C
+Printed Item: Ladder Diagram - Main_unit1
+
+            170.      D1000                                                        S953
+
+N0027          =          3                                                        To C
+0116M
+                                                                                   S951
+N0028  S900                                                         10  S901
+0121M                                                                              To A
+       START                                           TGU
+N0029                                                                              S952
+0122M   X33                                                      TOGG
+                                                                                   To B
+N0030  S900                                S951
+0124M                                                                              S901
+       START                               To A
+N0031                                                                              S901
+0126M    Y9                                                                        S950
+
+N0032  BT9 L
+0128M
+
+N0033
+0133M
+
+N0034     X2                                                                          S0
+0134M
+       SS_BT1                                                                      Run_BT1
+
+       Y1         X4
+
+       BT2        SS_BT2
+
+          S0         X3         X2               T100             .1S              S0
+
+N0035  Run_BT1    SS1_BT1    SS_BT1                    EN               200   TUP
+0140M
+                                                                 T100              Run_BT1
+
+N0036     S0                    X3                                .1S                TUP
+0148M
+       Run_BT1               SS1_BT1                   EN               200
+
+                                                                 T101                              S0
+
+N0037     X3                                                                                       Run_BT1
+0152M
+       SS1_BT1
+
+N0038
+0155M
+
+N0039     X3                                                                         S10
+0156M
+       SS1_BT1                                                                     Run_BT2
+Printed Item: Ladder Diagram - Main_unit1
+
+         S10       X4                           T110                              .1S            S10
+
+N0040  Run_BT2  SS_BT2                                                 EN              300  TUP
+0158M
+                                                                                 T110            Run_BT2
+
+N0041     X4                                                                                       S10
+0165M
+       SS_BT2                                                                                    Run_BT2
+
+N0042     X4                                                                                       S20
+0168M
+       SS_BT2                                                                                    Run_BT3
+N0043
+0169M                                                                                              S23
+
+         S20       X5                                            T120             .1S            S20
+
+N0044  Run_BT3  SS1_BT3                            X9                  EN              300  TUP
+0173M
+                                                SS_BT5                           T120            Run_BT3
+
+N0045     X5                                                                                       S20
+0180M
+       SS1_BT3                                                                                   Run_BT3
+
+       S925     S926        X5
+
+       LINE A   LINE B   SS1_BT3
+
+       S925     S926     X5                Y5
+
+       LINE A   LINE B SS1_BT3             BT6
+
+       S951     S952        X5
+
+       To A     To B     SS1_BT3
+
+N0046     X7
+0199M
+       SS2_BT3
+
+       S926                 X5                                                    .1S            S35
+
+N0047  LINE B            SS1_BT3                                       EN              5    TUP
+0201M
+                                                                                  T16            SV BT3
+
+       S953     S926
+
+       To C     LINE B
+
+       S925     S953
+
+       LINE A   To C
+
+N0048  S925                                                                                       S35
+0212M
+       LINE A                                                                                    SV BT3
+
+       M29        T5
+
+       EXIT     SS BT3
+Printed Item: Ladder Diagram - Main_unit1
+
+        S35        X5       X7              Y9                                    .1S                                 S35
+
+N0049  SV BT3   SS1_BT3  SS2_BT3           BT9 L                       EN                            10  TUP
+0218M
+                                                                                  T25                                 SV BT3
+
+       S926        X7     Y9                                                      .1S                                 S35
+
+N0050  LINE B   SS2_BT3  BT9 L                                         EN                            70  TUP
+0225M
+                                                                                  T17                                 SV BT3
+
+N0051   S35     S926                                                                                                    Y8
+0231M
+       SV BT3   LINE B                                                                                                SV BT3
+
+                S953
+
+                To C
+
+N0052   S35                                                                       .1S                                         S36
+0236M                                                                                                            TUP
+       SV BT3                                                          EN
+                                                                                                     10
+                                                                                  T40
+
+N0053
+0240M
+
+          S0                                                    S900                                     X35          Y0
+
+N0054  Run_BT1                                                  START                                    E-Top        BT1
+0241M
+
+N0055
+0247M
+
+       X2       X3       Y2                                                                 .1S
+
+N0056                                                                         EN                                 TUP
+
+0248M SS_BT1 SS1_BT1     BT3                                                                T53      20
+
+         S10       X4                                           S900                                     X35          Y1
+
+N0057  Run_BT2  SS_BT2                                          START                                    E-Top        BT2
+0252M
+
+                X4       S925              X5              Y2
+
+                SS_BT2   LINE A SS1_BT3                    BT3
+
+                X4       S926              X6     X5       Y2
+
+                SS_BT2   LINE B            PR_BT3 SS1_BT3  BT3
+
+                X4       S927              X6     X5       Y2
+
+                SS_BT2   LINE C            PR_BT3 SS1_BT3  BT3
+
+        Y9         X4                                                                                                 M209
+
+N0058  BT9 L    SS_BT2
+0277M
+
+                                                                           .1S
+
+                                                                       EN  T19                       5   TUP
+
+       S926        X4                                                                            T9                  Y22
+
+N0059  LINE B   SS_BT2                                                                                               BT3 Lui
+0282M
+Printed Item: Ladder Diagram - Main_unit1
+
+         S20       X5                                  X26                    S900       X35    Y2
+
+N0060  Run_BT3  SS1_BT3                                                       START      E-Top  BT3
+0287M
+
+                S925        X5              Y3
+
+                LINE A   SS1_BT3            BT4
+
+                S926       T5              T140
+
+                LINE B   SS BT3
+
+                S953       T5
+
+                To C     SS BT3
+
+N0061     X5                                                                                      S30
+0306M
+       SS1_BT3                                                                                  Run_BT4
+
+       Y4       X8
+
+       BT5      SS_BT4
+
+         S30       X8                            T130                    .1S                    S30
+
+N0062  Run_BT4  SS_BT4                                        EN                    300  TUP
+0311M
+                                                                        T130                    Run_BT4
+
+         S30       X8                                                    .1S                    S30
+
+N0063  Run_BT4  SS_BT4                                        EN                    150  TUP
+0318M
+                                                                        T131                    Run_BT4
+
+         S30       X8                                           S900                     X35    Y3
+
+N0064  Run_BT4  SS_BT4                                          START                    E-Top  BT4
+0324M
+
+                X8       Y4
+
+                SS_BT4   BT5
+
+N0065     X8                                                                                      S40
+0335M
+       SS_BT4                                                                                   Run_BT5
+
+         S40       X9                                                    .1S                    S40
+
+N0066  Run_BT5  SS_BT5                                        EN                    250  TUP
+0337M
+                                                                        T140                    Run_BT5
+
+N0067     X9                                                                                      S40
+0344M
+       SS_BT5                                                                                   Run_BT5
+
+N0068    S40       X9                                  X35    S900                              Y4
+0347M
+       Run_BT5  SS_BT5                                 E-Top  START                             BT5
+
+                X9       Y5
+
+                SS_BT5   BT6
+
+N0069     X9                                                                                      S50
+0357M
+       SS_BT5                                                                                   Run_BT6
+Printed Item: Ladder Diagram - Main_unit1
+
+         S50       X10                     T150                            1S           S50
+
+N0070  Run_BT6   SS_BT6                                        EN              20  TUP
+0359M
+                                                                         T150           Run_BT6
+
+N0071    X10                                                                              S50
+0366M
+       SS_BT6                                                                           Run_BT6
+
+                                                                                          S50
+
+                                                                                        Run_BT6
+
+N0072    S50       X10                                  S900   X35                      Y5
+0371M
+       Run_BT6   SS_BT6                                 START  E-Top                    BT6
+
+                 X10     Y6
+
+                 SS_BT6  BT7
+
+N0073
+0381M
+
+N0074    X10                                                                              S60
+0382M
+       SS_BT6                                                                           Run_BT7
+
+         S60       X11                            T160                     1S           S60
+
+N0075  Run_BT7   SS_BT7                                        EN              50  TUP
+0384M
+                                                                         T160           Run_BT7
+
+N0076    X11                                                                              S60
+0391M
+       SS_BT7                                                                           Run_BT7
+
+N0077    S60       X11                     X35          S900                            Y6
+0394M
+       Run_BT7   SS_BT7                    E-Top        START                           BT7
+
+                 X11     Y7
+
+                 SS_BT7  BT8
+
+N0078
+0405M
+
+N0079    X11                                                                              S70
+0406M
+       SS_BT7                                                                           Run_BT8
+
+          X13
+
+       STOP BT8
+
+         S70               X12                    T180                     1S           S70
+
+N0080  Run_BT8           SS_BT8                                EN              30  TUP
+0410M
+                                                                         T180           Run_BT8
+Printed Item: Ladder Diagram - Main_unit1
+
+         S70       X12                                S900   X35             X13           Y7
+
+N0081  Run_BT8   SS_BT8                               START  E-Top STOP BT8                BT8
+0418M
+
+                   X12      X28
+
+                 SS_BT8   BT BO A
+
+N0082
+0429M
+
+       S926      X5                        S36                                               S80
+
+N0083                                                                                      Run_BT9
+
+0430M  LINE B    SS1_BT3
+
+       S953
+
+       To C
+
+         S80                                    T190                     1S                S80
+
+N0084  Run_BT9                                               EN                   20  TUP
+0436M
+                                                                       T190                Run_BT9
+
+N0085     X7                                                                                 S80
+0442M
+       SS2_BT3                                                                             Run_BT9
+
+       T211                                                                                  S80
+
+N0086                                                                                      Run_BT9
+0444M
+
+N0087    S80        X7                                                   1S                   TUP
+0446M
+       Run_BT9   SS2_BT3                                     EN                   10
+
+                                                                       T211                                 Y9
+
+N0088    S80        X7                                S900   X35                                              BT9 L
+0449M
+       Run_BT9   SS2_BT3                              START  E-Top
+
+                    X7      X14
+
+                 SS2_BT3  SS_BT10
+
+N0089
+0459M
+
+N0090     X7                                                                                  S90
+0460M
+       SS2_BT3                                                                             Run_BT10
+
+         X14       X16
+
+       SS_BT10   PR BT14
+
+          S90      X14       X7                 T200                     1S                S90
+
+N0091  Run_BT10  SS_BT10  SS2_BT3                            EN                   30  TUP
+0465M
+                                                                       T200                Run_BT10
+
+       T214                                                                                   S90
+
+N0092                                                                                      Run_BT10
+0473M
+Printed Item: Ladder Diagram - Main_unit1
+
+N0093     S90             X14        X7                                         1S              TUP
+0475M
+       Run_BT10         SS_BT10   SS2_BT3                           EN              15
+
+                                                                              T214                           Y10
+
+N0094     S90             X14                                S900   X35                                         BT10
+0479M
+       Run_BT10         SS_BT10                              START  E-Top
+
+                          X14       Y20      X16
+
+                        SS_BT10   SV BT14  PR BT14
+
+N0095     X17           S953
+0490M
+       SS2 BT11         To C
+
+          X15
+
+       SS1 BT11
+
+         X14                                 X16                                              S100
+
+       SS_BT10                             PR BT14                                          Run_BT11
+
+       X15              S100      S953                                         .1S          S100
+
+N0096                             To C                              EN              3  TUP
+0505M
+       SS1 BT11 Run_BT11                                                        T6          Run_BT11
+
+N0097     X15           S953                                                                  S100
+0512M
+       SS1 BT11         To C                                                                Run_BT11
+
+N0098     X17           S953                                                                  S100
+0517M
+       SS2 BT11         To C                                                                Run_BT11
+
+N0099                   S953                          X16    S900   X35                     Y11
+0520M
+                        To C                        PR BT14  START  E-Top                   BT11
+N0100
+0521M                   S952
+
+               S100     To B
+
+              Run_BT11
+
+N0101
+0534M
+
+N0102  Y11                 X15    S953                                         .1S              TUP
+0535M
+       BT11             SS1 BT11  To C                              EN              3
+
+                T15                                                            T15                          S270
+
+N0103                                                                          .1S              TUP
+
+0539M                                                               EN              20
+
+N0104    X51                                                                   T82
+0543M
+         Paper
+       Out BT14
+Printed Item: Ladder Diagram - Main_unit1
+
+       S953        S952                                                                S270
+
+N0105  To C        To B
+0545M
+
+             170.        T82
+
+             =           5
+
+       T115
+
+       T117
+
+N0106    X14         X51        X16                                      .1S              TUP
+0551M
+       SS_BT10       Paper    PR BT14                         EN              15
+N0107              Out BT14
+0555M    X51                                                            T115              TUP
+                     Y20
+N0108    Paper                                                           .1S  10
+0558M  Out BT14    SV BT14
+                                                              EN                                       Y20
+         S270
+                                                                        T117                            SV BT14
+
+N0109
+0560M
+
+N0110     X18                                                                            S110
+0561M
+       SS1 BT12                                                                        Run BT12
+
+         S110                                    T202                     1S           S110
+
+N0111  Run BT12                                               EN              20  TUP
+0563M
+                                                                        T202           Run BT12
+
+N0112    X20                                                                             S110
+0569M
+       SS BT13                                                                         Run BT12
+
+N0113    S110                                          S900   X35                      Y12
+0571M
+       Run BT12                                        START  E-Top                    BT12
+
+N0114
+0576M
+
+N0115     X19                                                                            S120
+0577M
+       SS2 BT12                                                                        Run BT13
+
+         S120                              T203                           1S           S120
+
+N0116  Run BT13                                               EN              15  TUP
+0579M
+                                                                        T203           Run BT13
+
+N0117    X20                                                                             S120
+0585M
+       SS BT13                                                                         Run BT13
+Printed Item: Ladder Diagram - Main_unit1
+
+N0118    S120      X12                                             S900   X35                               Y13
+0587M
+       Run BT13  SS_BT8                                            START  E-Top                               BT13
+
+                   X12     X14                                                                             S130
+
+                 SS_BT8  SS_BT10                                                                           S130
+                                                                                                TUP
+N0119
+0597M                                                                                                      S130
+                                                                                                TUP
+N0120    X50
+0598M                                                                                                       Y26
+       SS1 BT5
+                                                                                                             BT2-6
+       Y18
+
+       BT18
+
+          T76       X6   S920
+
+       PR Home   PR_BT3
+
+         T77        X6   S920
+
+       PR Ship   PR_BT3
+
+       S130         X6                     T204                                  1S
+                                           S920
+N0121            PR_BT3                                                   EN  T204          30
+0613M
+
+       T212
+
+N0122
+0620M
+
+       S130         X6      X17                                                  1S
+
+N0123            PR_BT3  SS2 BT11                                         EN  T212          15
+0622M
+
+       S130         X6                              T76                   X35        S900
+
+N0124            PR_BT3                          PR Home                  E-Top      START
+0626M
+                                                    T76
+                    X6   Y28                               S925
+                                                 PR Home
+                 PR_BT3  BT2-7                             LINE A
+                                                    T77
+                    X6                                     S926
+                                                  PR Ship
+                 PR_BT3                                    LINE B
+                                                    T77
+                    X6    Y24
+                                                  PR Ship
+                 PR_BT3  BT 1-7
+
+N0125
+0650M
+Printed Item: Ladder Diagram - Main_unit1
+
+N0126    X20                                                                                S140
+0651M
+       SS BT13                                                                            Run BT14
+
+          X15      X16     Y11
+
+       SS1 BT11  PR BT14   BT11
+
+         S140       X51                    T205                              1S           S140
+
+N0127  Run BT14    Paper                                         EN              2   TUP
+0658M            Out BT14
+         S140                                                              T205           Run BT14
+N0128               X15
+0665M  Run BT14                                                              1S              TUP
+                 SS1 BT11
+                                                                 EN              5
+
+                                                                           T213                         S140
+
+       T213                                                                                              Run BT14
+
+N0129
+0668M
+
+         X21
+
+       SS BT15
+
+N0130    S140    Y15                               X16    S900   X35                      Y14
+0673M
+       Run BT14  BT15                            PR BT14  START  E-Top                    BT14
+
+N0131
+0681M
+
+N0132  Y14                                                                                  S150
+0682M
+       BT14                                                                               Run BT15
+
+          X15
+
+       SS1 BT11
+
+         S150      X21                     T240                              1S           S150
+
+N0133  Run BT15  SS BT15                                         EN              40  TUP
+0686M
+                                                                           T240           Run BT15
+
+       S150      X15         X21                                             1S
+
+N0134  Run BT15 SS1 BT11   SS BT15                               EN                          TUP
+0693M
+                                                                           T241  20
+
+       T241                                                                                              S150
+
+N0135                                                                                                     Run BT15
+0697M
+                                                                                                          Y15
+N0136    S150      X21                                    S900   X35
+0699M                                                                                                        BT15
+       Run BT15  SS BT15                                  START  E-Top
+
+                   X21     Y16
+
+                 SS BT15   BT16
+
+N0137
+0709M
+Printed Item: Ladder Diagram - Main_unit1
+
+N0138    X21                                                                                               S230
+0710M
+       SS BT15                                                                                           Run BT16
+
+         S230      X22                     T230                                     1S                   S230
+                                           T220
+N0139  Run BT16  SS BT16                   T225                      EN                 25  TUP
+0712M
+                                                                                  T230                   Run BT16
+
+       T235                                                                         1S                     S230
+
+N0140                                                                EN                                  Run BT16
+0719M
+                                                                                  T235
+N0141    S230      X22                                                                              TUP
+0722M                                                   X35
+       Run BT16  SS BT16                                                                20
+                                                        E-Top
+N0142    S230      X22                           S900                                                            Y16
+0725M
+       Run BT16  SS BT16                         START                                                              BT16
+
+                   X22    Y17                    S900
+
+                 SS BT16  BT17                   START
+
+         X22                                                                                             S240
+
+N0143  SS BT16
+0736M
+
+       S240        X23                                              1S                                          S240
+                                                                                                    TUP
+N0144            SS BT17                                EN
+0738M                                                                                   20
+                                                                  T220
+                                                                                                                S240
+       T221
+
+N0145
+0745M
+
+       S240        X23                                                              1S
+
+N0146            SS BT17                                             EN                             TUP
+0747M
+                                                                                  T221  20
+       S240        X23
+                                                        X35                                                      Y17
+N0147            SS BT17
+0750M                                                   E-Top                                                       BT17
+
+                   X23    Y18
+
+                 SS BT17  BT18
+
+N0148    X23                                                                                               S250
+0761M
+       SS BT17                                                                                           Run BT18
+
+         S250      X24                                              1S                                   S250
+
+N0149  Run BT18  SS BT18                                EN                              20  TUP
+0763M
+                                                                  T225                                   Run BT18
+
+       T226                                                         1S                                     S250
+
+N0150                                                   EN                                               Run BT18
+0770M
+                                                                  T226
+N0151    S250      X24                                                                              TUP
+0772M
+       Run BT18  SS BT18                                                                15
+Printed Item: Ladder Diagram - Main_unit1
+
+N0152    S250      X24                           S900   X35                                          Y18
+0775M
+       Run BT18  SS BT18                         START  E-Top                                        BT18
+
+                   X24    Y19
+
+                 SS BT18  BT19
+
+N0153
+0786M
+
+N0154    X24                                                                                           S260
+0787M
+       SS BT18                                                                                       Run BT19
+
+         S260      X25                     T250                            1S                        S260
+
+N0155  Run BT19  SS BT19                                       EN                       30      TUP
+0789M
+                                                                         T250                        Run BT19
+
+       T251                                                                                            S260
+
+N0156                                                                                                Run BT19
+0796M
+
+         X25
+
+       SS BT19
+
+N0157    S260      X25                                                              1S              TUP
+0800M
+       Run BT19  SS BT19                                             EN                 15
+
+N0158    S260      X25                           S900                             T251                           Y19
+0803M
+       Run BT19  SS BT19                         START  X35                                                         BT19
+
+                                                        E-Top
+
+                   X25      X27
+
+                 SS BT19  BT BO B
+
+N0159                                                                               67  UPPER
+0814M                                                                                   LINE-B
+                                                                     EN                 AUTO
+N0160  S901                                                                             LINE-C
+0816M                                                                             CALL  ALARM
+
+N0161                                                                               67
+0818M
+                                                                     EN
+N0162
+0820M                                                                             CALL
+
+N0163  S190      S290     S901                   S900                               67
+0822M
+       Xoay      Xoay                            START               EN
+N0164   Tien     Hold
+0824M                                                                             CALL
+
+                                                                                    67
+
+                                                                     EN
+
+                                                                                  CALL
+
+                                                                                    67
+
+                                                                     EN
+
+                                                                                  CALL
+
+                                                        X35
+
+                                                        E-Top
+Printed Item: Ladder Diagram - Main_unit1
+
+        S194        X5    S901             S900   S901  X35
+                                                  S901
+N0165  Xoay Lùi  SS1_BT3                   START        E-Top
+0832M
+                                           S900         X35
+N0166   S191                                                                          Y38
+0840M                                      START        E-Top
+       Xoay Tiê                                                                       Slow
+        n Slow
+
+        S196
+
+        Xoay              M1922
+       Lùi Slow
+N0167
+0848M    Y36
+
+        BT 27
+
+       Y37
+
+       BT LUI
+
+N0168  X35                                                                  D   WS0
+0853M                                                                          WS184
+       E-Top                                                   EN
+N0169
+0854M                                                                     RST
+
+                                                                            D
+
+                                                               EN
+
+                                                                          RST
+
+                                                               EN              WS896
+
+                                                                          RST
+Printed Item: Mnemonic - Main_unit1
+
+00000M ORG S951
+00001M LD S952
+00002M OR S953
+00003M ANDLD
+00004M AND SHORT
+00005M OUT S960
+00006M TU
+00007M OUTR S969
+00008M ORG S951
+00009M AND NOT S952
+00010M OUT S961
+00011M ORG NOT S951
+00012M AND S952
+00013M OUT S962
+00014M ORG S961
+00015M AND SHORT
+00016M OUTS S925
+00017M OUTR S926
+00018M ORG S962
+00019M AND SHORT
+00020M OUTS S926
+00021M OUTR S925
+00022M ORG TU X30
+00023M OUTS S951
+00024M ORG TD X30
+00025M OUTR S951
+00026M ORG TU X31
+00027M OUTS S952
+00028M ORG TD X31
+00029M OUTR S952
+00030M ORG TU X32
+00031M OUTS S953
+00032M ORG TD X32
+00033M OUTR S953
+00034M ORG NOT X5
+00035M T5 .1 20
+00036M ORG S960
+00037M AND TU T5
+00038M AND SHORT
+00039M AND S925
+00040M OUTS S950
+00041M ORG S960
+00042M AND SHORT
+00043M OUT TR 0
+00044M AND SHORT
+00045M AND S950
+00046M AND SHORT
+00047M OUTR S925
+00048M OUTS S926
+00049M LD TR 0
+00050M AND SHORT
+00051M AND NOT S950
+Printed Item: Mnemonic - Main_unit1
+
+00052M AND SHORT
+00053M OUTR S926
+00054M OUTS S925
+00055M ORG S952
+00056M AND S953
+00057M AND NOT S951
+00058M OUT S970
+00059M ORG S952
+00060M AND NOT S953
+00061M AND NOT S951
+00062M OUT S971
+00063M ORG NOT S952
+00064M AND S953
+00065M AND NOT S951
+00066M OUT S972
+00067M ORG S971
+00068M AND SHORT
+00069M OUTS S926
+00070M OUTR S927
+00071M ORG S972
+00072M AND SHORT
+00073M OUTS S927
+00074M OUTR S926
+00075M ORG S970
+00076M AND TD X15
+00077M AND SHORT
+00078M AND S926
+00079M OUTS S980
+00080M ORG OPEN
+00081M ORG S970
+00082M AND SHORT
+00083M OUT TR 0
+00084M AND SHORT
+00085M AND S980
+00086M AND SHORT
+00087M OUTR S926
+00088M OUTS S927
+00089M LD TR 0
+00090M AND SHORT
+00091M AND NOT S980
+00092M AND SHORT
+00093M OUTR S927
+00094M OUTS S926
+00095M ORG Y11
+00096M TD
+00097M AND S952
+00098M OUTR S980
+00099M ORG X34
+00100M FUN 10.TOGG
+
+             : S900
+00101M ORG S901
+00102M LD S900
+Printed Item: Mnemonic - Main_unit1
+
+00103M AND M1922
+00104M ORLD
+00105M OUT Y39
+00106M ORGF 170_.=
+
+            Sa: D1000
+            Sb: 1
+00107M AND SHORT
+00108M OUTS S951
+00109M OUTR S952
+00110M OUTR S953
+00111M ORGF 170_.=
+            Sa: D1000
+            Sb: 2
+00112M AND SHORT
+00113M OUTS S952
+00114M OUTR S951
+00115M OUTR S953
+00116M ORGF 170_.=
+            Sa: D1000
+            Sb: 3
+00117M AND SHORT
+00118M OUTS S953
+00119M OUTR S951
+00120M OUTR S952
+00121M ORG OPEN
+00122M ORG NOT S900
+00123M OUTR S901
+00124M ORG X33
+00125M FUN 10.TOGG
+
+             : S901
+00126M ORG NOT S900
+00127M OUTR S901
+00128M ORG Y9
+00129M TD
+00130M AND SHORT
+00131M AND S951
+00132M OUTR S950
+00133M ORG OPEN
+00134M ORG X2
+00135M LD Y1
+00136M AND NOT X4
+00137M TU
+00138M ORLD
+00139M OUTS S0
+00140M ORG S0
+00141M AND NOT X3
+00142M AND NOT X2
+00143M AND SHORT
+00144M AND NOT T100
+00145M T100 .1 200
+00146M FO 0
+00147M OUTR S0
+Printed Item: Mnemonic - Main_unit1
+
+00148M ORG S0
+00149M AND SHORT
+00150M AND NOT X3
+00151M T101 .1 200
+00152M ORG TD X3
+00153M AND OPEN
+00154M OUTR S0
+00155M ORG OPEN
+00156M ORG X3
+00157M OUTS S10
+00158M ORG S10
+00159M AND NOT X4
+00160M AND SHORT
+00161M AND NOT T110
+00162M T110 .1 300
+00163M FO 0
+00164M OUTR S10
+00165M ORG TD X4
+00166M AND OPEN
+00167M OUTR S10
+00168M ORG OPEN
+00169M ORG X4
+00170M AND SHORT
+00171M OUTS S20
+00172M OUTR S23
+00173M ORG S20
+00174M AND NOT X5
+00175M AND SHORT
+00176M AND NOT T120
+00177M T120 .1 300
+00178M FO 0
+00179M OUTR S20
+00180M ORG TD X5
+00181M AND OPEN
+00182M LD NOT S925
+00183M AND S926
+00184M AND X5
+00185M TU
+00186M ORLD
+00187M LD S925
+00188M AND S926
+00189M AND X5
+00190M AND NOT Y5
+00191M AND X9
+00192M ORLD
+00193M LD NOT S951
+00194M AND NOT S952
+00195M AND X5
+00196M TU
+00197M ORLD
+00198M OUTR S20
+00199M ORG X7
+Printed Item: Mnemonic - Main_unit1
+
+00200M AND OPEN
+00201M ORG S926
+00202M LD S953
+00203M AND S926
+00204M ORLD
+00205M LD NOT S925
+00206M AND S953
+00207M ORLD
+00208M AND X5
+00209M T16 .1 5
+00210M FO 0
+00211M OUTS S35
+00212M ORG S925
+00213M TU
+00214M LD M29
+00215M AND NOT T5
+00216M ORLD
+00217M OUTR S35
+00218M ORG S35
+00219M AND NOT X5
+00220M AND NOT X7
+00221M AND NOT Y9
+00222M T25 .1 10
+00223M FO 0
+00224M OUTR S35
+00225M ORG S926
+00226M AND NOT X7
+00227M AND Y9
+00228M T17 .1 70
+00229M FO 0
+00230M OUTR S35
+00231M ORG S35
+00232M LD S926
+00233M OR S953
+00234M ANDLD
+00235M OUT Y8
+00236M ORG S35
+00237M T40 .1 10
+00238M FO 0
+00239M OUT S36
+00240M ORG OPEN
+00241M ORG S0
+00242M AND SHORT
+00243M AND S900
+00244M AND SHORT
+00245M AND X35
+00246M OUT Y0
+00247M ORG OPEN
+00248M ORG X2
+00249M AND X3
+00250M AND NOT Y2
+00251M T53 .1 20
+Printed Item: Mnemonic - Main_unit1
+
+00252M ORG S10
+00253M LD NOT X4
+00254M LD X4
+00255M AND S925
+00256M AND NOT X5
+00257M AND SHORT
+00258M AND Y2
+00259M ORLD
+00260M LD X4
+00261M AND S926
+00262M AND X6
+00263M AND NOT X5
+00264M AND Y2
+00265M ORLD
+00266M LD X4
+00267M AND S927
+00268M AND X6
+00269M AND NOT X5
+00270M AND Y2
+00271M ORLD
+00272M ANDLD
+00273M AND S900
+00274M AND SHORT
+00275M AND X35
+00276M OUT Y1
+00277M ORG Y9
+00278M AND X4
+00279M AND SHORT
+00280M OUT M209
+00281M T19 .1 5
+00282M ORG S926
+00283M AND X4
+00284M AND SHORT
+00285M AND T9
+00286M OUT Y22
+00287M ORG S20
+00288M LD NOT X5
+00289M LD S925
+00290M AND X5
+00291M AND Y3
+00292M ORLD
+00293M LD S926
+00294M AND T5
+00295M ORLD
+00296M LD S953
+00297M AND T5
+00298M ORLD
+00299M ANDLD
+00300M AND SHORT
+00301M AND NOT X26
+00302M AND SHORT
+00303M AND S900
+Printed Item: Mnemonic - Main_unit1
+
+00304M AND X35
+00305M OUT Y2
+00306M ORG X5
+00307M LD Y4
+00308M AND X8
+00309M ORLD
+00310M OUTS S30
+00311M ORG S30
+00312M AND NOT X8
+00313M AND SHORT
+00314M AND NOT T130
+00315M T130 .1 300
+00316M FO 0
+00317M OUTR S30
+00318M ORG S30
+00319M AND NOT X8
+00320M AND OPEN
+00321M T131 .1 150
+00322M FO 0
+00323M OUTR S30
+00324M ORG S30
+00325M LD NOT X8
+00326M LD X8
+00327M AND Y4
+00328M ORLD
+00329M ANDLD
+00330M AND SHORT
+00331M AND S900
+00332M AND SHORT
+00333M AND X35
+00334M OUT Y3
+00335M ORG X8
+00336M OUTS S40
+00337M ORG S40
+00338M AND NOT X9
+00339M AND SHORT
+00340M AND NOT T140
+00341M T140 .1 250
+00342M FO 0
+00343M OUTR S40
+00344M ORG TD X9
+00345M AND OPEN
+00346M OUTR S40
+00347M ORG S40
+00348M LD NOT X9
+00349M LD X9
+00350M AND Y5
+00351M ORLD
+00352M ANDLD
+00353M AND SHORT
+00354M AND X35
+00355M AND S900
+Printed Item: Mnemonic - Main_unit1
+
+00356M OUT Y4
+00357M ORG X9
+00358M OUTS S50
+00359M ORG S50
+00360M AND NOT X10
+00361M AND SHORT
+00362M AND NOT T150
+00363M T150 20
+00364M FO 0
+00365M OUTR S50
+00366M ORG TD X10
+00367M AND OPEN
+00368M AND SHORT
+00369M OUTR S50
+00370M OUTR S50
+00371M ORG S50
+00372M LD NOT X10
+00373M LD X10
+00374M AND Y6
+00375M ORLD
+00376M ANDLD
+00377M AND SHORT
+00378M AND S900
+00379M AND X35
+00380M OUT Y5
+00381M ORG OPEN
+00382M ORG X10
+00383M OUTS S60
+00384M ORG S60
+00385M AND NOT X11
+00386M AND SHORT
+00387M AND NOT T160
+00388M T160 50
+00389M FO 0
+00390M OUTR S60
+00391M ORG TD X11
+00392M AND OPEN
+00393M OUTR S60
+00394M ORG S60
+00395M LD NOT X11
+00396M LD X11
+00397M AND Y7
+00398M ORLD
+00399M ANDLD
+00400M AND SHORT
+00401M AND X35
+00402M AND SHORT
+00403M AND S900
+00404M OUT Y6
+00405M ORG OPEN
+00406M ORG X11
+00407M TU
+Printed Item: Mnemonic - Main_unit1
+
+00408M OR TD X13
+00409M OUTS S70
+00410M ORG S70
+00411M AND SHORT
+00412M AND NOT X12
+00413M AND SHORT
+00414M AND NOT T180
+00415M T180 30
+00416M FO 0
+00417M OUTR S70
+00418M ORG S70
+00419M LD NOT X12
+00420M LD X12
+00421M AND NOT X28
+00422M ORLD
+00423M ANDLD
+00424M AND SHORT
+00425M AND S900
+00426M AND X35
+00427M AND NOT X13
+00428M OUT Y7
+00429M ORG OPEN
+00430M ORG S926
+00431M OR S953
+00432M AND X5
+00433M AND SHORT
+00434M AND S36
+00435M OUTS S80
+00436M ORG S80
+00437M AND SHORT
+00438M AND NOT T190
+00439M T190 20
+00440M FO 0
+00441M OUTR S80
+00442M ORG TD X7
+00443M OUTR S80
+00444M ORG TU T211
+00445M OUTR S80
+00446M ORG S80
+00447M AND NOT X7
+00448M T211 10
+00449M ORG S80
+00450M LD NOT X7
+00451M LD X7
+00452M AND NOT X14
+00453M ORLD
+00454M ANDLD
+00455M AND SHORT
+00456M AND S900
+00457M AND X35
+00458M OUT Y9
+00459M ORG OPEN
+Printed Item: Mnemonic - Main_unit1
+
+00460M ORG X7
+00461M LD X14
+00462M AND NOT X16
+00463M ORLD
+00464M OUTS S90
+00465M ORG S90
+00466M AND NOT X14
+00467M AND NOT X7
+00468M AND SHORT
+00469M AND NOT T200
+00470M T200 30
+00471M FO 0
+00472M OUTR S90
+00473M ORG TU T214
+00474M OUTR S90
+00475M ORG S90
+00476M AND NOT X14
+00477M AND NOT X7
+00478M T214 15
+00479M ORG S90
+00480M LD NOT X14
+00481M LD X14
+00482M AND NOT Y20
+00483M AND NOT X16
+00484M ORLD
+00485M ANDLD
+00486M AND SHORT
+00487M AND S900
+00488M AND X35
+00489M OUT Y10
+00490M ORG X17
+00491M AND S953
+00492M LD X15
+00493M OR X14
+00494M LD OPEN
+00495M OR SHORT
+00496M ANDLD
+00497M ORLD
+00498M OUT TR 0
+00499M AND OPEN
+00500M LD TR 0
+00501M AND SHORT
+00502M AND NOT X16
+00503M TU
+00504M OUTS S100
+00505M ORG NOT X15
+00506M AND S100
+00507M AND NOT S953
+00508M AND OPEN
+00509M T6 .1 3
+00510M FO 0
+00511M OUTR S100
+Printed Item: Mnemonic - Main_unit1
+
+00512M ORG NOT X15
+00513M AND NOT S953
+00514M AND SHORT
+00515M TU
+00516M OUTR S100
+00517M ORG TD X17
+00518M AND S953
+00519M OUTR S100
+00520M ORG OPEN
+00521M ORG OPEN
+00522M OR S100
+00523M LD S953
+00524M OR S952
+00525M ANDLD
+00526M OUT TR 0
+00527M AND OPEN
+00528M LD TR 0
+00529M AND SHORT
+00530M AND NOT X16
+00531M AND S900
+00532M AND X35
+00533M OUT Y11
+00534M ORG OPEN
+00535M ORG NOT Y11
+00536M AND NOT X15
+00537M AND NOT S953
+00538M T15 .1 3
+00539M ORG T15
+00540M AND SHORT
+00541M TU
+00542M OUTS S270
+00543M ORG NOT X51
+00544M T82 .1 20
+00545M ORG S953
+00546M AND NOT S952
+00547M ORF 170_.=
+
+            Sa: T82
+            Sb: 5
+00548M OR T115
+00549M OR TU T117
+00550M OUTR S270
+00551M ORG X14
+00552M AND NOT X51
+00553M AND X16
+00554M T115 .1 15
+00555M ORG NOT X51
+00556M AND Y20
+00557M T117 .1 10
+00558M ORG S270
+00559M OUT Y20
+00560M ORG OPEN
+00561M ORG X18
+Printed Item: Mnemonic - Main_unit1
+
+00562M OUTS S110
+00563M ORG S110
+00564M AND SHORT
+00565M AND NOT T202
+00566M T202 20
+00567M FO 0
+00568M OUTR S110
+00569M ORG TU X20
+00570M OUTR S110
+00571M ORG S110
+00572M AND SHORT
+00573M AND S900
+00574M AND X35
+00575M OUT Y12
+00576M ORG OPEN
+00577M ORG X19
+00578M OUTS S120
+00579M ORG S120
+00580M AND SHORT
+00581M AND NOT T203
+00582M T203 15
+00583M FO 0
+00584M OUTR S120
+00585M ORG TD X20
+00586M OUTR S120
+00587M ORG S120
+00588M LD NOT X12
+00589M LD X12
+00590M AND NOT X14
+00591M ORLD
+00592M ANDLD
+00593M AND SHORT
+00594M AND S900
+00595M AND X35
+00596M OUT Y13
+00597M ORG OPEN
+00598M ORG X50
+00599M OR TU Y18
+00600M OUTS S130
+00601M AND OPEN
+00602M LD T76
+00603M AND X6
+00604M AND NOT S920
+00605M TU
+00606M ORLD
+00607M LD T77
+00608M AND X6
+00609M AND S920
+00610M TU
+00611M ORLD
+00612M AND OPEN
+00613M ORG S130
+Printed Item: Mnemonic - Main_unit1
+
+00614M AND NOT X6
+00615M AND SHORT
+00616M AND NOT T204
+00617M T204 30
+00618M FO 0
+00619M OUTR S130
+00620M ORG TU T212
+00621M OUTR S130
+00622M ORG S130
+00623M AND NOT X6
+00624M AND NOT X17
+00625M T212 15
+00626M ORG S130
+00627M LD NOT X6
+00628M AND SHORT
+00629M AND T76
+00630M LD X6
+00631M AND Y28
+00632M AND SHORT
+00633M AND T76
+00634M AND S925
+00635M ORLD
+00636M LD NOT X6
+00637M AND SHORT
+00638M AND T77
+00639M ORLD
+00640M LD X6
+00641M AND Y24
+00642M AND S920
+00643M AND T77
+00644M AND S926
+00645M ORLD
+00646M ANDLD
+00647M AND X35
+00648M AND S900
+00649M OUT Y26
+00650M ORG OPEN
+00651M ORG X20
+00652M LD NOT X15
+00653M AND X16
+00654M AND NOT Y11
+00655M TU
+00656M ORLD
+00657M OUTS S140
+00658M ORG S140
+00659M AND NOT X51
+00660M AND SHORT
+00661M AND NOT T205
+00662M T205 2
+00663M FO 0
+00664M OUTR S140
+00665M ORG S140
+Printed Item: Mnemonic - Main_unit1
+
+00666M AND NOT X15
+00667M T213 5
+00668M ORG TU T213
+00669M OR TU X21
+00670M AND SHORT
+00671M AND OPEN
+00672M OUTR S140
+00673M ORG S140
+00674M AND Y15
+00675M AND SHORT
+00676M AND X16
+00677M AND SHORT
+00678M AND S900
+00679M AND X35
+00680M OUT Y14
+00681M ORG OPEN
+00682M ORG Y14
+00683M LD X15
+00684M ORLD
+00685M OUTS S150
+00686M ORG S150
+00687M AND NOT X21
+00688M AND SHORT
+00689M AND NOT T240
+00690M T240 40
+00691M FO 0
+00692M OUTR S150
+00693M ORG S150
+00694M AND NOT X15
+00695M AND NOT X21
+00696M T241 20
+00697M ORG TU T241
+00698M OUTR S150
+00699M ORG S150
+00700M LD NOT X21
+00701M LD X21
+00702M AND Y16
+00703M ORLD
+00704M ANDLD
+00705M AND SHORT
+00706M AND S900
+00707M AND X35
+00708M OUT Y15
+00709M ORG OPEN
+00710M ORG X21
+00711M OUTS S230
+00712M ORG S230
+00713M AND NOT X22
+00714M AND SHORT
+00715M AND NOT T230
+00716M T230 25
+00717M FO 0
+Printed Item: Mnemonic - Main_unit1
+
+00718M OUTR S230
+00719M ORG TU T235
+00720M AND OPEN
+00721M OUTR S230
+00722M ORG S230
+00723M AND NOT X22
+00724M T235 20
+00725M ORG S230
+00726M LD NOT X22
+00727M LD X22
+00728M AND Y17
+00729M ORLD
+00730M ANDLD
+00731M AND SHORT
+00732M AND S900
+00733M AND SHORT
+00734M AND X35
+00735M OUT Y16
+00736M ORG X22
+00737M OUTS S240
+00738M ORG S240
+00739M AND NOT X23
+00740M AND SHORT
+00741M AND NOT T220
+00742M T220 20
+00743M FO 0
+00744M OUTR S240
+00745M ORG TU T221
+00746M OUTR S240
+00747M ORG S240
+00748M AND NOT X23
+00749M T221 20
+00750M ORG S240
+00751M LD NOT X23
+00752M LD X23
+00753M AND Y18
+00754M ORLD
+00755M ANDLD
+00756M AND SHORT
+00757M AND S900
+00758M AND SHORT
+00759M AND X35
+00760M OUT Y17
+00761M ORG X23
+00762M OUTS S250
+00763M ORG S250
+00764M AND NOT X24
+00765M AND SHORT
+00766M AND NOT T225
+00767M T225 20
+00768M FO 0
+00769M OUTR S250
+Printed Item: Mnemonic - Main_unit1
+
+00770M ORG TU T226
+00771M OUTR S250
+00772M ORG S250
+00773M AND NOT X24
+00774M T226 15
+00775M ORG S250
+00776M LD NOT X24
+00777M LD X24
+00778M AND Y19
+00779M ORLD
+00780M ANDLD
+00781M AND SHORT
+00782M AND S900
+00783M AND SHORT
+00784M AND X35
+00785M OUT Y18
+00786M ORG OPEN
+00787M ORG X24
+00788M OUTS S260
+00789M ORG S260
+00790M AND NOT X25
+00791M AND SHORT
+00792M AND NOT T250
+00793M T250 30
+00794M FO 0
+00795M OUTR S260
+00796M ORG TU T251
+00797M OR TU X25
+00798M AND OPEN
+00799M OUTR S260
+00800M ORG S260
+00801M AND NOT X25
+00802M T251 15
+00803M ORG S260
+00804M LD NOT X25
+00805M LD X25
+00806M AND X27
+00807M ORLD
+00808M ANDLD
+00809M AND SHORT
+00810M AND S900
+00811M AND SHORT
+00812M AND X35
+00813M OUT Y19
+00814M ORG SHORT
+00815M FUN 67_.CALL
+
+             : UPPER
+00816M ORG SHORT
+00817M FUN 67_.CALL
+
+             : LINE-B
+00818M ORG S901
+00819M FUN 67_.CALL
+Printed Item: Mnemonic - Main_unit1
+
+             : AUTO
+00820M ORG SHORT
+00821M FUN 67_.CALL
+
+             : LINE-C
+00822M ORG SHORT
+00823M FUN 67_.CALL
+
+             : ALARM
+00824M ORG S190
+00825M AND NOT S290
+00826M AND S901
+00827M AND SHORT
+00828M AND S900
+00829M AND SHORT
+00830M AND X35
+00831M AND SHORT
+00832M ORG S194
+00833M AND NOT X5
+00834M AND S901
+00835M AND SHORT
+00836M AND S900
+00837M AND S901
+00838M AND X35
+00839M AND SHORT
+00840M ORG S191
+00841M LD S196
+00842M ORLD
+00843M AND SHORT
+00844M AND S900
+00845M AND S901
+00846M AND X35
+00847M OUT Y38
+00848M ORG Y36
+00849M OR Y37
+00850M AND SHORT
+00851M AND M1922
+00852M AND SHORT
+00853M ORG OPEN
+00854M ORG NOT X35
+00855M AND SHORT
+00856M RST(D ) WS0
+00857M RST(D ) WS184
+00858M RST( ) WS896
+Printed Item: Ladder Diagram - Sub_unit1
+
+              65
+
+N0000         LBL  AUTO
+0000S
+
+       S901           X7                     X4
+
+N0001              SS2_BT3                SS_BT2
+0001S
+
+N0002
+0006S
+
+N0003     X5          X7                                           S190
+0007S
+       SS1_BT3     SS2_BT3                                         Xoay
+                                                                    Tien
+N0004  S190                                  X7
+0010S                                                              S290
+       Xoay                               SS2_BT3
+        Tien                                                       Xoay
+                                                                   Hold
+
+N0005   S190          X6                                                                  S191
+0017S
+         Xoay      PR_BT3                                                                   Xoay Tiê
+N0006    Tien                                                                                 n Slow
+0020S                                                          1S
+        S191                                                                   TUP
+N0007                                              EN
+0022S  Xoay Tiê                                                    2
+        n Slow                                               T231
+                                                                                          S190
+        T231
+                                                                                              Xoay
+N0008     X4          X7       X5                                                              Tien
+0028S
+       SS_BT2      SS2_BT3  SS1_BT3                                                       S191
+
+                                                                                            Xoay Tiê
+                                                                                              n Slow
+
+                                                                                          S192
+
+                                                                                              Xoay
+                                                                                             Tiên OK
+
+                                                                                          S195
+
+                                                                                              Xoay
+                                                                                              Lùi OK
+
+                                                                                           S40
+
+                                                                                            Run_BT5
+
+          X5          X7
+
+       SS1_BT3     SS2_BT3
+
+N0009   S192          X6                                            S193
+0039S
+        Xoay       PR_BT3                                          Xoay Out
+       Tiên OK
+
+N0010
+0042S
+Printed Item: Ladder Diagram - Sub_unit1
+
+          X5       S193                            T142                                .1S
+
+N0011  SS1_BT3    Xoay Out                                              EN                              TUP
+0043S
+                                                                                     T142   30
+
+        S193         X6     T142                            X5                                                S193
+
+N0012  Xoay Out   PR_BT3                                 SS1_BT3                                             Xoay Out
+0048S
+
+       T233                                                                                                   S194
+
+                                                                                                             Xoay Lùi
+
+                                                                                                               S50
+
+                                                                                                             Run_BT6
+
+                                                                                                             S192
+
+        S194         X7                                                                                       Xoay
+                                                                                                             Tiên OK
+       Xoay Lùi   SS2_BT3
+                                                                                                              S196
+        S196
+N0013                                                                                                        Xoay
+0060S   Xoay
+       Lùi Slow                                                                                              Lùi Slow
+N0014
+0063S   T232                                                         1S                                      S194
+
+N0015                                                    EN                                 2  TUP
+0067S
+                                                                   T232                                      Xoay Lùi
+
+                                                                                                              S195
+
+                                                                                                              Xoay
+                                                                                                              Lùi OK
+
+                                                                                                              S192
+
+                                                                                                              Xoay
+                                                                                                             Tiên OK
+
+                                                                                                              S196
+
+                                                                                                              Xoay
+                                                                                                             Lùi Slow
+
+N0016   S195         X7        X5
+0072S
+         Xoay     SS2_BT3   SS1_BT3
+N0017   Lùi OK
+0078S                X6                      X5                      1S                                 TUP
+        S193
+                  PR_BT3                  SS1_BT3        EN                                 15
+       Xoay Out
+                                                                   T233
+
+N0018        68
+0087S                  RTS
+
+N0019        65
+0088S
+             LBL  LINE-B
+N0020
+0089S
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0021     X36                                                                        S400
+0090S
+       SS1 BT20                                                                      B1_T
+
+          X37
+
+       SS1 BT21
+
+         X38
+
+       PR BT21
+
+N0022     X36                             S400                       .1S  1200  TUP  S400
+0102S
+       SS1 BT20                           B1_T            EN                         B1_T
+
+                                                                     T31
+
+N0023  S400                                        S900   X35
+0110S
+       B1_T                                        START  E-Top
+
+N0024
+0115S
+
+N0025     X37                                                                        S401
+0116S
+       SS1 BT21                                                                      B2_T
+
+         X38
+
+       PR BT21
+
+          X39
+
+       SS1 BT23
+
+       X41       X40  X39                   X38                                      S401
+
+N0026  SS1 BT25 SS1 BT24 SS1 BT23         PR BT21                                    B2_T
+0129S
+
+N0027  S401                                                          .1S  1200  TUP  S401
+0136S
+       B2_T                                               EN                         B2_T
+N0028
+0137S  S401                                                          T32
+
+N0029  B2_T                                        S900   X35
+0143S
+                                                   START  E-Top
+
+N0030
+0148S
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0031    X38                                                                S402
+0149S
+       PR BT21                                                              B3_T
+
+          X39
+
+       SS1 BT23
+
+          X40
+
+       SS1 BT24
+
+N0032     X41       X40       X39                                           S402
+0163S
+       SS1 BT25  SS1 BT24  SS1 BT23                                         B3_T
+
+N0033  S402                                                 .1S  1200  TUP  S402
+0169S
+       B3_T                                      EN                         B3_T
+N0034
+0170S  S402                                                 T33
+
+N0035  B3_T                               S900   X35
+0176S
+                                          START  E-Top
+
+          X39                                                               S403
+
+N0036  SS1 BT23
+0186S
+
+          X40
+
+       SS1 BT24
+
+          X41
+
+       SS1 BT25
+
+          X41       X40                                                     S403
+
+N0037  SS1 BT25  SS1 BT24
+0200S
+
+N0038
+0205S
+
+       S403                                                 .1S                   S403
+                                                                       TUP
+N0039                                            EN              1200
+0206S
+                                                            T34
+
+       S403                               S900   X35
+
+N0040                                     START  E-Top
+0212S
+
+          X42
+
+       SS1 BT26
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0041
+0220S
+
+          X40          X41                                                  S404
+
+N0042  SS1 BT24     SS1 BT25
+0221S
+
+          X41
+
+       SS1 BT25
+
+          X41                                                               S404
+
+N0043  SS1 BT25
+0230S
+
+       S404                                                 .1S
+
+N0044                                            EN              1000  TUP
+0234S
+                                                            T35
+
+       S404                               S900   X35
+
+N0045                                     START  E-Top
+0238S
+
+          X42
+
+       SS1 BT26
+
+N0046     X42                             S900   X35
+0246S
+       SS1 BT26                           START  E-Top
+
+N0047         68
+0251S                   RTS
+
+N0048           65  UPPER
+0252S          LBL
+                                                                                         S310
+N0049  X45
+0253S                                                                                        BT2.1
+       SS1                                                                                    RUN
+N0050  BT2.1
+0254S                                                                                    S310
+       T60
+N0051                                                                                        BT2.1
+0258S  X45          X46       S310                          .1S                               RUN
+
+N0052  SS1          SS2       BT2.1              EN                          TUP
+0262S  BT2.1        BT2.1      RUN
+                                                            T60  50
+N0053
+0268S
+Printed Item: Ladder Diagram - Sub_unit1
+
+       S310         X46                                         X35
+
+N0054                                                           E-Top
+
+0269S  BT2.1        SS2
+        RUN         BT2.1
+
+                    X46      X47
+
+                    SS2      SS1
+                    BT2.1    BT2.2
+
+N0055
+0282S
+
+N0056
+0283S
+
+               X46                                                                                         S320
+
+N0057                                                                                                      BT2.2
+                                                                                                            RUN
+0284S  SS2
+       BT2.1
+
+N0058  S330            T76
+0288S
+       BT2.3        PR Home
+        RUN
+
+       S320         X47      X46                 T70                              .1S
+
+N0059                                                                  EN                              TUP
+
+0292S  BT2.2        SS1      SS2                                                  T70     50
+
+       RUN          BT2.2    BT2.1                                                .1S                  TUP
+
+N0060  S320         X46                                                EN                 200
+0298S
+       BT2.2        SS2                                                           T61                              S320
+        RUN         BT2.1
+                                                                                                                      BT2.2
+       S320         X46      T70                                                                                        RUN
+
+N0061
+
+0301S  BT2.2        SS2
+        RUN         BT2.1
+
+       T61
+
+N0062   S320          X47                                X52    X35                                        Y43
+0308S
+        BT2.2         SS1                             STOP BT2  E-Top                                      BT2.2
+N0063    RUN          BT2.2
+0320S                          X48        X47                                     .1S                              Y46
+         X50          X47                                                                             TUP
+                             SS1 BT3      SS1                          EN
+       SS1 BT5        SS1                 BT2.2                                           20
+                      BT2.2    X49                                                T80
+
+                      X48    SS1 BT4
+
+                    SS1 BT3
+
+N0064
+0329S
+
+N0065     X8                                                                         .1S              TUP
+0330S
+       SS_BT4                                                           EN                5
+
+N0066     X7                                                                        T76               TUP
+0332S                                                                  PR Home
+       SS2_BT3                                                                            5
+                                                                                     .1S
+
+                                                                        EN
+
+                                                                                    T77
+                                                                       PR Ship
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0067     X8                                                               .1S              TUP
+0334S
+       SS_BT4                                                 EN                5
+
+N0068     X7                                                              T78               TUP
+0336S                                                        PR NO_Home
+       SS2_BT3                                                                  5
+                                                                           .1S
+
+                                                              EN
+
+                                                                          T79
+                                                             PR NO_Ship
+
+N0069
+0338S
+
+       X47               X49                          T76                                        S330
+
+N0070  SS1               SS1 BT4                   PR Home                                       BT2.3
+0339S  BT2.2                                                                                      RUN
+                                                      T77
+       X49      S212
+                                                    PR Ship
+       SS1 BT4 CAR CALL
+
+          X53
+
+       BAN ÐAP
+
+N0071    T77      S330      X6                                          .1S                 TUP
+0354S
+       PR Ship    BT2.3  PR_BT3                              EN                 30
+N0072              RUN
+0358S   S330                                                            T71                      S330
+                   X48
+N0073   BT2.3                                                           .1S     150  TUP
+0363S    RUN    SS1 BT3
+                                                             EN                                  BT2.3
+         X49       T76
+                                                                        T63
+       SS1 BT4  PR Home
+                                                                                                 RUN
+
+                                                                                                 S330
+
+                                                                                                 BT2.3
+                                                                                                  RUN
+
+       T71      T77
+
+                PR Ship
+
+          T78     T79
+
+           PR      PR
+       NO_Home  NO_Ship
+
+N0074
+0374S
+
+N0075                       X9              X16                                                  S921
+0375S                                                                                            S922
+                         SS_BT5           PR BT14                                                S920
+
+                           X11              X12
+
+                         SS_BT7           SS_BT8
+
+          T76      X6     S922
+
+N0076  PR Home  PR_BT3
+0384S
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0077
+0388S
+
+          T76          X8       X6           X17    S920      X16     S926        .1S                          S340
+
+       PR Home      SS_BT4   PR_BT3       SS2 BT11          PR BT14           EN  T72         10  TUP
+
+                                                                      LINE B                                   XOAY_RA
+
+       S925         S926        T76          X8        X6      X17                       .1S                   S340
+
+N0078  LINE A       LINE B   PR Home      SS_BT4    PR_BT3  SS2 BT11          EN              10  TUP
+0405S
+                                                                                         T90                   XOAY_RA
+
+N0079    S340          X7                                                                                         S348
+0414S
+       XOAY_RA      SS2_BT3                                                                                    XOAY LOW
+
+N0080     S348        S340                                                               .1S              TUP
+0417S
+       XOAY LOW     XOAY_RA                                                   EN              20
+
+                                                                                         T73
+
+               T73                                                                                               S340
+
+N0081                                                                                                          XOAY_RA
+
+0420S
+
+                                                                                                                  S348
+
+                                                                                                               XOAY LOW
+
+       S901            X8       X6                                                                                S341
+
+N0082               SS_BT4   PR_BT3                                                                            XOAY VÀO
+0424S
+
+                                                                                                                 S340
+
+                                                                                                               XOAY_RA
+
+         T77           X6                           T74                           .1S                          S341
+
+N0083  PR Ship      PR_BT3                                                    EN              50  TUP
+0430S
+                                                                                         T74                   XOAY VÀO
+
+          S341                                                                                                 S920
+
+N0084  XOAY VÀO
+0437S
+
+N0085     S341         X8                                                                                             S348
+0440S
+       XOAY VÀO     SS_BT4                                                                                            XOAY LOW
+
+       S348         S341                                                                 .1S              TUP
+
+N0086  XOAY LOW XOAY VÀO                                                      EN              20
+0443S
+                                                                                         T75                          S341
+
+               T75                                                                                                    XOAY VÀO
+
+N0087                                                                                                                 S348
+
+0446S                                                                                                                 XOAY LOW
+
+N0088    T77          X49                                                                                             S220
+0450S
+       PR Ship      SS1 BT4                                                                                               CALL
+                                                                                                                        TO CAR
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0089
+0454S
+
+N0090    S330                                             X35                             S901                Y44
+0455S                                                                                     S901
+         BT2.3                                            E-Top                                               BT2.3
+N0091     RUN
+0461S                                                     X35                                                 Y50
+         S340
+                                                          E-Top                                            XOAY RA
+       XOAY_RA
+                                                          X35                                                 Y49
+N0092     S341
+0467S                                                     E-Top                                           XOAY VÀO
+       XOAY VÀO
+                                                                                                              Y51
+N0093     S348
+0473S                                                                                                     LOW_XOAY
+       XOAY LOW
+
+N0094        68
+0475S                  RTS
+
+N0095
+0476S
+
+             65
+
+N0096        LBL  LINE-C
+0477S
+
+N0097     X17                                                                                               S410
+0478S
+       SS2 BT11                                                                                           RUN BT20
+
+       X36        X38
+
+       SS1 BT20 PR BT21
+
+       S410       X36       T85                                                      .1S                  S410
+
+N0098                                                                  EN                       200  TUP
+
+0483S RUN BT20 SS1 BT20                                                              T85                  RUN BT20
+
+N0099    S410        X36                           S900   X35                                             Y29
+0489S
+       RUN BT20   SS1 BT20                         START  E-Top                                           BT20
+
+                     X36      Y23           X38
+
+                  SS1 BT20  SV BT21       PR BT21
+
+N0100     X37
+0499S
+       SS1 BT21
+
+       X36        X38                                                                                       S412
+
+       SS1 BT20 PR BT21                                                                                   RUN BT21
+
+                  Y30          X37                                          .1S                           S412
+
+N0101             BT21      SS1 BT21                             EN                             3    TUP
+0508S
+                                                                            T87                           RUN BT21
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0102     X37                                                                                            S412
+0516S
+       SS1 BT21                                                                                        RUN BT21
+
+N0103    S412         X38                               S900   X35                                     Y30
+0520S
+       RUN BT21     PR BT21                             START  E-Top                                   BT21
+
+       Y30                                                                       .1S                   S412
+
+N0104  BT21                                                           EN              200  TUP
+0526S
+                                                                                 T89                   RUN BT21
+
+N0105  Y30             X37                                                       .1S              TUP
+0530S
+       BT21         SS1 BT21                                          EN              5
+
+                                                                                 T88
+
+N0106
+0533S
+
+               T88                                                                                     S414
+
+N0107
+
+0534S
+
+       Y31          S45                                                                                S414
+
+N0108
+
+0537S  BT22
+
+N0109  X45                                                                       .1S                           S45
+0542S                                                                                             TUP
+       SS1                                                            EN
+N0110  BT2.1                                                                          10
+0546S                                                                            T46
+       X45                                                                                                     S45
+N0111
+0548S  SS1                                                                                                     Y23
+       BT2.1
+                                                                                                                SV BT21
+       S414
+                                                                                                              S414
+N0112    Y23                              X45                                    .1S              TUP
+0550S
+       SV BT21                            SS1                         EN              45
+                                          BT2.1
+                                                                                 T45
+
+N0113     X37         X38     Y30                                                                        S416
+0556S
+       SS1 BT21     PR BT21   BT21                                                                     RUN BT22
+
+         S416                 T92                X45                             .1S                   S416
+
+N0114  RUN BT22               Y32                SS1                  EN              20   TUP
+0561S                                            BT2.1
+                              BT23                                               T92                   RUN BT22
+
+N0115    S416                                                  S900   X35                              Y31
+0569S
+       RUN BT22                                                START  E-Top                            BT22
+
+N0116
+0576S
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0117  Y31                                                                   S418
+0577S
+       BT22                                                                RUN BT23
+
+          X37
+
+       SS1 BT21
+
+       S418      T94       X39                              .1S            S418
+
+N0118                                            EN              200  TUP
+
+0580S RUN BT23             SS1 BT23                         T94            RUN BT23
+
+N0119    S418       X39                   S900   X35                       Y32
+0586S
+       RUN BT23  SS1 BT23                 START  E-Top                     BT23
+
+                    X39    Y33
+
+                 SS1 BT23  BT24
+
+       X45       X39
+
+          SS1    SS1 BT23
+         BT2.1
+N0120                                                                        S420
+0599S     X39
+                                                                           RUN BT24
+       SS1 BT23
+
+       S420      T96       X40                              .1S            S420
+
+N0121                                            EN              200  TUP
+
+0601S RUN BT24             SS1 BT24                         T96            RUN BT24
+
+N0122    S420       X40                   S900   X35                       Y33
+0607S
+       RUN BT24  SS1 BT24                 START  E-Top                     BT24
+
+                    X40    Y34
+
+                 SS1 BT24  BT25
+
+N0123
+0617S
+
+N0124     X40                                                                S422
+0618S
+       SS1 BT24                                                            RUN BT25
+
+       S422      T98       X41                              .1S            S422
+
+N0125                                            EN              200  TUP
+
+0620S RUN BT25             SS1 BT25                         T98            RUN BT25
+
+N0126    S422       X41                   S900   X35                       Y34
+0626S
+       RUN BT25  SS1 BT25                 START  E-Top                     BT25
+
+                 X41       Y35
+
+                 SS1 BT25  BT26
+
+N0127
+0636S
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0128     X41                                                                S424
+0637S
+       SS1 BT25                                                            RUN BT26
+
+         S424    T103         X42                           .1S            S424
+
+N0129  RUN BT26            SS1 BT26              EN              200  TUP
+0639S
+                                                           T103            RUN BT26
+
+N0130    S424       X42                   S900   X35                       Y35
+0645S
+       RUN BT26  SS1 BT26                 START  E-Top                     BT26
+
+                 X42       Y36
+
+                 SS1 BT26  BT 27
+
+N0131
+0655S
+
+N0132     X42                                                                S426
+0656S
+       SS1 BT26                                                            RUN BT27
+
+         S426    T105         X43                           .1S            S426
+
+N0133  RUN BT27            SS1 BT27              EN              300  TUP
+0658S
+                                                           T105            RUN BT27
+
+N0134    S426       X43                   S900   X35                       Y36
+0664S
+       RUN BT27  SS1 BT27                 START  E-Top                     BT 27
+
+                 X43       X44
+
+                 SS1 BT27 BT BO C
+
+N0135
+0674S
+
+N0136       68
+0675S                 RTS
+
+            65
+
+N0137       LBL  ALARM
+0676S
+
+N0138    Y20                                                .1S              TUP
+0677S
+       SV BT14                                   EN              20
+
+                                                            T50                          M100
+
+       T50       X16
+
+N0139
+
+0679S            PR BT14
+
+N0140       68
+0682S                 RTS
+
+N0141
+0683S
+Printed Item: Mnemonic - Sub_unit1
+
+00000S FUN 65.LBL
+             : AUTO
+
+00001S ORG S901
+00002S AND NOT X7
+00003S AND SHORT
+00004S AND X4
+00005S AND SHORT
+00006S ORG OPEN
+00007S ORG X5
+00008S AND X7
+00009S OUTS S190
+00010S ORG S190
+00011S LD OPEN
+00012S OR SHORT
+00013S ANDLD
+00014S AND SHORT
+00015S AND X7
+00016S OUT S290
+00017S ORG S190
+00018S AND X6
+00019S OUTS S191
+00020S ORG S191
+00021S T231 2
+00022S ORG T231
+00023S AND SHORT
+00024S OUTR S190
+00025S OUTR S191
+00026S OUTS S192
+00027S OUTR S195
+00028S ORG X4
+00029S AND X7
+00030S AND NOT X5
+00031S AND SHORT
+00032S TU
+00033S LD NOT X5
+00034S AND X7
+00035S AND SHORT
+00036S TU
+00037S ORLD
+00038S OUTS S40
+00039S ORG S192
+00040S AND X6
+00041S OUTS S193
+00042S ORG OPEN
+00043S ORG NOT X5
+00044S AND S193
+00045S AND SHORT
+00046S AND NOT T142
+00047S T142 .1 30
+00048S ORG S193
+00049S AND X6
+00050S AND TU T142
+Printed Item: Mnemonic - Sub_unit1
+
+00051S LD T233
+00052S ORLD
+00053S AND SHORT
+00054S AND NOT X5
+00055S AND SHORT
+00056S OUTR S193
+00057S OUTS S194
+00058S OUTS S50
+00059S OUTR S192
+00060S ORG S194
+00061S AND X7
+00062S OUTS S196
+00063S ORG S196
+00064S T232 2
+00065S FO 0
+00066S OUTR S194
+00067S ORG T232
+00068S AND SHORT
+00069S OUTS S195
+00070S OUTR S192
+00071S OUTR S196
+00072S ORG S195
+00073S AND X7
+00074S AND NOT X5
+00075S AND SHORT
+00076S TU
+00077S AND SHORT
+00078S ORG S193
+00079S AND X6
+00080S OUT TR 0
+00081S AND SHORT
+00082S AND NOT X5
+00083S T233 15
+00084S LD TR 0
+00085S AND SHORT
+00086S AND OPEN
+00087S FUN 68.RTS
+00088S ORG OPEN
+00089S FUN 65.LBL
+
+             : LINE-B
+00090S ORG X36
+00091S LD NOT X37
+00092S AND SHORT
+00093S TU
+00094S ORLD
+00095S LD NOT X38
+00096S AND SHORT
+00097S TU
+00098S ORLD
+00099S AND SHORT
+00100S AND OPEN
+00101S OUTS S400
+Printed Item: Mnemonic - Sub_unit1
+
+00102S ORG NOT X36
+00103S AND SHORT
+00104S AND S400
+00105S AND SHORT
+00106S AND OPEN
+00107S T31 .1 1200
+00108S FO 0
+00109S OUTR S400
+00110S ORG S400
+00111S AND SHORT
+00112S AND S900
+00113S AND X35
+00114S AND SHORT
+00115S ORG OPEN
+00116S ORG X37
+00117S TU
+00118S LD NOT X38
+00119S AND SHORT
+00120S TU
+00121S ORLD
+00122S LD NOT X39
+00123S AND SHORT
+00124S TU
+00125S ORLD
+00126S AND SHORT
+00127S AND OPEN
+00128S OUTS S401
+00129S ORG X41
+00130S AND X40
+00131S AND X39
+00132S AND X38
+00133S AND SHORT
+00134S AND OPEN
+00135S OUTR S401
+00136S ORG OPEN
+00137S ORG S401
+00138S AND SHORT
+00139S AND OPEN
+00140S T32 .1 1200
+00141S FO 0
+00142S OUTR S401
+00143S ORG S401
+00144S AND SHORT
+00145S AND S900
+00146S AND X35
+00147S AND SHORT
+00148S ORG OPEN
+00149S ORG X38
+00150S AND SHORT
+00151S TU
+00152S LD NOT X39
+00153S AND SHORT
+Printed Item: Mnemonic - Sub_unit1
+
+00154S TU
+00155S ORLD
+00156S LD NOT X40
+00157S AND SHORT
+00158S TU
+00159S ORLD
+00160S AND SHORT
+00161S AND OPEN
+00162S OUTS S402
+00163S ORG X41
+00164S AND X40
+00165S AND X39
+00166S AND SHORT
+00167S AND OPEN
+00168S OUTR S402
+00169S ORG OPEN
+00170S ORG S402
+00171S AND SHORT
+00172S AND OPEN
+00173S T33 .1 1200
+00174S FO 0
+00175S OUTR S402
+00176S ORG S402
+00177S AND SHORT
+00178S AND S900
+00179S AND X35
+00180S OUT TR 0
+00181S AND SHORT
+00182S AND OPEN
+00183S LD TR 0
+00184S AND SHORT
+00185S AND OPEN
+00186S ORG X39
+00187S AND SHORT
+00188S TU
+00189S LD NOT X40
+00190S AND SHORT
+00191S TU
+00192S ORLD
+00193S LD NOT X41
+00194S AND SHORT
+00195S TU
+00196S ORLD
+00197S AND SHORT
+00198S AND OPEN
+00199S OUTS S403
+00200S ORG X41
+00201S AND X40
+00202S AND SHORT
+00203S AND OPEN
+00204S OUTR S403
+00205S ORG OPEN
+Printed Item: Mnemonic - Sub_unit1
+
+00206S ORG S403
+00207S AND SHORT
+00208S AND OPEN
+00209S T34 .1 1200
+00210S FO 0
+00211S OUTR S403
+00212S ORG S403
+00213S LD X42
+00214S ORLD
+00215S AND SHORT
+00216S AND S900
+00217S AND X35
+00218S AND SHORT
+00219S AND OPEN
+00220S ORG OPEN
+00221S ORG X40
+00222S AND NOT X41
+00223S TU
+00224S LD NOT X41
+00225S TU
+00226S ORLD
+00227S AND SHORT
+00228S AND OPEN
+00229S OUTS S404
+00230S ORG X41
+00231S AND SHORT
+00232S AND OPEN
+00233S OUTR S404
+00234S ORG S404
+00235S AND SHORT
+00236S AND OPEN
+00237S T35 .1 1000
+00238S ORG S404
+00239S LD X42
+00240S ORLD
+00241S AND SHORT
+00242S AND S900
+00243S AND X35
+00244S AND SHORT
+00245S AND OPEN
+00246S ORG X42
+00247S AND SHORT
+00248S AND S900
+00249S AND X35
+00250S AND OPEN
+00251S FUN 68.RTS
+00252S ORG OPEN
+00253S FUN 65.LBL
+
+             : UPPER
+00254S ORG X45
+00255S AND SHORT
+00256S AND OPEN
+Printed Item: Mnemonic - Sub_unit1
+
+00257S OUTS S310
+00258S ORG T60
+00259S AND SHORT
+00260S AND OPEN
+00261S OUTR S310
+00262S ORG NOT X45
+00263S AND NOT X46
+00264S AND S310
+00265S AND SHORT
+00266S AND OPEN
+00267S T60 .1 50
+00268S ORG OPEN
+00269S ORG S310
+00270S LD NOT X46
+00271S LD X46
+00272S AND NOT X47
+00273S ORLD
+00274S ANDLD
+00275S AND SHORT
+00276S AND X35
+00277S AND SHORT
+00278S OUT TR 0
+00279S AND OPEN
+00280S LD TR 0
+00281S AND OPEN
+00282S ORG OPEN
+00283S ORG OPEN
+00284S ORG TU X46
+00285S AND SHORT
+00286S AND OPEN
+00287S OUTS S320
+00288S ORG S330
+00289S AND T76
+00290S TU
+00291S AND OPEN
+00292S ORG S320
+00293S AND NOT X47
+00294S AND NOT X46
+00295S AND SHORT
+00296S AND NOT T70
+00297S T70 .1 50
+00298S ORG S320
+00299S AND NOT X46
+00300S T61 .1 200
+00301S ORG S320
+00302S AND NOT X46
+00303S AND TU T70
+00304S OR T61
+00305S AND SHORT
+00306S AND OPEN
+00307S OUTR S320
+00308S ORG S320
+Printed Item: Mnemonic - Sub_unit1
+
+00309S LD NOT X47
+00310S LD X47
+00311S AND NOT X48
+00312S ORLD
+00313S ANDLD
+00314S AND SHORT
+00315S AND NOT X52
+00316S AND X35
+00317S AND SHORT
+00318S AND OPEN
+00319S OUT Y43
+00320S ORG X50
+00321S AND X48
+00322S AND X49
+00323S AND X47
+00324S AND SHORT
+00325S AND OPEN
+00326S T80 .1 20
+00327S FO 0
+00328S OUT Y46
+00329S ORG OPEN
+00330S ORG X8
+00331S T76 .1 5
+00332S ORG X7
+00333S T77 .1 5
+00334S ORG NOT X8
+00335S T78 .1 5
+00336S ORG NOT X7
+00337S T79 .1 5
+00338S ORG OPEN
+00339S ORG X47
+00340S AND OPEN
+00341S AND NOT X49
+00342S AND SHORT
+00343S AND T76
+00344S LD X49
+00345S AND S212
+00346S AND OPEN
+00347S LD NOT X53
+00348S TU
+00349S ORLD
+00350S AND SHORT
+00351S AND T77
+00352S ORLD
+00353S OUTS S330
+00354S ORG T77
+00355S AND S330
+00356S AND NOT X6
+00357S T71 .1 30
+00358S ORG S330
+00359S AND NOT X48
+00360S T63 .1 150
+Printed Item: Mnemonic - Sub_unit1
+
+00361S FO 0
+00362S OUTR S330
+00363S ORG X49
+00364S AND T76
+00365S LD TD T71
+00366S AND T77
+00367S ORLD
+00368S LD T78
+00369S AND T79
+00370S AND SHORT
+00371S TU
+00372S ORLD
+00373S OUTR S330
+00374S ORG OPEN
+00375S ORG SHORT
+00376S OUT TR 0
+00377S AND NOT X9
+00378S AND NOT X16
+00379S OUT S921
+00380S LD TR 0
+00381S AND NOT X11
+00382S AND NOT X12
+00383S OUT S922
+00384S ORG T76
+00385S AND X6
+00386S AND S922
+00387S OUTS S920
+00388S ORG OPEN
+00389S LD T76
+00390S AND X8
+00391S AND X6
+00392S ORLD
+00393S LD OPEN
+00394S OR NOT X17
+00395S ANDLD
+00396S OUT TR 0
+00397S AND OPEN
+00398S LD TR 0
+00399S AND S920
+00400S AND NOT X16
+00401S AND S926
+00402S T72 .1 10
+00403S FO 0
+00404S OUTS S340
+00405S ORG NOT S925
+00406S AND S926
+00407S AND T76
+00408S AND X8
+00409S AND X6
+00410S AND NOT X17
+00411S T90 .1 10
+00412S FO 0
+Printed Item: Mnemonic - Sub_unit1
+
+00413S OUTS S340
+00414S ORG S340
+00415S AND X7
+00416S OUTS S348
+00417S ORG S348
+00418S AND S340
+00419S T73 .1 20
+00420S ORG T73
+00421S AND SHORT
+00422S OUTR S340
+00423S OUTR S348
+00424S ORG TU S901
+00425S AND NOT X8
+00426S AND NOT X6
+00427S AND SHORT
+00428S OUTS S341
+00429S OUTR S340
+00430S ORG T77
+00431S AND NOT X6
+00432S AND SHORT
+00433S AND NOT T74
+00434S T74 .1 50
+00435S FO 0
+00436S OUTS S341
+00437S ORG S341
+00438S TU
+00439S OUTR S920
+00440S ORG S341
+00441S AND X8
+00442S OUTS S348
+00443S ORG S348
+00444S AND S341
+00445S T75 .1 20
+00446S ORG T75
+00447S AND SHORT
+00448S OUTR S341
+00449S OUTR S348
+00450S ORG T77
+00451S AND X49
+00452S AND OPEN
+00453S OUT S220
+00454S ORG OPEN
+00455S ORG S330
+00456S AND SHORT
+00457S AND X35
+00458S AND SHORT
+00459S AND OPEN
+00460S OUT Y44
+00461S ORG S340
+00462S AND SHORT
+00463S AND X35
+00464S AND SHORT
+Printed Item: Mnemonic - Sub_unit1
+
+00465S AND S901
+00466S OUT Y50
+00467S ORG S341
+00468S AND SHORT
+00469S AND X35
+00470S AND SHORT
+00471S AND S901
+00472S OUT Y49
+00473S ORG S348
+00474S OUT Y51
+00475S FUN 68.RTS
+00476S ORG OPEN
+00477S FUN 65.LBL
+
+             : LINE-C
+00478S ORG X17
+00479S LD X36
+00480S AND NOT X38
+00481S ORLD
+00482S OUTS S410
+00483S ORG S410
+00484S AND NOT X36
+00485S AND NOT T85
+00486S T85 .1 200
+00487S FO 0
+00488S OUTR S410
+00489S ORG S410
+00490S LD NOT X36
+00491S LD X36
+00492S AND NOT Y23
+00493S AND NOT X38
+00494S ORLD
+00495S ANDLD
+00496S AND S900
+00497S AND X35
+00498S OUT Y29
+00499S ORG X37
+00500S OR X36
+00501S OUT TR 0
+00502S AND OPEN
+00503S LD TR 0
+00504S AND NOT X38
+00505S AND SHORT
+00506S TU
+00507S OUTS S412
+00508S ORG SHORT
+00509S AND Y30
+00510S AND NOT X37
+00511S AND SHORT
+00512S AND OPEN
+00513S T87 .1 3
+00514S FO 0
+00515S OUTR S412
+Printed Item: Mnemonic - Sub_unit1
+
+00516S ORG NOT X37
+00517S AND SHORT
+00518S TU
+00519S OUTR S412
+00520S ORG S412
+00521S AND NOT X38
+00522S AND SHORT
+00523S AND S900
+00524S AND X35
+00525S OUT Y30
+00526S ORG Y30
+00527S T89 .1 200
+00528S FO 0
+00529S OUTR S412
+00530S ORG NOT Y30
+00531S AND NOT X37
+00532S T88 .1 5
+00533S ORG OPEN
+00534S ORG T88
+00535S TU
+00536S OUTS S414
+00537S ORG Y31
+00538S AND S45
+00539S AND SHORT
+00540S TD
+00541S OUTR S414
+00542S ORG NOT X45
+00543S T46 .1 10
+00544S FO 0
+00545S OUTS S45
+00546S ORG X45
+00547S OUTR S45
+00548S ORG S414
+00549S OUT Y23
+00550S ORG Y23
+00551S AND SHORT
+00552S AND NOT X45
+00553S T45 .1 45
+00554S FO 0
+00555S OUTR S414
+00556S ORG NOT X37
+00557S AND X38
+00558S AND NOT Y30
+00559S TU
+00560S OUTS S416
+00561S ORG S416
+00562S AND SHORT
+00563S AND NOT T92
+00564S AND SHORT
+00565S AND NOT X45
+00566S T92 .1 20
+00567S FO 0
+Printed Item: Mnemonic - Sub_unit1
+
+00568S OUTR S416
+00569S ORG S416
+00570S AND SHORT
+00571S AND Y32
+00572S AND SHORT
+00573S AND S900
+00574S AND X35
+00575S OUT Y31
+00576S ORG OPEN
+00577S ORG Y31
+00578S OR X37
+00579S OUTS S418
+00580S ORG S418
+00581S AND NOT T94
+00582S AND NOT X39
+00583S T94 .1 200
+00584S FO 0
+00585S OUTR S418
+00586S ORG S418
+00587S LD X45
+00588S ORLD
+00589S LD NOT X39
+00590S LD X39
+00591S AND Y33
+00592S ORLD
+00593S OR NOT X39
+00594S ANDLD
+00595S AND SHORT
+00596S AND S900
+00597S AND X35
+00598S OUT Y32
+00599S ORG X39
+00600S OUTS S420
+00601S ORG S420
+00602S AND NOT T96
+00603S AND NOT X40
+00604S T96 .1 200
+00605S FO 0
+00606S OUTR S420
+00607S ORG S420
+00608S LD NOT X40
+00609S LD X40
+00610S AND Y34
+00611S ORLD
+00612S ANDLD
+00613S AND SHORT
+00614S AND S900
+00615S AND X35
+00616S OUT Y33
+00617S ORG OPEN
+00618S ORG X40
+00619S OUTS S422
+Printed Item: Mnemonic - Sub_unit1
+
+00620S ORG S422
+00621S AND NOT T98
+00622S AND NOT X41
+00623S T98 .1 200
+00624S FO 0
+00625S OUTR S422
+00626S ORG S422
+00627S LD NOT X41
+00628S LD X41
+00629S AND Y35
+00630S ORLD
+00631S ANDLD
+00632S AND SHORT
+00633S AND S900
+00634S AND X35
+00635S OUT Y34
+00636S ORG OPEN
+00637S ORG X41
+00638S OUTS S424
+00639S ORG S424
+00640S AND NOT T103
+00641S AND NOT X42
+00642S T103 .1 200
+00643S FO 0
+00644S OUTR S424
+00645S ORG S424
+00646S LD NOT X42
+00647S LD X42
+00648S AND Y36
+00649S ORLD
+00650S ANDLD
+00651S AND SHORT
+00652S AND S900
+00653S AND X35
+00654S OUT Y35
+00655S ORG OPEN
+00656S ORG X42
+00657S OUTS S426
+00658S ORG S426
+00659S AND NOT T105
+00660S AND NOT X43
+00661S T105 .1 300
+00662S FO 0
+00663S OUTR S426
+00664S ORG S426
+00665S LD NOT X43
+00666S LD X43
+00667S AND X44
+00668S ORLD
+00669S ANDLD
+00670S AND SHORT
+00671S AND S900
+Printed Item: Mnemonic - Sub_unit1
+
+00672S AND X35
+00673S OUT Y36
+00674S ORG OPEN
+00675S FUN 68.RTS
+00676S FUN 65.LBL
+
+             : ALARM
+00677S ORG Y20
+00678S T50 .1 20
+00679S ORG T50
+00680S AND NOT X16
+00681S OUT M100
+00682S ORG OPEN
+00683S FUN 68.RTS
+Printed Item: Program Unit Comment
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Program Unit Comment
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Network Comment - [Main_unit1]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Network Comment - [Main_unit1]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Network Comment - [Sub_unit1]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Network Comment - [Sub_unit1]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Input Contact]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Input Contact]
+================================================================================
+X2 SS_BT1
+X3 SS1_BT1
+X4 SS_BT2
+X5 SS1_BT3
+X6 PR_BT3
+X7 SS2_BT3
+X8 SS_BT4
+X9 SS_BT5
+X10 SS_BT6
+X11 SS_BT7
+X12 SS_BT8
+X13 STOP BT8
+X14 SS_BT10
+X15 SS1 BT11
+X16 PR BT14
+X17 SS2 BT11
+X18 SS1 BT12
+X19 SS2 BT12
+X20 SS BT13
+X21 SS BT15
+X22 SS BT16
+X23 SS BT17
+X24 SS BT18
+X25 SS BT19
+X27 BT BO B
+X28 BT BO A
+X29 EXIT
+X30 SW Only A
+X31 SW Only B
+X32 SW Only C
+X35 E-Top
+X36 SS1 BT20
+X37 SS1 BT21
+X38 PR BT21
+X39 SS1 BT23
+X40 SS1 BT24
+X41 SS1 BT25
+X42 SS1 BT26
+X43 SS1 BT27
+X44 BT BO C
+X45 SS1 BT2.1
+X46 SS2 BT2.1
+X47 SS1 BT2.2
+X48 SS1 BT3
+X49 SS1 BT4
+X50 SS1 BT5
+X51 Paper Out BT14
+X52 STOP BT2
+X53 BAN ÐAP
+Printed Item: Element Comment - [Input Contact]
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Output Relay]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Output Relay]
+================================================================================
+Y0 BT1
+Y1 BT2
+Y2 BT3
+Y3 BT4
+Y4 BT5
+Y5 BT6
+Y6 BT7
+Y7 BT8
+Y8 SV BT3
+Y9 BT9 L
+Y10 BT10
+Y11 BT11
+Y12 BT12
+Y13 BT13
+Y14 BT14
+Y15 BT15
+Y16 BT16
+Y17 BT17
+Y18 BT18
+Y19 BT19
+Y20 SV BT14
+Y21 BT9 R
+Y22 BT3 Lui
+Y23 SV BT21
+Y24 BT 1-7
+Y25 BT13_L
+Y26 BT2-6
+Y27 BT14_L
+Y28 BT2-7
+Y29 BT20
+Y30 BT21
+Y31 BT22
+Y32 BT23
+Y33 BT24
+Y34 BT25
+Y35 BT26
+Y36 BT 27
+Y37 BT LUI
+Y38 Slow
+Y39 LED
+Y42 BT2.1
+Y43 BT2.2
+Y44 BT2.3
+Y49 XOAY VÀO
+Y50 XOAY RA
+Y51 LOW_XOAY
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Internal Relay]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Internal Relay]
+================================================================================
+M29 EXIT
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Special Relay]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Special Relay]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Step Relay]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Step Relay]
+================================================================================
+S0 Run_BT1
+S10 Run_BT2
+S20 Run_BT3
+S22 ODC
+S30 Run_BT4
+S35 SV BT3
+S40 Run_BT5
+S50 Run_BT6
+S60 Run_BT7
+S70 Run_BT8
+S80 Run_BT9
+S90 Run_BT10
+S100 Run_BT11
+S110 Run BT12
+S120 Run BT13
+S140 Run BT14
+S150 Run BT15
+S190 Xoay Tien
+S191 Xoay Tiên Slow
+S192 Xoay Tiên OK
+S193 Xoay Out
+S194 Xoay Lùi
+S195 Xoay Lùi OK
+S196 Xoay Lùi Slow
+S212 CAR CALL
+S220 CALL TO CAR
+S230 Run BT16
+S250 Run BT18
+S260 Run BT19
+S290 Xoay Hold
+S310 BT2.1 RUN
+S320 BT2.2 RUN
+S325 XOAY CALL
+S330 BT2.3 RUN
+S340 XOAY_RA
+S341 XOAY VÀO
+S348 XOAY LOW
+S400 B1_T
+S401 B2_T
+S402 B3_T
+S410 RUN BT20
+S412 RUN BT21
+S416 RUN BT22
+S418 RUN BT23
+S420 RUN BT24
+S422 RUN BT25
+S424 RUN BT26
+S426 RUN BT27
+S900 START
+Printed Item: Element Comment - [Step Relay]
+
+S925 LINE A
+S926 LINE B
+S927 LINE C
+S951 To A
+S952 To B
+S953 To C
+S960 A + B
+S961 Only A
+S962 Only B
+S963 Only C
+S970 B + C
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Timer]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Timer]
+================================================================================
+T5 SS BT3
+T76 PR Home
+T77 PR Ship
+T78 PR NO_Home
+T79 PR NO_Ship
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Counter]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Counter]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Data Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Data Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Input Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Input Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Output Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Output Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Special Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Special Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [ROR Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [ROR Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Data Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Data Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: I/O Configuration
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+No. Usage
+
+================================================================================
+
+X0 Undefined
+
+X1 Undefined
+
+X2 Undefined
+
+X3 Undefined
+
+X4 Undefined
+
+X5 Undefined
+
+X6 Undefined
+
+X7 Undefined
+
+X8 Undefined
+
+X9 Undefined
+
+X10 Undefined
+
+X11 Undefined
+
+X12 Undefined
+
+X13 Undefined
+
+X14 Undefined
+
+X15 Undefined
+
+================================================================================
+
+Y0 Undefined
+
+Y1 Undefined
+
+Y2 Undefined
+
+Y3 Undefined
+
+Y4 Undefined
+
+Y5 Undefined
+
+Y6 Undefined
+
+Y7 Undefined
+
+================================================================================
+
+No. Mode       Work Mode Up Down Clk Dir. A-P B-P Mask Clear
+
+================================================================================
+
+HSC0 Hardware Counter Not used
+
+HSC1 Hardware Counter Not used
+
+HSC2 Hardware Counter Not used
+
+HSC3 Hardware Counter Not used
+
+HSC4 Software Counter Not used
+
+HSC5 Software Counter Not used
+
+HSC6 Software Counter Not used
+
+HSC7 Software Counter Not used
+
+================================================================================
+
+HSC0 Polarity Mask:Non inverted Clear:Non inverted A-B Phase:Non inverted Function:32-Bit Hardware Counter
+
+HSC1 Polarity Mask:Non inverted Clear:Non inverted A-B Phase:Non inverted Function:32-Bit Hardware Counter
+
+HSC2 Polarity Mask:Non inverted Clear:Non inverted A-B Phase:Non inverted Function:32-Bit Hardware Counter
+
+HSC3 Polarity Mask:Non inverted Clear:Non inverted A-B Phase:Non inverted Function:32-Bit Hardware Counter
+
+INT0 Not used
+
+INT1 Not used
+
+INT2 Not used
+
+INT3 Not used
+
+INT4 Not used
+
+INT5 Not used
+
+INT6 Not used
+
+INT7 Not used
+Printed Item: I/O Configuration
+
+================================================================================
+Captured Input Setting; Input points with symbol 'V' were denoted as a captured input
+No +0 +1 +2 +3 +4 +5 +6 +7 +8 +9 +10 +11 +12 +13 +14 +15
+================================================================================
+X0 . . . . . . . . . . . . . . . .
+X16 . . . . . . . . . . . . . . . .
+X32 . . . .
+================================================================================
+Digital Filter Setting X0~ X3: Frequency 460KHz
+Digital Filter Setting X4~ X7: Frequency 460KHz
+Digital Filter Setting X12~ X15: Frequency 460KHz
+Digital Filter Setting X16~ X23: Frequency 460KHz
+Digital Filter Setting X24~ X35: Time 4 x0.1mS
+================================================================================
+Froce Run Input:Not Used
+================================================================================
+Retentive Contact 'V' Denote Retentive,'.' Denote not usage
+No. +0 +1 +2 +3 +4 +5 +6 +7 +8 +9 +10 +11 +12 +13 +14 +15
+================================================================================
+Y0 . . . . . . . . . . . . . . . .
+Y16 . . . . . . . . . . . . . . . .
+Y32 . . . . . . . . . . . . . . . .
+Y48 . . . . . . . . . . . . . . . .
+Y64 . . . . . . . . . . . . . . . .
+Y80 . . . . . . . . . . . . . . . .
+Y96 . . . . . . . . . . . . . . . .
+Y112 . . . . . . . . . . . . . . . .
+Y128 . . . . . . . . . . . . . . . .
+Y144 . . . . . . . . . . . . . . . .
+Y160 . . . . . . . . . . . . . . . .
+Y176 . . . . . . . . . . . . . . . .
+Y192 . . . . . . . . . . . . . . . .
+Y208 . . . . . . . . . . . . . . . .
+Y224 . . . . . . . . . . . . . . . .
+Y240 . . . . . . . . . . . . . . . .
+================================================================================
+High Speed Pulse Out PSO0 (Y0-Y1): Not used
+High Speed Pulse Out PSO1 (Y2-Y3): Not used
+High Speed Pulse Out PSO2 (Y4-Y5): Not used
+High Speed Pulse Out PSO3 (Y6-Y7): Not used
+Output Polarity Y0-Y1: Non inverted Y2-Y3: Non inverted
+Output Polarity Y4-Y5: Non inverted Y6-Y7: Non inverted
+Output Polarity Y8-Y15: Non inverted
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Memory Allocation
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+Memory Allocation
+
+================================================================================
+
+Item                  Range         Qty.
+
+================================================================================
+
+Input Contact         X0 - X255         256
+
+Output Relay          Y0 - Y255         256
+
+Internal Relay (Retent.) M800 - M1399 600
+
+Internal Relay (Non-Retent.) M0 - M799           800
+
+Internal Relay (Non-Retent.) M1400 - M1911 512
+
+Timer                 M1912 - M2001 90
+
+Step Relay (Retent.)                    0
+
+Step Relay (Non-Retent.) S0 - S999           1000
+
+0.01S Timer                         0
+
+0.1S Timer            T0 - T149        150
+
+1S Timer              T150 - T255       106
+
+16bit Counter (Retent.) C0 - C139           140
+
+16bit Counter (Non-Retent.) C140 - C199          60
+
+32bit Counter (Retent.) C200 - C239          40
+
+32bit Counter (Non-Retent.) C240 - C255          16
+
+Data Register (Retent.) R0 - R2999          3000
+
+Data Register (Non-Retent.) R3000 - R3839 840
+
+Input Register        R3840 - R3903 64
+
+Output Register       R3904 - R3967 64
+
+Special Register      R3968 - R4167 200
+
+ROR Register                         0
+
+Data Register (Retent.) R5000 - R8071 3072
+
+Data Register (Retent.) D0 - D4095          4096
+
+File Register (Retent.) F0 - F8071         8072
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: ROR Register
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+Total ROR Register :0
+
+================================================================================
+
+No. Data  Comment           Description
+
+================================================================================
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Contact[Network]
+
+=============================================================================
+Ref. Ins. Prog. Unit Net. No.
+=============================================================================
+X2 :-||- Main_unit1 N00034 N00056
+
+          -|/|- Main_unit1 N00035
+X3 :-||- Main_unit1 N00039 N00056
+
+          -|/|- Main_unit1 N00035 N00036
+          -|D|- Main_unit1 N00037
+X4 :-||- Main_unit1 N00043 N00057 N00057 N00057 N00058 N00059
+
+                            N00001 N00008
+          -|/|- Main_unit1 N00034 N00040 N00057
+          -|D|- Main_unit1 N00041
+X5 :-||- Main_unit1 N00045 N00045 N00045 N00047 N00060 N00061
+
+                            N00083 N00003
+          -|/|- Main_unit1 N00011 N00044 N00049 N00057 N00057 N00057
+
+                            N00060 N00165 N00008 N00008 N00011 N00012
+                            N00016 N00017
+          -|D|- Main_unit1 N00045
+X6 :-||- Main_unit1 N00057 N00057 N00120 N00120 N00124 N00124
+                            N00005 N00009 N00012 N00017 N00076 N00077
+                            N00078
+          -|/|- Main_unit1 N00121 N00123 N00124 N00124 N00071 N00082
+                            N00083
+X7 :-||- Main_unit1 N00046 N00088 N00090 N00003 N00004 N00008
+                            N00008 N00013 N00016 N00066 N00079
+          -|/|- Main_unit1 N00049 N00050 N00087 N00088 N00091 N00093
+                            N00001 N00068
+          -|D|- Main_unit1 N00085
+X8 :-||- Main_unit1 N00061 N00064 N00065 N00065 N00077 N00078
+                            N00085
+          -|/|- Main_unit1 N00062 N00063 N00064 N00067 N00082
+X9 :-||- Main_unit1 N00045 N00068 N00069
+          -|/|- Main_unit1 N00066 N00068 N00075
+          -|D|- Main_unit1 N00067
+X10 :-||- Main_unit1 N00072 N00074
+          -|/|- Main_unit1 N00070 N00072
+          -|D|- Main_unit1 N00071
+X11 :-||- Main_unit1 N00077 N00079
+          -|/|- Main_unit1 N00075 N00077 N00075
+          -|D|- Main_unit1 N00076
+X12 :-||- Main_unit1 N00081 N00118
+          -|/|- Main_unit1 N00080 N00081 N00118 N00075
+X13 :-|/|- Main_unit1 N00081
+          -|D|- Main_unit1 N00079
+X14 :-||- Main_unit1 N00090 N00094 N00095 N00106
+          -|/|- Main_unit1 N00088 N00091 N00093 N00094 N00118
+X15 :-||- Main_unit1 N00095 N00132
+          -|/|- Main_unit1 N00096 N00097 N00102 N00126 N00128 N00134
+          -|D|- Main_unit1 N00019
+X16 :-||- Main_unit1 N00106 N00126 N00130
+          -|/|- Main_unit1 N00090 N00094 N00095 N00100 N00075 N00077
+============Continuos on next page..=========================================
+Printed Item: Contact[Network]
+
+=============================================================================
+
+Ref. Ins. Prog. Unit Net. No.
+
+=============================================================================
+
+X16 :-|/|-  N00139
+
+X17 :-||- Main_unit1 N00095 N00097
+
+-|/|- Main_unit1 N00123 N00077 N00078
+
+-|D|- Main_unit1 N00098
+
+X18 :-||- Main_unit1 N00110
+
+X19 :-||- Main_unit1 N00115
+
+X20 :-||- Main_unit1 N00126
+
+-|U|- Main_unit1 N00112
+
+-|D|- Main_unit1 N00117
+
+X21 :-||- Main_unit1 N00136 N00138
+
+-|/|- Main_unit1 N00133 N00134 N00136
+
+-|U|- Main_unit1 N00129
+
+X22 :-||- Main_unit1 N00142 N00143
+
+-|/|- Main_unit1 N00139 N00141 N00142
+
+X23 :-||- Main_unit1 N00147 N00148
+
+-|/|- Main_unit1 N00144 N00146 N00147
+
+X24 :-||- Main_unit1 N00152 N00154
+
+-|/|- Main_unit1 N00149 N00151 N00152
+
+X25 :-||- Main_unit1 N00158
+
+-|/|- Main_unit1 N00155 N00157 N00158
+
+-|U|- Main_unit1 N00156
+
+X26 :-|/|- Main_unit1 N00060
+
+X27 :-||- Main_unit1 N00158
+
+X28 :-|/|- Main_unit1 N00081
+
+X30 :-|U|- Main_unit1 N00005
+
+-|D|- Main_unit1 N00006
+
+X31 :-|U|- Main_unit1 N00007
+
+-|D|- Main_unit1 N00008
+
+X32 :-|U|- Main_unit1 N00009
+
+-|D|- Main_unit1 N00010
+
+X33 :-||- Main_unit1 N00030
+
+X34 :-||- Main_unit1 N00023
+
+X35 :-||- Main_unit1 N00054 N00057 N00060 N00064 N00068 N00072
+
+            N00077 N00081 N00088 N00094 N00100 N00113
+
+            N00118 N00124 N00130 N00136 N00142 N00147
+
+            N00152 N00158 N00164 N00165 N00166 N00023
+
+            N00029 N00035 N00040 N00045 N00046 N00054
+
+            N00062 N00090 N00091 N00092 N00099 N00103
+
+            N00115 N00119 N00122 N00126 N00130 N00134
+
+-|/|- Main_unit1 N00169
+
+X36 :-||- Sub_unit1 N00021 N00097 N00099 N00100
+
+-|/|- Sub_unit1 N00022 N00098 N00099
+
+X37 :-||- Sub_unit1 N00025 N00100 N00117
+
+-|/|- Sub_unit1 N00021 N00101 N00102 N00105 N00113
+
+X38 :-||- Sub_unit1 N00026 N00031 N00113
+
+-|/|- Sub_unit1 N00021 N00025 N00097 N00099 N00100 N00103
+
+X39 :-||- Sub_unit1 N00026 N00032 N00036 N00119 N00120
+
+-|/|- Sub_unit1 N00025 N00031 N00118 N00119 N00119
+
+============Continuos on next page..=========================================
+Printed Item: Contact[Network]
+
+=============================================================================
+Ref. Ins. Prog. Unit Net. No.
+=============================================================================
+X40 :-||- Sub_unit1 N00026 N00032 N00037 N00042 N00122 N00124
+
+          -|/|- Sub_unit1 N00031 N00036 N00121 N00122
+X41 :-||- Sub_unit1 N00026 N00032 N00037 N00043 N00126 N00128
+
+          -|/|- Sub_unit1 N00036 N00042 N00042 N00125 N00126
+X42 :-||- Sub_unit1 N00040 N00045 N00046 N00130 N00132
+
+          -|/|- Sub_unit1 N00129 N00130
+X43 :-||- Sub_unit1 N00134
+
+          -|/|- Sub_unit1 N00133 N00134
+X44 :-||- Sub_unit1 N00134
+X45 :-||- Sub_unit1 N00050 N00110 N00119
+
+          -|/|- Sub_unit1 N00052 N00109 N00112 N00114
+X46 :-||- Sub_unit1 N00054
+
+          -|/|- Sub_unit1 N00052 N00054 N00059 N00060 N00061
+          -|U|- Sub_unit1 N00057
+X47 :-||- Sub_unit1 N00062 N00063 N00070
+          -|/|- Sub_unit1 N00054 N00059 N00062
+X48 :-||- Sub_unit1 N00063
+          -|/|- Sub_unit1 N00062 N00072
+X49 :-||- Sub_unit1 N00063 N00070 N00073 N00088
+          -|/|- Sub_unit1 N00070
+X50 :-||- Main_unit1 N00120 N00063
+X51 :-|/|- Main_unit1 N00104 N00106 N00107 N00127
+X52 :-|/|- Sub_unit1 N00062
+X53 :-|/|- Sub_unit1 N00070
+Y0 :--() Main_unit1 N00054
+Y1 :-||- Main_unit1 N00034
+          --() Main_unit1 N00057
+Y2 :-||- Main_unit1 N00057 N00057 N00057
+          -|/|- Main_unit1 N00056
+          --() Main_unit1 N00060
+Y3 :-||- Main_unit1 N00060
+          --() Main_unit1 N00064
+Y4 :-||- Main_unit1 N00061 N00064
+          --() Main_unit1 N00068
+Y5 :-||- Main_unit1 N00068
+          -|/|- Main_unit1 N00045
+          --() Main_unit1 N00072
+Y6 :-||- Main_unit1 N00072
+          --() Main_unit1 N00077
+Y7 :-||- Main_unit1 N00077
+          --() Main_unit1 N00081
+Y8 :--() Main_unit1 N00051
+Y9 :-||- Main_unit1 N00032 N00050 N00058
+          -|/|- Main_unit1 N00049
+          --() Main_unit1 N00088
+Y10 :--() Main_unit1 N00094
+Y11 :-||- Main_unit1 N00022
+          -|/|- Main_unit1 N00102 N00126
+============Continuos on next page..=========================================
+Printed Item: Contact[Network]
+
+=============================================================================
+Ref. Ins. Prog. Unit Net. No.
+=============================================================================
+Y11 :--() Main_unit1 N00100
+Y12 :--() Main_unit1 N00113
+Y13 :--() Main_unit1 N00118
+Y14 :-||- Main_unit1 N00132
+
+          --() Main_unit1 N00130
+Y15 :-||- Main_unit1 N00130
+
+          --() Main_unit1 N00136
+Y16 :-||- Main_unit1 N00136
+
+          --() Main_unit1 N00142
+Y17 :-||- Main_unit1 N00142
+
+          --() Main_unit1 N00147
+Y18 :-||- Main_unit1 N00147
+
+          -|U|- Main_unit1 N00120
+          --() Main_unit1 N00152
+Y19 :-||- Main_unit1 N00152
+          --() Main_unit1 N00158
+Y20 :-||- Main_unit1 N00107 N00138
+          -|/|- Main_unit1 N00094
+          --() Main_unit1 N00108
+Y22 :--() Main_unit1 N00059
+Y23 :-||- Sub_unit1 N00112
+          -|/|- Sub_unit1 N00099
+          --() Sub_unit1 N00111
+Y24 :-||- Main_unit1 N00124
+Y26 :--() Main_unit1 N00124
+Y28 :-||- Main_unit1 N00124
+Y29 :--() Sub_unit1 N00099
+Y30 :-||- Sub_unit1 N00101 N00104
+          -|/|- Sub_unit1 N00105 N00113
+          --() Sub_unit1 N00103
+Y31 :-||- Sub_unit1 N00108 N00117
+          --() Sub_unit1 N00115
+Y32 :-||- Sub_unit1 N00115
+          --() Sub_unit1 N00119
+Y33 :-||- Sub_unit1 N00119
+          --() Sub_unit1 N00122
+Y34 :-||- Sub_unit1 N00122
+          --() Sub_unit1 N00126
+Y35 :-||- Sub_unit1 N00126
+          --() Sub_unit1 N00130
+Y36 :-||- Main_unit1 N00167 N00130
+          --() Sub_unit1 N00134
+Y37 :-||- Main_unit1 N00167
+Y38 :--() Main_unit1 N00166
+Y39 :--() Main_unit1 N00024
+Y43 :--() Sub_unit1 N00062
+Y44 :--() Sub_unit1 N00090
+Y46 :--() Sub_unit1 N00063
+============Continuos on next page..=========================================
+Printed Item: Contact[Network]
+
+=============================================================================
+Ref. Ins. Prog. Unit Net. No.
+=============================================================================
+Y49 :--() Sub_unit1 N00092
+Y50 :--() Sub_unit1 N00091
+Y51 :--() Sub_unit1 N00093
+T5 :-||- Main_unit1 N00060 N00060
+
+          -|/|- Main_unit1 N00048
+          -|U|- Main_unit1 N00012
+T9 :-||- Main_unit1 N00059
+T15 :-||- Main_unit1 N00103
+T50 :-||- Sub_unit1 N00139
+T60 :-||- Sub_unit1 N00051
+T61 :-||- Sub_unit1 N00061
+T70 :-|/|- Sub_unit1 N00059
+          -|U|- Sub_unit1 N00061
+T71 :-|D|- Sub_unit1 N00073
+T73 :-||- Sub_unit1 N00081
+T74 :-|/|- Sub_unit1 N00083
+T75 :-||- Sub_unit1 N00087
+T76 :-||- Main_unit1 N00120 N00124 N00124 N00058 N00070 N00073
+
+                            N00076 N00077 N00078
+T77 :-||- Main_unit1 N00120 N00124 N00124 N00070 N00071 N00073
+
+                            N00083 N00088
+T78 :-||- Sub_unit1 N00073
+T79 :-||- Sub_unit1 N00073
+T85 :-|/|- Sub_unit1 N00098
+T88 :-||- Sub_unit1 N00107
+T92 :-|/|- Sub_unit1 N00114
+T94 :-|/|- Sub_unit1 N00118
+T96 :-|/|- Sub_unit1 N00121
+T98 :-|/|- Sub_unit1 N00125
+T100 :-|/|- Main_unit1 N00035
+T103 :-|/|- Sub_unit1 N00129
+T105 :-|/|- Sub_unit1 N00133
+T110 :-|/|- Main_unit1 N00040
+T115 :-||- Main_unit1 N00105
+T117 :-|U|- Main_unit1 N00105
+T120 :-|/|- Main_unit1 N00044
+T130 :-|/|- Main_unit1 N00062
+T140 :-|/|- Main_unit1 N00066
+T142 :-|/|- Sub_unit1 N00011
+
+          -|U|- Sub_unit1 N00012
+T150 :-|/|- Main_unit1 N00070
+T160 :-|/|- Main_unit1 N00075
+T180 :-|/|- Main_unit1 N00080
+T190 :-|/|- Main_unit1 N00084
+T200 :-|/|- Main_unit1 N00091
+T202 :-|/|- Main_unit1 N00111
+T203 :-|/|- Main_unit1 N00116
+T204 :-|/|- Main_unit1 N00121
+============Continuos on next page..=========================================
+Printed Item: Contact[Network]
+
+=============================================================================
+Ref. Ins. Prog. Unit Net. No.
+=============================================================================
+T205 :-|/|- Main_unit1 N00127
+T211 :-|U|- Main_unit1 N00086
+T212 :-|U|- Main_unit1 N00122
+T213 :-|U|- Main_unit1 N00129
+T214 :-|U|- Main_unit1 N00092
+T220 :-|/|- Main_unit1 N00144
+T221 :-|U|- Main_unit1 N00145
+T225 :-|/|- Main_unit1 N00149
+T226 :-|U|- Main_unit1 N00150
+T230 :-|/|- Main_unit1 N00139
+T231 :-||- Sub_unit1 N00007
+T232 :-||- Sub_unit1 N00015
+T233 :-||- Sub_unit1 N00012
+T235 :-|U|- Main_unit1 N00140
+T240 :-|/|- Main_unit1 N00133
+T241 :-|U|- Main_unit1 N00135
+T250 :-|/|- Main_unit1 N00155
+T251 :-|U|- Main_unit1 N00156
+S0 :-||- Main_unit1 N00035 N00036 N00054
+S10 :-||- Main_unit1 N00040 N00057
+S20 :-||- Main_unit1 N00044 N00060
+S30 :-||- Main_unit1 N00062 N00063 N00064
+S35 :-||- Main_unit1 N00049 N00051 N00052
+S36 :-||- Main_unit1 N00083
+
+          --() Main_unit1 N00052
+S40 :-||- Main_unit1 N00066 N00068
+S45 :-||- Sub_unit1 N00108
+S50 :-||- Main_unit1 N00070 N00072
+S60 :-||- Main_unit1 N00075 N00077
+S70 :-||- Main_unit1 N00080 N00081
+S80 :-||- Main_unit1 N00084 N00087 N00088
+S90 :-||- Main_unit1 N00091 N00093 N00094
+S100 :-||- Main_unit1 N00096 N00100
+S110 :-||- Main_unit1 N00111 N00113
+S120 :-||- Main_unit1 N00116 N00118
+S130 :-||- Main_unit1 N00121 N00123 N00124
+S140 :-||- Main_unit1 N00127 N00128 N00130
+S150 :-||- Main_unit1 N00133 N00134 N00136
+S190 :-||- Main_unit1 N00164 N00004 N00005
+S191 :-||- Main_unit1 N00166 N00006
+S192 :-||- Sub_unit1 N00009
+S193 :-||- Sub_unit1 N00011 N00012 N00017
+S194 :-||- Main_unit1 N00165 N00013
+S195 :-||- Sub_unit1 N00016
+S196 :-||- Main_unit1 N00166 N00014
+S212 :-||- Sub_unit1 N00070
+S220 :--() Sub_unit1 N00088
+S230 :-||- Main_unit1 N00139 N00141 N00142
+============Continuos on next page..=========================================
+Printed Item: Contact[Network]
+
+=============================================================================
+Ref. Ins. Prog. Unit Net. No.
+=============================================================================
+S240 :-||- Main_unit1 N00144 N00146 N00147
+S250 :-||- Main_unit1 N00149 N00151 N00152
+S260 :-||- Main_unit1 N00155 N00157 N00158
+S270 :-||- Main_unit1 N00108
+S290 :-|/|- Main_unit1 N00164
+
+          --() Sub_unit1 N00004
+S310 :-||- Sub_unit1 N00052 N00054
+S320 :-||- Sub_unit1 N00059 N00060 N00061 N00062
+S330 :-||- Sub_unit1 N00058 N00071 N00072 N00090
+S340 :-||- Sub_unit1 N00079 N00080 N00091
+S341 :-||- Sub_unit1 N00084 N00085 N00086 N00092
+S348 :-||- Sub_unit1 N00080 N00086 N00093
+S400 :-||- Sub_unit1 N00022 N00023
+S401 :-||- Sub_unit1 N00028 N00029
+S402 :-||- Sub_unit1 N00034 N00035
+S403 :-||- Sub_unit1 N00039 N00040
+S404 :-||- Sub_unit1 N00044 N00045
+S410 :-||- Sub_unit1 N00098 N00099
+S412 :-||- Sub_unit1 N00103
+S414 :-||- Sub_unit1 N00111
+S416 :-||- Sub_unit1 N00114 N00115
+S418 :-||- Sub_unit1 N00118 N00119
+S420 :-||- Sub_unit1 N00121 N00122
+S422 :-||- Sub_unit1 N00125 N00126
+S424 :-||- Sub_unit1 N00129 N00130
+S426 :-||- Sub_unit1 N00133 N00134
+S900 :-||- Main_unit1 N00024 N00054 N00057 N00060 N00064 N00068
+
+                            N00072 N00077 N00081 N00088 N00094 N00100
+                            N00113 N00118 N00124 N00130 N00136 N00142
+                            N00147 N00152 N00158 N00164 N00165 N00166
+                            N00023 N00029 N00035 N00040 N00045 N00046
+                            N00099 N00103 N00115 N00119 N00122 N00126
+                            N00130 N00134
+          -|/|- Main_unit1 N00029 N00031
+          F_Pa Main_unit1 N00023
+S901 :-||- Main_unit1 N00024 N00161 N00164 N00165 N00165 N00166
+                            N00001 N00091 N00092
+          -|U|- Sub_unit1 N00082
+          F_Pa Main_unit1 N00030
+S920 :-||- Main_unit1 N00120 N00124 N00077
+          -|/|- Main_unit1 N00120
+S921 :--() Sub_unit1 N00075
+S922 :-||- Sub_unit1 N00076
+          --() Sub_unit1 N00075
+S925 :-||- Main_unit1 N00012 N00045 N00048 N00057 N00060 N00124
+          -|/|- Main_unit1 N00045 N00047 N00078
+S926 :-||- Main_unit1 N00019 N00045 N00045 N00047 N00047 N00050
+                            N00051 N00057 N00059 N00060 N00083 N00124
+============Continuos on next page..=========================================
+Printed Item: Contact[Network]
+
+=============================================================================
+
+Ref. Ins. Prog. Unit Net. No.
+
+=============================================================================
+
+S926 :-||-  N00077 N00078
+
+S927 :-||- Main_unit1 N00057
+
+S950 :-||- Main_unit1 N00013
+
+-|/|- Main_unit1 N00013
+
+S951 :-||- Main_unit1 N00000 N00001 N00032
+
+-|/|- Main_unit1 N00002 N00014 N00015 N00016 N00045
+
+S952 :-||- Main_unit1 N00000 N00002 N00014 N00015 N00022 N00100
+
+-|/|- Main_unit1 N00001 N00016 N00045 N00105
+
+S953 :-||- Main_unit1 N00000 N00014 N00016 N00047 N00047 N00051
+
+            N00060 N00083 N00095 N00098 N00100 N00105
+
+-|/|- Main_unit1 N00015 N00096 N00097 N00102
+
+S960 :-||- Main_unit1 N00012 N00013
+
+--() Main_unit1 N00000
+
+S961 :-||- Main_unit1 N00003
+
+--() Main_unit1 N00001
+
+S962 :-||- Main_unit1 N00004
+
+--() Main_unit1 N00002
+
+S970 :-||- Main_unit1 N00019 N00021
+
+--() Main_unit1 N00014
+
+S971 :-||- Main_unit1 N00017
+
+--() Main_unit1 N00015
+
+S972 :-||- Main_unit1 N00018
+
+--() Main_unit1 N00016
+
+S980 :-||- Main_unit1 N00021
+
+-|/|- Main_unit1 N00021
+
+M29 :-||- Main_unit1 N00048
+
+M100 :--() Sub_unit1 N00139
+
+M209 :--() Main_unit1 N00058
+
+M1922 :-||- Main_unit1 N00024 N00167
+
+T82 :F_Pa Main_unit1 N00105
+
+WS896 :F_Pa Main_unit1 N00169
+
+D1000 :F_Pa Main_unit1 N00025 N00026 N00027
+
+DWS0 :F_Pa Main_unit1 N00169
+
+DWS184 :F_Pa Main_unit1 N00169
+
+=============================================================================
+Printed Item: Contact[No]
+
+=============================================================================
+Ref. Ins. Step No.
+=============================================================================
+X2 :-||- 00134M 00248M
+
+          -|/|- 00142M
+X3 :-||- 00156M 00249M
+
+          -|/|- 00141M 00150M
+          -|D|- 00152M
+X4 :-||- 00169M 00254M 00260M 00266M 00278M 00283M 00004S 00028S
+          -|/|- 00136M 00159M 00253M
+          -|D|- 00165M
+X5 :-||- 00184M 00189M 00195M 00208M 00290M 00306M 00432M 00007S
+          -|/|- 00034M 00174M 00219M 00256M 00263M 00269M 00288M 00834M
+
+                00030S 00033S 00043S 00054S 00074S 00082S
+          -|D|- 00180M
+X6 :-||- 00262M 00268M 00604M 00609M 00631M 00641M 00018S 00040S
+
+                00049S 00079S 00385S 00391S 00409S
+          -|/|- 00615M 00624M 00628M 00637M 00356S 00426S 00431S
+X7 :-||- 00199M 00451M 00460M 00008S 00015S 00029S 00034S 00061S
+
+                00073S 00332S 00415S
+          -|/|- 00220M 00226M 00447M 00450M 00467M 00477M 00002S 00336S
+          -|D|- 00442M
+X8 :-||- 00308M 00326M 00335M 00330S 00390S 00408S 00441S
+          -|/|- 00312M 00319M 00325M 00334S 00425S
+X9 :-||- 00191M 00349M 00357M
+          -|/|- 00338M 00348M 00377S
+          -|D|- 00344M
+X10 :-||- 00373M 00382M
+          -|/|- 00360M 00372M
+          -|D|- 00366M
+X11 :-||- 00396M 00406M
+          -|/|- 00385M 00395M 00381S
+          -|D|- 00391M
+X12 :-||- 00420M 00590M
+          -|/|- 00412M 00419M 00589M 00382S
+X13 :-|/|- 00427M
+          -|D|- 00408M
+X14 :-||- 00461M 00481M 00493M 00552M
+          -|/|- 00452M 00466M 00476M 00480M 00591M
+X15 :-||- 00492M 00684M
+          -|/|- 00506M 00513M 00537M 00653M 00667M 00695M
+          -|D|- 00076M
+X16 :-||- 00554M 00654M 00677M
+          -|/|- 00462M 00483M 00503M 00531M 00378S 00400S 00680S
+X17 :-||- 00490M 00478S
+          -|/|- 00625M 00394S 00410S
+          -|D|- 00518M
+X18 :-||- 00562M
+X19 :-||- 00578M
+X20 :-||- 00652M
+          -|U|- 00570M
+============Continuos on next page..=========================================
+Printed Item: Contact[No]
+
+=============================================================================
+Ref. Ins. Step No.
+=============================================================================
+X20 :-|D|- 00586M
+X21 :-||- 00702M 00711M
+
+          -|/|- 00688M 00696M 00701M
+          -|U|- 00670M
+X22 :-||- 00728M 00737M
+          -|/|- 00714M 00724M 00727M
+X23 :-||- 00753M 00762M
+          -|/|- 00740M 00749M 00752M
+X24 :-||- 00778M 00788M
+          -|/|- 00765M 00774M 00777M
+X25 :-||- 00806M
+          -|/|- 00791M 00802M 00805M
+          -|U|- 00798M
+X26 :-|/|- 00301M
+X27 :-||- 00807M
+X28 :-|/|- 00421M
+X30 :-|U|- 00022M
+          -|D|- 00024M
+X31 :-|U|- 00026M
+          -|D|- 00028M
+X32 :-|U|- 00030M
+          -|D|- 00032M
+X33 :-||- 00124M
+X34 :-||- 00099M
+X35 :-||- 00245M 00275M 00304M 00333M 00354M 00379M 00401M 00426M
+
+                00457M 00488M 00533M 00575M 00596M 00648M 00680M 00708M
+                00735M 00760M 00785M 00813M 00831M 00839M 00847M 00113S
+                00146S 00179S 00217S 00243S 00249S 00276S 00316S 00457S
+                00463S 00469S 00497S 00524S 00574S 00597S 00615S 00634S
+                00653S 00672S
+          -|/|- 00855M
+X36 :-||- 00090S 00479S 00491S 00500S
+          -|/|- 00102S 00484S 00490S
+X37 :-||- 00116S 00499S 00578S
+          -|/|- 00091S 00510S 00516S 00531S 00556S
+X38 :-||- 00132S 00149S 00557S
+          -|/|- 00095S 00118S 00480S 00493S 00504S 00521S
+X39 :-||- 00131S 00165S 00186S 00590S 00599S
+          -|/|- 00122S 00152S 00582S 00589S 00593S
+X40 :-||- 00130S 00164S 00201S 00221S 00609S 00618S
+          -|/|- 00156S 00189S 00603S 00608S
+X41 :-||- 00129S 00163S 00200S 00230S 00628S 00637S
+          -|/|- 00193S 00222S 00224S 00622S 00627S
+X42 :-||- 00213S 00239S 00246S 00647S 00656S
+          -|/|- 00641S 00646S
+X43 :-||- 00666S
+          -|/|- 00660S 00665S
+X44 :-||- 00667S
+============Continuos on next page..=========================================
+Printed Item: Contact[No]
+
+=============================================================================
+Ref. Ins. Step No.
+=============================================================================
+X45 :-||- 00254S 00546S 00587S
+
+          -|/|- 00262S 00542S 00552S 00565S
+X46 :-||- 00271S
+
+          -|/|- 00263S 00270S 00294S 00299S 00302S
+          -|U|- 00284S
+X47 :-||- 00310S 00323S 00339S
+          -|/|- 00272S 00293S 00309S
+X48 :-||- 00321S
+          -|/|- 00311S 00359S
+X49 :-||- 00322S 00344S 00363S 00451S
+          -|/|- 00341S
+X50 :-||- 00599M 00320S
+X51 :-|/|- 00544M 00553M 00556M 00660M
+X52 :-|/|- 00315S
+X53 :-|/|- 00347S
+Y0 :--() 00246M
+Y1 :-||- 00135M
+          --() 00276M
+Y2 :-||- 00258M 00264M 00270M
+          -|/|- 00250M
+          --() 00305M
+Y3 :-||- 00291M
+          --() 00334M
+Y4 :-||- 00307M 00327M
+          --() 00356M
+Y5 :-||- 00350M
+          -|/|- 00190M
+          --() 00380M
+Y6 :-||- 00374M
+          --() 00404M
+Y7 :-||- 00397M
+          --() 00428M
+Y8 :--() 00235M
+Y9 :-||- 00128M 00227M 00277M
+          -|/|- 00221M
+          --() 00458M
+Y10 :--() 00489M
+Y11 :-||- 00095M
+          -|/|- 00536M 00655M
+          --() 00534M
+Y12 :--() 00576M
+Y13 :--() 00597M
+Y14 :-||- 00683M
+          --() 00681M
+Y15 :-||- 00675M
+          --() 00709M
+Y16 :-||- 00703M
+          --() 00736M
+============Continuos on next page..=========================================
+Printed Item: Contact[No]
+
+=============================================================================
+Ref. Ins. Step No.
+=============================================================================
+Y17 :-||- 00729M
+
+          --() 00761M
+Y18 :-||- 00754M
+
+          -|U|- 00600M
+          --() 00786M
+Y19 :-||- 00779M
+          --() 00814M
+Y20 :-||- 00557M 00677S
+          -|/|- 00482M
+          --() 00560M
+Y22 :--() 00286M
+Y23 :-||- 00550S
+          -|/|- 00492S
+          --() 00549S
+Y24 :-||- 00642M
+Y26 :--() 00650M
+Y28 :-||- 00632M
+Y29 :--() 00498S
+Y30 :-||- 00509S 00526S
+          -|/|- 00530S 00558S
+          --() 00525S
+Y31 :-||- 00537S 00577S
+          --() 00575S
+Y32 :-||- 00571S
+          --() 00598S
+Y33 :-||- 00591S
+          --() 00616S
+Y34 :-||- 00610S
+          --() 00635S
+Y35 :-||- 00629S
+          --() 00654S
+Y36 :-||- 00849M 00648S
+          --() 00673S
+Y37 :-||- 00850M
+Y38 :--() 00848M
+Y39 :--() 00105M
+Y43 :--() 00319S
+Y44 :--() 00460S
+Y46 :--() 00328S
+Y49 :--() 00472S
+Y50 :--() 00466S
+Y51 :--() 00474S
+T5 :-||- 00294M 00297M
+          -|/|- 00215M
+          -|U|- 00037M
+T9 :-||- 00285M
+T15 :-||- 00540M
+T50 :-||- 00679S
+============Continuos on next page..=========================================
+Printed Item: Contact[No]
+
+=============================================================================
+Ref. Ins. Step No.
+=============================================================================
+T60 :-||- 00258S
+T61 :-||- 00304S
+T70 :-|/|- 00296S
+
+          -|U|- 00303S
+T71 :-|D|- 00365S
+T73 :-||- 00420S
+T74 :-|/|- 00433S
+T75 :-||- 00446S
+T76 :-||- 00603M 00630M 00634M 00289S 00343S 00364S 00384S 00389S
+
+                00407S
+T77 :-||- 00608M 00639M 00644M 00351S 00354S 00366S 00430S 00450S
+T78 :-||- 00368S
+T79 :-||- 00369S
+T85 :-|/|- 00485S
+T88 :-||- 00534S
+T92 :-|/|- 00563S
+T94 :-|/|- 00581S
+T96 :-|/|- 00602S
+T98 :-|/|- 00621S
+T100 :-|/|- 00144M
+T103 :-|/|- 00640S
+T105 :-|/|- 00659S
+T110 :-|/|- 00161M
+T115 :-||- 00549M
+T117 :-|U|- 00550M
+T120 :-|/|- 00176M
+T130 :-|/|- 00314M
+T140 :-|/|- 00340M
+T142 :-|/|- 00046S
+
+          -|U|- 00050S
+T150 :-|/|- 00362M
+T160 :-|/|- 00387M
+T180 :-|/|- 00414M
+T190 :-|/|- 00438M
+T200 :-|/|- 00469M
+T202 :-|/|- 00566M
+T203 :-|/|- 00582M
+T204 :-|/|- 00617M
+T205 :-|/|- 00662M
+T211 :-|U|- 00444M
+T212 :-|U|- 00621M
+T213 :-|U|- 00669M
+T214 :-|U|- 00473M
+T220 :-|/|- 00742M
+T221 :-|U|- 00746M
+T225 :-|/|- 00767M
+T226 :-|U|- 00771M
+T230 :-|/|- 00716M
+============Continuos on next page..=========================================
+Printed Item: Contact[No]
+
+=============================================================================
+Ref. Ins. Step No.
+=============================================================================
+T231 :-||- 00022S
+T232 :-||- 00067S
+T233 :-||- 00051S
+T235 :-|U|- 00720M
+T240 :-|/|- 00690M
+T241 :-|U|- 00698M
+T250 :-|/|- 00793M
+T251 :-|U|- 00797M
+S0 :-||- 00140M 00148M 00241M
+S10 :-||- 00158M 00252M
+S20 :-||- 00173M 00287M
+S30 :-||- 00311M 00318M 00324M
+S35 :-||- 00218M 00231M 00236M
+S36 :-||- 00434M
+
+          --() 00239M
+S40 :-||- 00337M 00347M
+S45 :-||- 00538S
+S50 :-||- 00359M 00371M
+S60 :-||- 00384M 00394M
+S70 :-||- 00410M 00418M
+S80 :-||- 00436M 00446M 00449M
+S90 :-||- 00465M 00475M 00479M
+S100 :-||- 00507M 00523M
+S110 :-||- 00564M 00572M
+S120 :-||- 00580M 00588M
+S130 :-||- 00614M 00623M 00627M
+S140 :-||- 00659M 00666M 00674M
+S150 :-||- 00687M 00694M 00700M
+S190 :-||- 00825M 00010S 00017S
+S191 :-||- 00841M 00020S
+S192 :-||- 00039S
+S193 :-||- 00044S 00048S 00078S
+S194 :-||- 00833M 00060S
+S195 :-||- 00072S
+S196 :-||- 00842M 00063S
+S212 :-||- 00345S
+S220 :--() 00453S
+S230 :-||- 00713M 00723M 00726M
+S240 :-||- 00739M 00748M 00751M
+S250 :-||- 00764M 00773M 00776M
+S260 :-||- 00790M 00801M 00804M
+S270 :-||- 00559M
+S290 :-|/|- 00826M
+
+          --() 00016S
+S310 :-||- 00264S 00269S
+S320 :-||- 00292S 00298S 00301S 00308S
+S330 :-||- 00288S 00355S 00358S 00455S
+S340 :-||- 00414S 00418S 00461S
+============Continuos on next page..=========================================
+Printed Item: Contact[No]
+
+=============================================================================
+Ref. Ins. Step No.
+=============================================================================
+S341 :-||- 00437S 00440S 00444S 00467S
+S348 :-||- 00417S 00443S 00473S
+S400 :-||- 00104S 00110S
+S401 :-||- 00137S 00143S
+S402 :-||- 00170S 00176S
+S403 :-||- 00206S 00212S
+S404 :-||- 00234S 00238S
+S410 :-||- 00483S 00489S
+S412 :-||- 00520S
+S414 :-||- 00548S
+S416 :-||- 00561S 00569S
+S418 :-||- 00580S 00586S
+S420 :-||- 00601S 00607S
+S422 :-||- 00620S 00626S
+S424 :-||- 00639S 00645S
+S426 :-||- 00658S 00664S
+S900 :-||- 00102M 00243M 00273M 00303M 00331M 00355M 00378M 00403M
+
+                00425M 00456M 00487M 00532M 00574M 00595M 00649M 00679M
+                00707M 00733M 00758M 00783M 00811M 00829M 00837M 00845M
+                00112S 00145S 00178S 00216S 00242S 00248S 00496S 00523S
+                00573S 00596S 00614S 00633S 00652S 00671S
+          -|/|- 00122M 00126M
+          F_Pa 00100M
+S901 :-||- 00101M 00819M 00827M 00835M 00838M 00846M 00001S 00465S
+                00471S
+          -|U|- 00424S
+          F_Pa 00125M
+S920 :-||- 00610M 00643M 00399S
+          -|/|- 00605M
+S921 :--() 00379S
+S922 :-||- 00386S
+          --() 00383S
+S925 :-||- 00039M 00187M 00212M 00255M 00289M 00635M
+          -|/|- 00182M 00205M 00405S
+S926 :-||- 00078M 00183M 00188M 00201M 00203M 00225M 00232M 00261M
+                00282M 00293M 00430M 00645M 00401S 00406S
+S927 :-||- 00267M
+S950 :-||- 00045M
+          -|/|- 00051M
+S951 :-||- 00000M 00008M 00131M
+          -|/|- 00011M 00057M 00061M 00065M 00193M
+S952 :-||- 00001M 00012M 00055M 00059M 00097M 00525M
+          -|/|- 00009M 00063M 00194M 00547M
+S953 :-||- 00002M 00056M 00064M 00202M 00206M 00233M 00296M 00431M
+                00491M 00519M 00524M 00546M
+          -|/|- 00060M 00508M 00514M 00538M
+S960 :-||- 00036M 00041M
+          --() 00005M
+============Continuos on next page..=========================================
+Printed Item: Contact[No]
+
+=============================================================================
+Ref. Ins. Step No.
+=============================================================================
+S961 :-||- 00014M
+
+          --() 00010M
+S962 :-||- 00018M
+
+          --() 00013M
+S970 :-||- 00075M 00081M
+
+          --() 00058M
+S971 :-||- 00067M
+
+          --() 00062M
+S972 :-||- 00071M
+
+          --() 00066M
+S980 :-||- 00085M
+
+          -|/|- 00091M
+M29 :-||- 00214M
+M100 :--() 00681S
+M209 :--() 00280M
+M1922 :-||- 00103M 00852M
+T82 :F_Pa 00548M
+WS896 :F_Pa 00859M
+D1000 :F_Pa 00106M 00111M 00116M
+DWS0 :F_Pa 00857M
+DWS184 :F_Pa 00858M
+=============================================================================
+Printed Item: Function[Network]
+
+=============================================================================
+Fun. Prog. Unit Net. No.
+=============================================================================
+T5 :Main_unit1 N00011
+T6 :Main_unit1 N00096
+T15 :Main_unit1 N00102
+T16 :Main_unit1 N00047
+T17 :Main_unit1 N00050
+T19 :Main_unit1 N00058
+T25 :Main_unit1 N00049
+T31 :Sub_unit1 N00022
+T32 :Sub_unit1 N00028
+T33 :Sub_unit1 N00034
+T34 :Sub_unit1 N00039
+T35 :Sub_unit1 N00044
+T40 :Main_unit1 N00052
+T45 :Sub_unit1 N00112
+T46 :Sub_unit1 N00109
+T50 :Sub_unit1 N00138
+T53 :Main_unit1 N00056
+T60 :Sub_unit1 N00052
+T61 :Sub_unit1 N00060
+T63 :Sub_unit1 N00072
+T70 :Sub_unit1 N00059
+T71 :Sub_unit1 N00071
+T72 :Sub_unit1 N00077
+T73 :Sub_unit1 N00080
+T74 :Sub_unit1 N00083
+T75 :Sub_unit1 N00086
+T76 :Sub_unit1 N00065
+T77 :Sub_unit1 N00066
+T78 :Sub_unit1 N00067
+T79 :Sub_unit1 N00068
+T80 :Sub_unit1 N00063
+T82 :Main_unit1 N00104
+T85 :Sub_unit1 N00098
+T87 :Sub_unit1 N00101
+T88 :Sub_unit1 N00105
+T89 :Sub_unit1 N00104
+T90 :Sub_unit1 N00078
+T92 :Sub_unit1 N00114
+T94 :Sub_unit1 N00118
+T96 :Sub_unit1 N00121
+T98 :Sub_unit1 N00125
+T100 :Main_unit1 N00035
+T101 :Main_unit1 N00036
+T103 :Sub_unit1 N00129
+T105 :Sub_unit1 N00133
+T110 :Main_unit1 N00040
+T115 :Main_unit1 N00106
+T117 :Main_unit1 N00107
+============Continuos on next page..=========================================
+Printed Item: Function[Network]
+
+=============================================================================
+Fun. Prog. Unit Net. No.
+=============================================================================
+T120 :Main_unit1 N00044
+T130 :Main_unit1 N00062
+T131 :Main_unit1 N00063
+T140 :Main_unit1 N00066
+T142 :Sub_unit1 N00011
+T150 :Main_unit1 N00070
+T160 :Main_unit1 N00075
+T180 :Main_unit1 N00080
+T190 :Main_unit1 N00084
+T200 :Main_unit1 N00091
+T202 :Main_unit1 N00111
+T203 :Main_unit1 N00116
+T204 :Main_unit1 N00121
+T205 :Main_unit1 N00127
+T211 :Main_unit1 N00087
+T212 :Main_unit1 N00123
+T213 :Main_unit1 N00128
+T214 :Main_unit1 N00093
+T220 :Main_unit1 N00144
+T221 :Main_unit1 N00146
+T225 :Main_unit1 N00149
+T226 :Main_unit1 N00151
+T230 :Main_unit1 N00139
+T231 :Sub_unit1 N00006
+T232 :Sub_unit1 N00014
+T233 :Sub_unit1 N00017
+T235 :Main_unit1 N00141
+T240 :Main_unit1 N00133
+T241 :Main_unit1 N00134
+T250 :Main_unit1 N00155
+T251 :Main_unit1 N00157
+10.TOGG :Main_unit1 N00023 N00030
+65.LBL :Sub_unit1 N00000 N00020 N00049 N00096 N00137
+67_.CALL :Main_unit1 N00159 N00160 N00161 N00162 N00163
+68.RTS :Sub_unit1 N00018 N00047 N00094 N00136 N00141
+170_.= :Main_unit1 N00025 N00026 N00027 N00105
+=============================================================================
+Printed Item: Function[No]
+
+=============================================================================
+Fun. Step No.
+=============================================================================
+T5 :00035M
+T6 :00510M
+T15 :00539M
+T16 :00209M
+T17 :00228M
+T19 :00281M
+T25 :00222M
+T31 :00107S
+T32 :00140S
+T33 :00173S
+T34 :00209S
+T35 :00237S
+T40 :00237M
+T45 :00553S
+T46 :00543S
+T50 :00678S
+T53 :00251M
+T60 :00267S
+T61 :00300S
+T63 :00360S
+T70 :00297S
+T71 :00357S
+T72 :00402S
+T73 :00419S
+T74 :00434S
+T75 :00445S
+T76 :00331S
+T77 :00333S
+T78 :00335S
+T79 :00337S
+T80 :00326S
+T82 :00545M
+T85 :00486S
+T87 :00513S
+T88 :00532S
+T89 :00527S
+T90 :00411S
+T92 :00566S
+T94 :00583S
+T96 :00604S
+T98 :00623S
+T100 :00145M
+T101 :00151M
+T103 :00642S
+T105 :00661S
+T110 :00162M
+T115 :00555M
+T117 :00558M
+============Continuos on next page..=========================================
+Printed Item: Function[No]
+
+=============================================================================
+Fun. Step No.
+=============================================================================
+T120 :00177M
+T130 :00315M
+T131 :00321M
+T140 :00341M
+T142 :00047S
+T150 :00363M
+T160 :00388M
+T180 :00415M
+T190 :00439M
+T200 :00470M
+T202 :00567M
+T203 :00583M
+T204 :00618M
+T205 :00663M
+T211 :00448M
+T212 :00626M
+T213 :00668M
+T214 :00478M
+T220 :00743M
+T221 :00750M
+T225 :00768M
+T226 :00775M
+T230 :00717M
+T231 :00021S
+T232 :00064S
+T233 :00083S
+T235 :00725M
+T240 :00691M
+T241 :00697M
+T250 :00794M
+T251 :00803M
+10.TOGG :00100M 00125M
+65.LBL :00000S 00089S 00253S 00477S 00676S
+67_.CALL :00816M 00818M 00820M 00822M 00824M
+68.RTS :00087S 00251S 00475S 00675S 00683S
+170_.= :00106M 00111M 00116M 00548M
+=============================================================================
+

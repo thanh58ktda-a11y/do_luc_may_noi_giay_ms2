@@ -1,0 +1,42 @@
+{
+  "feature_id": "FIX-002-luat-cham-theo-tung-may",
+  "current_state": "VISUAL_VERIFIED",
+  "history": [
+    {
+      "timestamp": "2026-12-09T21:20:00+07:00",
+      "state": "DRAFT_PLAN",
+      "by": "claude",
+      "note": "Lập plan theo lời anh Dũng: \"x11 = on bên trái, off = bên phải. làm plan đi\""
+    },
+    {
+      "timestamp": "2026-12-09T21:40:00+07:00",
+      "state": "PLAN_APPROVED",
+      "by": "claude",
+      "note": "Anh Dũng: \"Duyệt\" (sau khi giải thích Q2; Q1 hạ Cảnh báo, Q3 được sửa tags.json, Q4 để sau)"
+    },
+    {
+      "timestamp": "2026-12-09T21:41:00+07:00",
+      "state": "IN_DEVELOPMENT",
+      "by": "claude",
+      "note": "Bắt đầu code"
+    },
+    {
+      "timestamp": "2026-12-09T21:45:00+07:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "claude",
+      "note": "Code xong: test luật 46/46; recon chỉ đọc 263 lần nối, 16 đổi (đúng dự kiến + MB #309 idle). Test hồi quy FEAT-002 lệch đúng #96, #104 (thay đổi cố ý)."
+    },
+    {
+      "timestamp": "2026-12-09T22:00:00+07:00",
+      "state": "AUDIT_PASSED",
+      "by": "subagent",
+      "note": "code_audit r1 APPROVED: 0 CRITICAL/HIGH/MEDIUM, 8 LOW (R1-01..R1-08) để lại, ghi trong review_report.md. Chưa kiểm thử trực quan: cần anh khởi động lại backend."
+    },
+    {
+      "timestamp": "2026-12-09T22:30:00+07:00",
+      "state": "VISUAL_VERIFIED",
+      "by": "subagent",
+      "note": "visual_verify r1 PASSED 6/6 kịch bản (1920+1366), 1193 GET 200, 0 lỗi console. LOW tràn ngang bảng thống kê: Claude sửa style.css (main > * {min-width:0}), ?v=20261209d, đo lại page=viewport ở 1366/1920 (ảnh screens/06-*)."
+    }
+  ]
+}

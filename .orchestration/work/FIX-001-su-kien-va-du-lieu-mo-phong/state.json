@@ -1,0 +1,60 @@
+{
+  "feature_id": "FIX-001-su-kien-va-du-lieu-mo-phong",
+  "current_state": "AUDIT_PASSED",
+  "history": [
+    {
+      "timestamp": "2026-12-08T16:00:00+07:00",
+      "state": "DRAFT_PLAN",
+      "by": "claude",
+      "note": "Lập plan theo yêu cầu 'Lập plan đi'"
+    },
+    {
+      "timestamp": "2026-12-08T16:10:00+07:00",
+      "state": "PLAN_APPROVED",
+      "by": "developer",
+      "note": "Anh Dũng: \"Duyệt\" (theo 5 đề xuất mặc định: 10 s, cho ghi + gắn [lúc ghi: mất PLC], 30 s/5 m/phút, không ghi mẫu sim vào DB, xác nhận khi bấm Đứt)"
+    },
+    {
+      "timestamp": "2026-12-08T16:10:30+07:00",
+      "state": "IN_DEVELOPMENT",
+      "by": "claude",
+      "note": "Cây git còn modbus_client.py chưa commit (ngoài phạm vi, tách được theo file)"
+    },
+    {
+      "timestamp": "2026-12-08T16:25:00+07:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "claude",
+      "note": "Giao code_audit_r1"
+    },
+    {
+      "timestamp": "2026-12-08T16:30:00+07:00",
+      "state": "CHANGES_REQUESTED",
+      "by": "subagent",
+      "note": "Vòng 1: 1 HIGH (R1-01 truy vấn nhãn data quét toàn bảng), 5 LOW"
+    },
+    {
+      "timestamp": "2026-12-08T16:45:00+07:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "claude",
+      "note": "Sửa R1-01..06, giao code_audit_r2"
+    },
+    {
+      "timestamp": "2026-12-08T16:55:00+07:00",
+      "state": "AUDIT_PASSED",
+      "by": "subagent",
+      "note": "Vòng 2 APPROVED: 0 CRITICAL/HIGH/MEDIUM, 5 LOW (R2-01..05)"
+    },
+    {
+      "timestamp": "2026-12-08T16:56:00+07:00",
+      "state": "IN_DEVELOPMENT",
+      "by": "claude",
+      "note": "Bổ sung theo yêu cầu anh Dũng: nhịp lưu 3 s, X10 → 1 s trong 30 s (không trước X10, nút tay không ghi dày); sửa kết nối Modbus kẹt trong tiến trình backend"
+    },
+    {
+      "timestamp": "2026-12-08T17:55:00",
+      "state": "AUDIT_PASSED",
+      "by": "subagent",
+      "note": "Kiểm toán vòng 4 (anh Dũng: 'Audit then restart'): APPROVED, 0 CRITICAL/HIGH. Claude sửa thêm R4-01 (zero_near_limit) + R4-05 (nạp 36 s); test 54/54. Backend khởi động lại PID 122124."
+    }
+  ]
+}

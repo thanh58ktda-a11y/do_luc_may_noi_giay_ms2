@@ -1,0 +1,18 @@
+REF	COMMENT
+X0	on/off Brake C
+X1	Sw Speed C
+X2	Brake C ++
+X3	Brake C - -
+X5	on/off Brake B
+X6	Sw Speed B
+X7	Brake B ++
+X8	Brake B - -
+X10	r1105
+Y0	servo on
+Y1	SW Speed C >>>
+Y2	Tension C
+Y6	S.on B
+Y7	SW Speed B >>>
+Y8	Tension B
+S0	Brake C
+S10	Brake B

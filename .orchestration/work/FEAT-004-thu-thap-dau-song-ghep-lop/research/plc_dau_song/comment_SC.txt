@@ -1,0 +1,504 @@
+REF	COMMENT	DESCRIPTION
+X0	Enc Measure	
+X1	Enc Order	
+X2	Ink Spray	
+X3	Enc BR	
+X4	Enc SF	
+X5	SS Speed	
+X6	Enc_Left	
+X7	Enc_Left	
+X8	Enc_Right	
+X9	Enc_Right	
+X10	SS Paper	
+X11	Tackup Belt	
+X12	ON/OFF Main Moto	
+X13	Man Glue Roll	
+X14	Ép lô bóng	
+X15	tam chan gio	
+X16	Ép lô sóng	
+X17	Vào/Ra hô	
+X18	SS Mark_1	
+X19	SS Mark_2	
+X20	ON/OFF Vacuum	
+X21	Reset Alarm BT	
+X22	Glue ++	
+X23	Glue - -	
+X24	Speed ++	
+X25	Speed --	
+X26	Left ++	
+X27	Left - -	
+X28	Right ++	
+X29	Right - -	
+X30	LS Lock Glue in	
+X31	alarm bt glue	
+X33	LS Glue Max	
+X34	LS Glue Min	
+X35	ESTOP	
+X36	Move in Glue	
+X37	Move out Glue	
+X38	LS Lock	
+X39	ON/OFF Led Glue	
+X40	Valve water	
+X41	Ep bong ngoai ++	
+X42	Ep bong ngoai --	
+X43	Ep bong trong ++	
+X44	Ep bong trong --	
+X45	Ep song ngoai ++	
+X46	Ep song ngoai --	
+X47	Ep song trong++	
+X48	Ep song trong--	
+X49	LS Min S-B motor	
+X50	LS Min S-B van h	
+X51	LS Min H-S motor	
+X52	LS Min H-S van h	
+X53	Kc S-B motor++	
+X54	Kc S-B motor--	
+X55	Kc S-B van hanh+	
+X56	Kc S-B van hanh-	
+X57	Kc H-S motor++	
+X58	Kc H-S motor--	
+X59	Kc H-S van hanh+	
+X60	Kc H-S van hanh-	
+X61	alarm inveter	
+X62	om day--	
+X63	om day++	
+X64	om song++	
+X65	om song--	
+X200	ON Pum	
+X201	Float Pum	
+Y0	Ink Spray	
+Y1	Lamp	
+Y5	om song++	
+Y6	om song--	
+Y7	om day++	
+Y8	om day--	
+Y9	Left ++	
+Y10	Left -- 	
+Y11	Right ++	
+Y12	Right --	
+Y13	Xylanh Ep Bong	
+Y14	Dung Nhanh	
+Y15	Run Glue Roll	
+Y16	Motor Fan	
+Y17	Vaccum Fan	
+Y18	Tackup Belt	
+Y19	ON Main Motor	
+Y20	belt cn motor	
+Y21	manual press rol	
+Y22	Man Glue Roll	
+Y23	Led Glue	
+Y24	valve water clea	
+Y25	dao gat	
+Y26	chot lo song	
+Y27	Xylanh Ep Song	
+Y28	cam nang xe len 	
+Y29	cam ha xe xuong	
+Y30	tam chan gio	
+Y31	star->delta	
+Y32	chot cum ho	
+Y33	Move Glue In	
+Y34	S.on	
+Y35	GLUE++	
+Y36	GLUE--	
+Y37	S.ON	
+Y38	Move Glue Out	
+Y39	Vao/Ra Ho	
+Y40	OIL Pum	
+Y41	alarm	
+Y170	Glue ++	
+Y171	Glue --	
+Y172	Glue Pum	
+Y200	Speed ++	
+Y201	Speed --	
+M7	Cutter / Skip ID	
+M8	Cutter / 3 ID	
+M9	Cutter / 2 ID	
+M10	Cutter / 1 ID	
+M11	Measure Flag	
+M12	Calculate Flag	
+M13	Cutter Remain 	
+M14	Cutter <> ID	
+M15	Measure Fault	
+M16	Cutter > Bridge	
+M17	Cutter < Bridge	
+M18	Measure Fault	
+M20	Liner Change	
+M21	Medium Change	
+M22	Order Change ID	
+M23	Order Bridge	
+M24	Change Auto	
+M25	Cutter Remain 	
+M26	Cutter ID	
+M28	Measure Retry	
+M30	Cutter Change	
+M31	Cutter / Liner	
+M32	Cutter / Medium	
+M46	Medium Change Fl	
+M47	Liner Change Fla	
+M48	Order Change Fla	
+M51	Glue Lock	
+M52	Glue MoveOut	
+M53	Bar_SS	
+M74	Bridge < 300m	
+M75	Bridge < 300m	
+M100	Servo_ON_L	
+M101	SPD_D_L	
+M102	SPD_A_L	
+M103	SPD_B_L	
+M112	SS_Mark_Fault	
+M120	Servo_Stop_L	
+M122	Update Order	
+M130	Servo_Low	
+M131	Servo_Low_L	
+M132	Zero_Low_L	
+M140	Servo_Hi_L	
+M141	Servo_Hi_L	
+M143	Servo_Hig	
+M150	Servo_ON_R	
+M151	SPD_D_R	
+M152	SPD_A_R	
+M160	Reset Measure	
+M190	Change_R	
+M191	Distance_Cac_R	
+M192	Distance_OK_R	
+M200	Paper Yes	
+M201	Reset Counter	
+M224	Medium Change Fl	
+M226	Liner Change Fla	
+M230	+ Gap_Man	
+M231	- Gap_Man	
+M232	Order Change Fl	
+M238	Measure Flag Bit	
+M246	Fault_Paper_L	
+M247	Fault_Paper_R	
+M248	Fault_Dam_L	
+M249	Fault_Dam_R	
+M255	Bridge Update	
+M300	Servo_ON_R	
+M301	SPD_D_R	
+M302	SPD_A_R	
+M303	SPD_B_R	
+M308	Oder Change Flag	
+M309	Liner Change Fla	
+M310	Servo_F_Man_R	
+M311	Servo_F_Auto	
+M312	Servo_Zero_R	
+M320	Servo_Stop_R	
+M330	Servo_Low_R	
+M331	Servo_Low_R	
+M332	Zero_Low_R	
+M340	Servo_Hi_R	
+M341	Servo_Hi_R	
+M420	+ Dam_L	
+M421	- Dam_L	
+M430	+Dam_L_Man	
+M431	- Dam_L_Man	
+M507	Auto Plicer	
+M512	Servo_Zero_R	
+M520	+ Dam_R	
+M521	- Dam_R	
+M530	+Dam_R_Man	
+M531	-Dam_R_Man	
+M600	Reset  Counter	
+M899	Zero	
+M900	Goto_Zero_L	
+M901	Zero_OK_L	
+M902	Zero_OK_R	
+M903	Goto_Zero_R	
+M910	Zero_Dam_L	
+M912	Zero_OK_Dam_R	
+M913	Zero_Dam_R	
+M920	Zero_Gap	
+M1000	Auto_Turn_L	
+M1001	Auto_Turn_R	
+M1010	ID Order	
+M1100	glue++	
+M1101	glue--	
+M1110	Kc S-B motor++	
+M1111	Kc S-B motor--	
+M1120	Kc S-B van hanh+	
+M1121	Kc S-B van hanh-	
+M1130	Kc H-S motor++	
+M1131	Kc H-S motor--	
+M1140	Kc H-S van hanh+	
+M1141	Kc H-S van hanh-	
+M1150	Nâng cum song	
+M1151	Ha cum song	
+M1160	nang xe len	
+M1161	ha xe xuong	
+M1220	--	
+M1221	++	
+M1248	Cutter < Bridge	
+M1320	Cu ho dc++	
+M1321	Cu ho dc--	
+M1330	Cu ho van hanh++	
+M1331	Cu ho van hanh--	
+M1500	EStop	
+M1512	Auto_Gap	
+M1568	On Vaccum Fan	
+M1572	On main Motor	
+M1574	Ep lo bong	
+M1576	On Press Roll	
+M1580	+ Gap	
+M1581	- Gap	
+M1589	Fault_Gap	
+M1590	Change_L	
+M1591	Distance_Cac_L	
+M1592	Distance_OK_L	
+M1600	Gap sp1	
+M1602	Gap sp2	
+M1604	Gap sp3	
+M1606	Gap sp4	
+M1608	Gap sp5	
+M1610	Gap sp6	
+M1611	Gap_1	
+M1612	Gap sp7	
+M1614	Gap sp8	
+M1616	Gap sp9	
+M1618	Gap sp10	
+M1631	Gap_2	
+M1641	Gap_3	
+M1651	Gap_4	
+M1850	Auto Size	
+M1852	Size++	
+M1854	Size--	
+M1900	Auto ADJ Roll	
+M1902	Roll A	
+M1904	Roll B	
+M1906	Roll C	
+M1908	Roll E	
+M1924	Fist_Boot	
+S20	Chot lo song	
+S25	nang ha cum song	
+S100	Cang belt motor	
+S101	Man motor press	
+S102	on/off dao gat	
+S103	on oil pum	
+S105	SW Auto Paper	
+S110	SW Lock Roll	
+S115	Change Roll	
+S130	Vao/Ra Ho	
+S300	Ep Song	
+T60	Timer Auto Paper	
+T205	Bridge Update	
+T220	Gap ++	
+T221	Gap --	
+T222	Fault Gap	
+C10	Mark Ink	
+C11	Mark SS	
+C15	Measure Fault	
+R10	ID_00	
+R12	Lenght_00	
+R14	ID_01	
+R16	Lenght_01	
+R18	ID_02	
+R20	Lenght_02	
+R22	ID_03	
+R24	Lenght_03	
+R26	ID_2'	
+R30	ID_Medium_2'	
+R34	ID_Liner_2'	
+R38	ID_Oder Old	
+R40	ID_Medium Old	
+R42	ID_Liner Old	
+R50	Flute Scale	
+R57	Bad Order	
+R59	ID CUTTER	
+R66	Over Cutter	
+R69	ID Cutter Finish	
+R72	Cutter Lenght	
+R74	Bridge (mm)	
+R76	Bridge (met)	
+R80	Bridge < 120m	
+R84	Bridge > 300m	
+R100	Positi_Left	
+R102	Bad_Length	
+R104	Medium_Bad	
+R106	Bad Cutter Old	
+R108	Bad Lenght	
+R110	ID_Order_Set	
+R118	Medium_Set	
+R120	Liner_Set	
+R122	Order_Set	
+R138	Bridge	
+R142	Offset	
+R144	Measure_End	
+R148	Measure_Rem	
+R150	Measure < 0	
+R152	Order Finish 	
+R154	Order Finish 1	
+R156	Order Finish 2	
+R160	Measure Counter	
+R164	mm / P	
+R168	Measure_Encoder	
+R200	50000	
+R202	Radial_2	
+R204	Radial_1	
+R206	RPS	
+R208	RPM	
+R212	Circum (mm)	
+R216	mm / M	
+R220	SF_Speed	
+R224	Medium Change Wo	
+R226	Liner Change Wor	
+R230	Change Mode	
+R232	Order Change Wor	
+R234	Change Paper	
+R236	Prepaire Paper F	
+R238	Measure Flag Wor	
+R240	Run Word	
+R300	Measure_E0	
+R304	Measure_E1	
+R308	Measure_E2	
+R310	Measure_E22	
+R312	Measure_Cal	
+R368	Measure_Fault	
+R400	Liner Counter	
+R404	Liner_Encoder	
+R410	Liner Calculate	
+R414	Liner Finish	
+R422	Liner Storage	
+R500	Medium Counter	
+R504	Medium_Encoder	
+R510	Medium Calculate	
+R514	Medium Finish	
+R520	Medium Calc Flut	
+R524	Medium Flute	
+R532	Medium Storage	
+R544	Order Set Scale	
+R554	Oder Finish Scal	
+R600	Order Counter	
+R604	Order_Encoder	
+R610	Order Calculate	
+R614	Order Finish	
+R620	Counter New ID	
+R700	Total Counter	
+R900	Cutter <> ID	
+R902	Cutter ID_01	
+R904	Cutter ID_02	
+R918	Cutter Remain 2	
+R926	Cutter Remain	
+R1000	Run	
+R1002	Speed m / M	
+R1010	Order Remain	
+R1012	Bad Cutter New	
+R1014	Medium Remain	
+R1018	Cutter Remain 1	
+R1020	Measure Flag W	
+R1024	Liner Remain	
+R1044	Lenght->Measure	
+R1148	Bridge_Paper	
+R1212	Circum-2 (760)	
+R1216	mm/M-2	
+R1220	Bridge_Speed	
+R1224	Speed #	
+R1260	PV_Glue	
+R1265	#Glue	
+R1266	Offset_Glue	
+R1600	SF_Lenght	
+R1610	BR_Lenght	
+R1620	Delta_Lenght	
+R1700	Update_Bridge	
+R2022	Lenght_1	
+R2810	SV_Gap	
+R3000	Encoder_Left	
+R3010	Offset_Left	
+R3012	PV_Left	
+R3064	Distance_L	
+R3096	Ofset_Left	
+R3100	Encoder_Right	
+R3110	Offset_Right	
+R3112	PV_Right	
+R3164	Distace	
+R3200	Enc_Gap	
+R3208	Positi_Gap	
+R3212	Ofset_Gap	
+R3216	Positi_Ofset_Gap	
+R3218	Adj_Gap	
+R3220	Positi_Adj_Gap	
+R3224	Erro_Gap	
+R3400	Enc_Dam_L	
+R3408	Value_Dam_L	
+R3412	Ofset_Dam_L	
+R3416	Pos_Dam_L	
+R3418	Adj_Dam_L	
+R3420	Pos_Adj_L	
+R3424	Erro_Value_L	
+R3500	Enc_Dam_R	
+R3508	Value_Dam_R	
+R3512	Ofset_Dam_R	
+R3516	Pos_Dam_R	
+R3518	Adj_Dam_R	
+R3520	Pos_Adj_R	
+R3524	Erro_Value_R	
+R3600	Radial_1	
+R3604	Radial_2	
+R3608	RPS	
+R3612	RPM	
+R3616	Circum (mm)	
+R3620	Speed (mm/M)	
+R3624	Speed (m/M)	
+R3690	Paper_Size	
+R4096	Enc_Paper_L	
+R4100	Enc Measure	
+R4104	Enc SF	
+R4108	Enc Bridge	
+R4112	Enc_Dam_L	
+R4116	Enc_Left	
+R4120	Enc_Right	
+D0	L_Good_0	
+D2	L_Bad_0	
+D4	ID_0	
+D6	ID_L_0	
+D8	ID_M_0	
+D10	M_Good_0	
+D12	M_Bad_0	
+D14	Order_1	
+D16	Order_11	
+D18	Medium_1	
+D20	Medium_11	
+D22	Liner_1	
+D24	Liner_11	
+D26	ID_2	
+D28	Order_2	
+D30	ID_Medium_2	
+D32	Medium_2	
+D34	ID_Liner_2	
+D36	Liner_2	
+D38	ID_Order_Set	
+D40	ID_Medium_Set	
+D42	ID_Liner_Set	
+D44	Bad SF	
+D46	Medium Change Fl	
+D47	Liner Change Fla	
+D48	Order Change Fla	
+D50	Flute Scale	
+D51	Setting 1	
+D52	Setting 2	
+D53	Setting 3	
+D54	Setting 4	
+D55	Setting 5	
+D56	Setting 6	
+D57	Setting 7	
+D59	ID Cutter	
+D64	Change Bridge	
+D68	ID Cutter +1	
+D110	ID_1	
+D112	Order_1	
+D114	Order_11	
+D116	Medium_11	
+D118	Medium_1	
+D120	Liner_1	
+D122	Liner_11	
+D204	M_Set_2	
+D206	ID_M_2	
+D210	ID_2	
+D218	ID_L_2	
+D220	L_Set_2	
+D222	Order_2	
+D304	Q_Set_3	
+D310	ID_3	
+D320	L_Set_3	
+D322	Pallet_Set_3	
+D1100	ADJ_Left	
+D1110	ADJ_Right	

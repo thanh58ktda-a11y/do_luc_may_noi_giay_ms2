@@ -1,0 +1,350 @@
+REF	COMMENT	DESCRIPTION
+X0	Conveyor_0 Count	
+X1	Conveyor_1 Count	
+X2	Conveyor_2 Count	
+X3	Conveyor_3 Count	
+X8	Cutting PLS	
+X10	Counter SS	
+X11	Lift_LS_Up	
+X12	Lift_LS_Down	
+X13	SS_2_Upper	
+X14	Cutter ODC	
+X15	Stop BT8	
+X16	SW_BF_Down	
+X17	SW_BF_Up	
+X18	LS_Min_BT	
+X19	LS_Max_BT	
+X20	SS_Paper_Out	
+X21	SS_Paper_In	
+X22	SS1_Lower	
+X23	UP SUN	
+X24	LS_BF_Down	
+X25	LS_BF_Up	
+X26	SW_Max_BT	
+X27	SW_Min_BT	
+X28	Down_SW	
+X29	UP_SW	
+X30	E-Stop	
+X31	Lift_Up Slow_S	
+X32	Run	
+X33	Jog	
+X34	Change BF	
+X35	Change Pallet	
+X36	SS Slow BT7	
+X37	Belt_1	
+X38	Belt_2_F	
+X39	Cutter Bell	
+X40	Lift_Down Slow_S	
+X41	Bruss_7 Up	
+X42	X42	
+X43	X43	
+X44	X44	
+X45	X45	
+Y0	Flatform_Up	
+Y1	Flatform_Down	
+Y2	Brack On	
+Y3	MODE A/B	
+Y4	Vaccum BT1	
+Y5	Vaccum BT2	
+Y6	Belt_3 OUT	
+Y7	Jog Lamp	
+Y8	Change Lamp	
+Y9	Change Pallet La	
+Y10	Run	
+Y11	Run CONV_1	
+Y12	Run CONV_2	
+Y13	Run CONV_3	
+Y14	Run CONV_4	
+Y15	Run CONV_5	
+Y16	Run CONV_6	
+Y17	Run CONV_7	
+Y18	Run CONV_8	
+Y19	Belt_2 OUT	
+Y20	Belt_1 OUT	
+Y21	Bruss_1	
+Y22	Bruss_2	
+Y23	Bruss_3	
+Y24	Bruss_4	
+Y25	Bruss_5	
+Y26	Bruss_6	
+Y27	Scruber	
+Y28	Low_Spd LIFT	
+Y29	Bruss_7	
+Y30	Paper Hold	
+Y31	Vaccum	
+Y32	BF_SON	
+Y33	BT_SON	
+Y34	BF Up	
+Y35	CV9_OUT	
+Y36	SPD++	
+Y37	Homing BT	
+M0	E-Stop	
+M1	Run	
+M4	COMM ERR	
+M5	BT Origin	
+M9	Change Bit	
+M10	Change	
+M11	Change OK	
+M12	Pallet Process	
+M14	RST All_CVY_OK	
+M15	STACK	
+M20	Change Pallet	
+M21	Change Pallet_OK	
+M22	Paper Out_OK	
+M24	Change  X2	
+M25	2,3,4,5,6 OK	
+M30	Stop CVY_8	
+M31	Slow CVY	
+M32	Change BF_OK	
+M33	Change BF	
+M34	Change BF2	
+M35	Change Command	
+M40	Lenght_#	
+M41	COD Bit	
+M45	Cutter COD	
+M47	Bundle BF_Up	
+M48	BF_Up OK	
+M50	Bundle_Mode	
+M51	Down_Bundle_OK	
+M54	CV9 Dancer	
+M55	CV9 OUT	
+M60	Change_Baffle	
+M65	SPD++	
+M70	Vaccum	
+M79	Cut >1000	
+M81	L < Bruss_1	
+M82	L < Bruss_2	
+M83	L < Bruss_3	
+M84	L > Bruss_4	
+M85	L > Bruss_5	
+M87	Paper Down	
+M88	Paper Come	
+M89	Paper End	
+M90	Conveyor_0_Hi	
+M91	Bruss_1	
+M92	Bruss_2	
+M93	Bruss_3	
+M94	Bruss_4	
+M95	Bruss_5	
+M96	Bruss_7	
+M97	Scruber UP	
+M98	Change Bundle	
+M99	Conveyor 0_Count	
+M100	Conveyor_1_Run	
+M101	Conveyor_1_Hi	
+M102	Conveyor_1 Jog	
+M109	Conveyor 1_Count	
+M110	Conveyor_1_OK	
+M120	Belt_1 Out	
+M140	3E	
+M141	3B	
+M142	3C	
+M143	3A	
+M144	4BE	
+M145	4BC	
+M146	5BE	
+M147	5BC	
+M148	5AB	
+M150	Auto Press	
+M152	HOME	
+M200	Conveyor_2_Run	
+M201	Conveyor_2_Hi	
+M209	Conveyor 2_Count	
+M210	Conveyor_2_OK	
+M300	Conveyor_3_Run	
+M301	Conveyor_3_Hi	
+M309	Conveyor 3_Count	
+M310	Conveyor_3_OK	
+M400	Conveyor_4_Run	
+M401	Conveyor_4_Hi	
+M409	Conveyor 4_Count	
+M410	Conveyor_4_OK	
+M500	Conveyor_5_Run	
+M501	Conveyor_5_Hi	
+M505	Cylinder_Up	
+M509	Conveyor 5_Count	
+M510	Conveyor_5_OK	
+M520	Conveyor_5_Hold	
+M601	Conveyor_6_Hi	
+M610	Conveyor_6_OK	
+M701	Conveyor_7_Hi	
+M710	Conveyor_7_OK	
+M801	Conveyor_8_Hi	
+M802	Hi_Speed	
+M805	Change_Lift	
+M810	Conveyor_8_OK	
+M980	2,3,4,5,6 OK	
+M990	Conveyor_All_OK	
+M1000	Dischage 1	
+M1001	Dischage_OK	
+M1100	RUN	
+M1101	Auto_BTop	
+M1102	Auto_Lenght	
+M1110	3L	
+M1200	Auto Press Brush	
+M1203	CT150 Change	
+M1210	5L	
+M1600	LS_Min_BT	
+M1601	LS_Max_BT	
+M1610	SW_Min_BT	
+M1611	SW_Max_BT	
+M1612	BF_Down	
+M1613	BF_Up	
+M1620	Up_BF_1	
+M1621	Up_BF_2	
+M1622	Go_BF_3	
+M1630	--> Min	
+M1631	Max <--	
+M1632	BT Go_Min	
+M1633	BT Go_Max	
+M1640	Hi_Speed	
+M1641	Low_Speed	
+M1650	-- Adj	
+M1651	++ Adj	
+M1661	Change_Lift_Up	
+M1662	Change_Max_BT	
+M1663	Change_PaPer_Out	
+M1664	Change_Min_BT	
+M1665	Change_Lift_Down	
+M1666	Change_BF_Down	
+M1667	Change_BF_Up	
+M1668	Change CV_9	
+M1700	LS_Up_Lift	
+M1701	LS_Proxy_Up	
+M1702	LS_Down_Lift	
+M1703	LS_Proxy_Down	
+M1704	SS_Paper_IN	
+M1705	SS_Paper_OUT	
+M1706	Fault_PP_Out	
+M1710	SS_1_Upper	
+M1711	SS_2_Lower	
+M1720	Down_SW	
+M1721	Up_SW	
+M1730	Change_Pallet	
+M1731	Down_Change	
+M1732	Up_Change	
+M1733	Pallet_Mode	
+M1735	Up_Bundle	
+M1736	Down_Bundle	
+M1740	Change_Bundle	
+M1771	Up_Lift	
+M1772	Down_Lift	
+M1790	Roller_Auto	
+M1791	Paper_Out_OK	
+S110	Homming	
+S111	POS Move	
+S116	POS Comm	
+S117	DI Comm	
+S300	3L/5L	
+S301	SP1	
+S302	SP2	
+S303	SP3	
+S304	SP4	
+S305	SP5	
+S306	SP6	
+S307	SP7	
+S308	SP8	
+S309	SP9	
+S310	SP10	
+T1	Counter SS	
+T10	Speed = 0	
+T66	SS Paper _Out	
+T71	SS1_Upper	
+T72	SS1_Upper	
+T73	Down_SW	
+T74	Down_Delay	
+T75	SS_BF	
+T76	BT Move	
+T81	Up_SW	
+T83	Up_SW	
+T88	SS2_Lower	
+T90	SS_PP_Out	
+T110	CVY All_OK	
+T111	Bundle Process	
+T112	BF_Up OK	
+T119	Pallet Process	
+T120	Paper Out	
+T172	2 Dischage_OK	
+T173	3 Dischage_OK	
+T174	4 Dischage_OK	
+T175	5 Dischage_OK	
+T180	Dischage_OK	
+C3	Paper Position	
+C8	Order Counter	
+C9	Bound Counter	
+C10	PP_Bundle	
+C11	Number_Stack	
+C20	Stack Counter	
+R900	press 3E	
+R901	press 3B	
+R902	press 3C	
+R903	press 3A	
+R904	press 4BE	
+R905	press 4BC	
+R906	press 5BE	
+R907	press 5BC	
+R908	press 5AB	
+R1094	Stack Rema	
+R3000	Enc_Hight	
+R3004	Enc_Hight_Scale	
+R3016	Offset_Hight	
+R3020	Pos_Hight	
+R3080	Quanlity /Bunch	
+R3090	Quanlity /Pallet	
+R3096	Cut_Lenght	
+R3100	Enc_Lenght	
+R3116	Lenght_Offset	
+R3118	Enc_0_Conveyor	
+R3120	Cut_Lenght_0	
+R3122	Cut_Lenght_1	
+R3124	Cut_Lenght_#	
+R3200	Enc_Conveyor_0	
+R3220	Dischage_2_115	
+R3300	Enc_3_Conveyor	
+R3320	Dischage_3_100	
+R3400	Enc_4_Conveyor	
+R3420	Dischage_4_40	
+R3500	Enc_5_Conveyor	
+R3520	Dischage_5_120	
+R3530	Dischage_5_Hold	
+R3600	EncBT_0	
+R3602	EncBT_1	
+R3608	EncBT_Scale	
+R3614	Ofset_BT	
+R3616	Pos_BT	
+R3618	Adj_BT	
+R3620	# POS	
+R3624	Move_Distance	
+R3630	Set_Pos	
+R3632	Low_Distance	
+R3634	Low_Pos	
+R3700	Enc_Lift	
+R3708	Enc_Value	
+R3712	Ofset_Lift	
+R3716	Pos_Lift	
+R3718	Adj_Lift	
+R3720	Pos_Value	
+R3904	Analog CVY_1	
+R3905	Analog CVY_2	
+R3906	Analog CVY_3	
+R3907	Analog CVY_4	
+R3908	Analog CVY_5	
+R3909	Analog CVY_6	
+R3910	Analog CVY_7	
+R3911	Analog CVY_BT	
+R3912	Analog CVY_BF	
+R3913	Analog CVY_Lift	
+R3914	Analog CVY_8	
+R3915	Analog Bruss_6	
+R4104	ENC CVY_0	
+R4112	ENC CVY_4	
+R4116	ENC CVY_5	
+R4120	ENC CVY_6	
+R4124	ENC CVY_7	
+D800	Line SPD	
+D900	Low Speed	
+D904	Low Spd 2	
+D910	Hi Speed	
+D920	Lift Low_Speed	
+D921	Lift Hi_Speed	
+D1100	Cut Lenght	

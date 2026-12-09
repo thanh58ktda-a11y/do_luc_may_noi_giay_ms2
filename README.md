@@ -71,6 +71,10 @@ Mở từ máy khác trong nhà máy: `http://<IP-máy-chủ>:8000` (mở firewa
 | `GET /api/stats?hours=24` | KPI: mô-men đỉnh, số mẫu xe con cạn, tỷ lệ nối/đứt |
 | `GET/POST /api/events` | Sự kiện `splice` / `break` / `note`; POST chỉ ghi sự kiện (không kích hoạt ghi dày) |
 | `GET /api/tags` | Bảng địa chỉ và ngưỡng đang dùng |
+| `GET /api/splice-checks?machine=ALL&from=&to=&verdict=` | (GĐ4) Kết quả chấm từng lần nối X10 + đánh dấu vấn đề |
+| `GET /api/splice-checks/stats?from=&to=` | (GĐ4) Thống kê theo máy: bình thường / cảnh báo / bất thường / máy dừng sau nối / thiếu dữ liệu, loại vấn đề |
+| `PUT/DELETE /api/splice-marks/{id}` | (GĐ4) Người vận hành đánh dấu / bỏ đánh dấu vấn đề cho một lần nối |
+| `GET /api/issue-types` | (GĐ4) Danh sách loại vấn đề |
 
 ## 6. Nhịp lấy mẫu (anh Dũng chốt 08/12/2026)
 
@@ -142,8 +146,9 @@ Trong lúc mất DB, dashboard vẫn xem được `BUFFER_HOURS` giờ gần nh�
 
 ```powershell
 # 1. Dừng backend (Ctrl+C cửa sổ run.ps1)
-# 2. Sao lưu
-& "C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysqldump.exe" -u <user> -p --column-statistics=0 --result-file=backup_feat002.sql paper_tension samples events
+# 2. Sao lưu (DB là MariaDB của XAMPP; tài khoản DB_USER trong .env; KIỂM TRA file khác 0 byte)
+& "C:\xampp\mysql\bin\mysqldump.exe" -u song2_user -p --no-tablespaces --result-file=backup_feat002.sql paper_tension samples events
+Get-Item backup_feat002.sql | Select-Object Name, Length
 # 3. Lên
 .venv\Scripts\python.exe backend\migrations\run.py backend\migrations\feat002_up.sql
 # 4. Kiểm số (so với bảng đối chiếu)
@@ -156,6 +161,29 @@ Trong lúc mất DB, dashboard vẫn xem được `BUFFER_HOURS` giờ gần nh�
   và chỉ đảo ngược các lệnh đó, không chạy nguyên file down.
 - Cài mới trên DB trống: `feat002_up.sql` giả định đã có bảng `samples` và `events` của bản cũ;
   DB trống thì chạy bản cũ một lần cho nó tạo bảng, rồi mới chạy migration.
+
+### 10.1 GĐ4 — chấm từng lần nối + đánh dấu vấn đề
+
+- Bảng mới `splice_checks` (kết quả chấm, tính lại được) và `splice_marks` (đánh dấu của người
+  vận hành, **không tính lại được**). Chỉ thêm bảng, không đụng bảng cũ; chạy được khi backend đang chạy.
+- Backend tự chấm mỗi lần nối X10 khoảng 45 s sau khi nối (khi dữ liệu sau nối đã vào DB); lần đầu
+  tự chấm lại toàn bộ lần nối cũ. Đổi luật (tăng `RULES_VER` trong `analysis.py`) hoặc đổi ngưỡng
+  trong `tags.json` (rồi khởi động lại) → tự chấm lại.
+- Kết quả: bình thường / cảnh báo / bất thường (≥ 1 lỗi nghiêm trọng) / **máy dừng sau nối**
+  (tốc độ về 0 trong 30 s sau X10 — chưa chắc là đứt, người vận hành xác nhận bằng đánh dấu) /
+  thiếu dữ liệu. Sự kiện bấm tay cũ không chấm, không thống kê.
+
+```powershell
+# 1. Tạo bảng (Navicat: Execute SQL File, hoặc:)
+.venv\Scripts\python.exe backend\migrations\run.py backend\migrations\feat002_gd4_up.sql
+# 2. Khởi động lại backend (run.ps1) để chạy code GĐ4
+```
+
+- Chưa chạy bước 1 thì backend vẫn ghi dữ liệu bình thường; `/api/health` → `checks.state = "missing"`,
+  tab Bất thường báo thiếu bảng.
+- Hoàn nguyên: sao lưu `splice_marks` trước, rồi chạy `feat002_gd4_down.sql`.
+- Đề xuất ngưỡng xe con theo máy (chỉ đọc, không sửa cấu hình):
+  `.venv\Scripts\python.exe backend\tools\suggest_thresholds.py --days 7` — máy có < 30 lần nối thành công thì chưa đề xuất.
 
 ## 11. Chẩn đoán đứt giấy theo PLC (FEAT-003) — dữ liệu mới và chạy migration
 
@@ -175,8 +203,10 @@ Trong lúc mất DB, dashboard vẫn xem được `BUFFER_HOURS` giờ gần nh�
 # 1. Dừng backend (Ctrl+C cửa sổ run.ps1). Từ đây KHÔNG chạy lại bản code cũ trên DB này.
 # 2. Xem bộ đệm: dòng còn lại do bản cũ ghi sẽ được bản mới đổi dấu đúng khi đẩy lên (không cần làm rỗng)
 Get-ChildItem data\spool\*.jsonl | Select-Object Name, Length
-# 3. Sao lưu 2 bảng mẫu
-& "C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysqldump.exe" -u <user> -p --column-statistics=0 --result-file=backup_feat003.sql paper_tension samples2 splice_samples
+# 3. Sao lưu 2 bảng mẫu (DB là MariaDB của XAMPP; tài khoản DB_USER trong .env).
+#    KIỂM TRA file khác 0 byte rồi mới chạy bước 4 (bản 0 byte = sao lưu hỏng).
+& "C:\xampp\mysql\bin\mysqldump.exe" -u song2_user -p --no-tablespaces --result-file=backup_feat003.sql paper_tension samples2 splice_samples
+Get-Item backup_feat003.sql | Select-Object Name, Length
 # 4. Lên
 .venv\Scripts\python.exe backend\migrations\run.py backend\migrations\feat003_up.sql
 # 5. Kiểm số: mọi dòng ket_qua phải là KHOP (chạy TRƯỚC khi mở backend)

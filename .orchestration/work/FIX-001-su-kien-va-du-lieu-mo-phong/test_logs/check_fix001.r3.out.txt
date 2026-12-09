@@ -1,0 +1,54 @@
+== B1: collector — mất PLC thì để trống ==
+[PASS] Không còn hàm mô phỏng trong collector
+[PASS] Mất PLC: số trên dashboard để trống (None) -> [None, None, None, None]
+[PASS] Mất PLC: live.ok = False, sim = False
+[PASS] Mất PLC: cảnh báo 'MẤT KẾT NỐI PLC' mức serious -> [{'level': 'serious', 'code': 'offline', 'text': 'MẤT KẾT NỐI PLC – không có dữ liệu (kiểm tra mạng / PLC)'}]
+[PASS] Mất PLC: không lưu mẫu, không sinh sự kiện
+[PASS] Mất PLC ≥ 3 lần: giãn nhịp dò lại 2 s -> 124507.187
+[PASS] Trong lúc giãn nhịp: không gọi đọc PLC mỗi tick
+[PASS] PLC thật: đúng 2 sự kiện nối tự động (không sinh sườn giả sau khi mất PLC) -> ['Tự động: X10 = 1 (tín hiệu nối giấy)', 'Tự động: X10 = 1 (tín hiệu nối giấy)']
+[PASS] Sự kiện tự động có tiền tố 'Tự động:'
+[PASS] Chỉ lưu mẫu ok=1, sim=0 -> 3
+[PASS] trigger_burst không ghi mẫu trước X10
+== Nhịp lưu: 3 s bình thường, X10 → 1 s trong 30 s ==
+   giây đã lưu: [0, 3, 6, 9, 12, 15, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 52, 55, 58, 61, 64, 67]
+[PASS] Bình thường: cách nhau 3 s -> 13
+[PASS] X10: 30 mẫu cách 1 s trong 30 s (giây 20 → 49) -> 30
+[PASS] Mẫu tại đúng lúc X10 được lưu
+[PASS] Không lưu mẫu trước X10 dày hơn 3 s (burst_pre_s=0)
+[PASS] Tổng số mẫu 70 s ≈ 7 + 31 + 7 -> 43
+== Kết nối Modbus tự mở socket ==
+[PASS] Đọc PLC thật qua socket tự mở -> 195.0
+[PASS] Lần đọc thứ 2 dùng lại kết nối
+[PASS] Không kết nối được → lỗi có lý do thật -> ConnectionError: không mở được 192.168.111.254:502 (TimeoutError: timed out)
+== B2: phân tích chỉ dùng số thật ==
+[PASS] Đứt + tốc độ tụt → ok_zero -> Tốc độ về 0 sau 2 s kể từ lúc ghi Đứt (máy đã dừng)
+[PASS] Đứt + tốc độ không giảm (đủ 30 s) → break_unconfirmed -> Sau 30 s tốc độ vẫn 180 m/phút — tốc độ không giảm sau khi ghi Đứt, kiểm tra lại có đứt thật không
+[PASS] Đứt mới 15 s, chưa đủ 30 s dữ liệu → pending -> Chưa đủ 30 s dữ liệu sau sự kiện để kết luận
+[PASS] Đứt cũ, số thật dừng ở giây 9 (mất PLC) → gap -> Thiếu dữ liệu PLC thật sau 9 s (mất kết nối) — không kết luận được
+[PASS] Chỉ có mẫu mô phỏng → no_real_data -> Không có dữ liệu PLC thật quanh sự kiện (đang mô phỏng / mất PLC)
+[PASS] Nối + máy vẫn chạy (đủ 30 s) → still_running -> Sau 30 s máy vẫn chạy 180 m/phút (nối thành công hoặc chưa xử lý dừng)
+[PASS] Cửa sổ trộn: chỉ giữ mẫu thật, verdict mixed -> {'real': 10, 'sim': 10, 'total': 20, 'verdict': 'mixed'}
+== Đối chiếu sự kiện thật 08/12/2026 (chỉ đọc MySQL) ==
+   id=8 15:35:10 Đứt: quality={'real': 0, 'sim': 509, 'total': 509, 'verdict': 'sim_only'} post_check=no_real_data anomalies=0 points=0
+[PASS] id=8: sim_only, không phân tích số giả
+   id=9 15:35:12 Nối: quality={'real': 0, 'sim': 519, 'total': 519, 'verdict': 'sim_only'} post_check=no_real_data anomalies=0 points=0
+[PASS] id=9: sim_only, không phân tích số giả
+   id=10 15:35:14 Đứt: quality={'real': 0, 'sim': 508, 'total': 508, 'verdict': 'sim_only'} post_check=no_real_data anomalies=0 points=0
+[PASS] id=10: sim_only, không phân tích số giả
+   id=11 15:36:00 Nối tự động: quality={'real': 0, 'sim': 501, 'total': 501, 'verdict': 'sim_only'} post_check=no_real_data anomalies=0 points=0
+[PASS] id=11: sim_only, không phân tích số giả
+   id=12 15:37:30 Nối tự động: quality={'real': 0, 'sim': 501, 'total': 501, 'verdict': 'sim_only'} post_check=no_real_data anomalies=0 points=0
+[PASS] id=12: sim_only, không phân tích số giả
+[PASS] Danh sách sự kiện: id 8–12 gắn data=sim -> {8: 'sim', 9: 'sim', 10: 'sim', 11: 'sim', 12: 'sim'}
+[PASS] EXPLAIN nhãn data: samples chỉ dùng range (không type=ALL) -> ['range']
+[PASS] GET /api/events?limit=50 < 300 ms -> 42 ms
+== B3: chặn bấm trùng (không ghi DB) ==
+[PASS] Sự kiện tự động trước đó không chặn bấm tay -> {'id': -2, 'kind': 'break', 'note': ''}
+[PASS] Bấm tay không bật ghi dày
+[PASS] Bấm Nối 0 s sau Đứt → 409 -> Vừa ghi Đứt lúc 16:56:25 — bấm lại sau 10 s (chặn bấm trùng)
+[PASS] Ghi chú (note) không bị chặn
+[PASS] Sau 10 s được ghi lại
+[PASS] Mất PLC: vẫn ghi, gắn '[lúc ghi: mất PLC]' -> đứt ở lô 3 [lúc ghi: mất PLC]
+
+TẤT CẢ ĐẠT: 40 mục

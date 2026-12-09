@@ -76,6 +76,48 @@ body {
 .pill.ok .dot { background: var(--good); }
 .pill.warn .dot { background: var(--warning); }
 .pill.bad .dot { background: var(--critical); }
+/* Ô máy ở thanh trên là nút: bấm để xem máy đó. */
+button.pill { font: inherit; font-size: 12px; background: transparent; cursor: pointer; }
+button.pill:hover { border-color: var(--axis); }
+button.pill.cur { border-color: var(--series-1); color: var(--text-primary); }
+
+/* Thanh "Đang xem máy" + bộ chọn 5 máy (tab Giám sát trực tiếp). */
+.machine-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--series-1);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+.machine-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.machine-now strong { font-size: 22px; line-height: 1.2; }
+.machine-now .prov { color: var(--warning); }
+.machine-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.mpick {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--page);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.mpick:hover { border-color: var(--axis); color: var(--text-primary); }
+.mpick .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary); }
+.mpick.ok .dot { background: var(--good); }
+.mpick.bad .dot { background: var(--critical); }
+.mpick.active { background: var(--series-1); border-color: var(--series-1); color: #fff; font-weight: 600; }
+.mpick.active .dot { box-shadow: 0 0 0 2px #fff; }
+.machine-ref { color: var(--series-1); }
 
 main {
   max-width: 1180px;
@@ -243,6 +285,9 @@ tr.serious .lvl { color: var(--critical); font-weight: 600; }
 tr.warning .lvl { color: var(--serious); font-weight: 600; }
 .lvl { font-size: 11px; white-space: nowrap; }
 
+/* Phần tử con của lưới main được co nhỏ hơn nội dung: bảng rộng cuộn ngang trong .table-wrap
+   thay vì kéo cả trang tràn ngang (FIX-002, kiểm thử trực quan). */
+main > * { min-width: 0; }
 .table-wrap { overflow: auto; max-height: 320px; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -255,3 +300,30 @@ code { font-size: 12px; }
 @media (max-width: 560px) {
   .tile .value { font-size: 20px; }
 }
+
+/* ---------------------------------------------- GĐ4: tab Bất thường nối giấy 5 vị trí */
+.abn-filter label { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--text-secondary); }
+.abn-filter select, .abn-filter input[type="date"], .mark-form select {
+  font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--page); color: var(--text-primary);
+}
+.abn-stats-wrap { max-height: none; margin-bottom: 10px; }
+.abn-stats th, .abn-stats td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.abn-stats td.num { text-align: right; }
+.abn-stats small { color: var(--text-secondary); font-size: 11px; margin-left: 2px; }
+.abn-stats td.v-abnormal { color: var(--critical); }
+.abn-stats td.v-stopped { color: var(--serious); }
+.events.abn-list { max-height: 420px; }
+.events li { align-items: center; }
+.events .tag.mc { color: var(--text-primary); }
+.events .tag.v-normal { color: var(--good); border-color: var(--good); }
+.events .tag.v-warning { color: var(--warning); border-color: var(--warning); }
+.events .tag.v-abnormal { color: #fff; background: var(--critical); border-color: var(--critical); }
+.events .tag.v-stopped { color: #fff; background: var(--serious); border-color: var(--serious); }
+.events .tag.v-no_data, .events .tag.v-pending, .events .tag.v-manual { border-style: dashed; }
+/* FIX-002: nối khi máy đã đứng từ trước — không phải lỗi, chỉ ghi nhận */
+.events .tag.v-idle { color: var(--text-secondary); border-style: dotted; }
+.events .tag.stale { border-style: dashed; color: var(--warning); }
+.events .tag.mark { color: var(--critical); border-color: var(--critical); font-weight: 600; }
+.events li.mark-form { flex-wrap: wrap; background: var(--page); border-radius: 8px; padding: 8px; gap: 8px; }
+.ev-msg.ok { color: var(--good); }

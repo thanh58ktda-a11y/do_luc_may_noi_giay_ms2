@@ -51,14 +51,39 @@ def xbit(row: dict, n: int) -> bool | None:
 
 
 def is_running(row: dict, thr: dict[str, float]) -> bool:
-    """Đang chạy = tốc độ ≥ run_speed_min (dưới mức này PLC xuất phanh A = Base, plan F13)
-    và M4 không tắt (mẫu có M4 = 0 thì không coi là chạy, plan §4.2 PR#16)."""
+    """Đang chạy = tốc độ ≥ brake_base_speed của máy (dưới mức này PLC xuất phanh A = Base, plan F13;
+    MB/MC là 15, FIX-002) và M4 không tắt (mẫu có M4 = 0 thì không coi là chạy, plan §4.2 PR#16)."""
     sp = row.get("speed_mpm")
-    return sp is not None and sp >= thr.get("run_speed_min", 20.0) and row.get("run") is not False
+    return sp is not None and sp >= thr.get("brake_base_speed", 20.0) and row.get("run") is not False
 
 # Ghi chú của sự kiện do hệ thống tự tạo (X10) bắt đầu bằng chuỗi này;
 # sự kiện bấm tay trên dashboard thì không.
 AUTO_NOTE_PREFIX = "Tự động:"
+
+# Phiên bản luật bất thường (nhãn đọc được). Phiên bản chấm thực tế (checks.rules_ver) còn gồm
+# băm ngưỡng từng máy + hằng số luật + MÃ NGUỒN các hàm chấm, nên sửa luật mà quên tăng chuỗi này
+# vẫn tự chấm lại. Nên tăng khi đổi luật để dễ nhận ra trong bảng splice_checks.
+# g6.0 = gộp FIX-002 (g5.0) với FEAT-003 (F3): pid_reset theo chương trình PLC (chỉ máy đã đối chiếu),
+# "đang chạy" theo brake_base_speed từng máy, bỏ phanh B khỏi luật bão hoà/nhảy bậc/kẹp.
+RULES_VER = "g6.0"
+
+# Dải hợp lệ của ngõ ra phanh (R3904/R3905). Dữ liệu thật 5 máy:
+# phanh A luôn 20…4096 (4096 = lệnh kẹp khi nối); phanh B lên tới ~4800 ở Sóng C
+# nên chỉ chặn ở 8191. Giá trị vượt dải xuất hiện khi VL Out (R554) âm và PLC chép thẳng
+# ra phanh mà không chặn dưới: bản trước FEAT-003 lưu KHÔNG dấu (vd 65331), từ FEAT-003
+# 4 ngõ ra analog đọc CÓ dấu (65331 → −205) → chặn cả hai phía.
+BRAKE_RANGE_MAX = {"A": 4096.0, "B": 8191.0}
+
+
+def brake_out_of_range(name: str, val) -> bool:
+    return val is not None and (val < 0 or val > BRAKE_RANGE_MAX[name])
+
+
+def brake_range_text(name: str, val, out_vl=None) -> str:
+    text = f"Ngõ ra phanh {name} = {val:.0f} vượt dải 0–{BRAKE_RANGE_MAX[name]:.0f}"
+    if name == "A" and out_vl is not None and out_vl < 0:
+        text += f" – VL Out (R554) = {out_vl:.0f} âm, PLC ghi thẳng ra phanh không chặn dưới"
+    return text
 
 
 def is_real(row: dict) -> bool:
@@ -127,8 +152,13 @@ def evaluate(row: dict, thr: dict[str, float]) -> list[dict]:
                 }
             )
 
-    # Chỉ phanh A: phanh B = tốc độ × 17,45 (plan F9), không theo xe con → bỏ khỏi luật bão hoà (PR#15)
-    brakes = [v for v in (row.get("brake_a"),) if v is not None]
+    for name in ("A", "B"):
+        val = row.get(f"brake_{name.lower()}")
+        if brake_out_of_range(name, val):
+            out.append({"level": "serious", "code": f"brake_range_{name}",
+                        "text": brake_range_text(name, val, row.get("out_vl"))})
+    # Bão hoà chỉ xét phanh A: phanh B = tốc độ × 17,45 (FEAT-003 plan F9), không theo xe con (PR#15)
+    brakes = [v for v in (row.get("brake_a"),) if v is not None and not brake_out_of_range("A", v)]
     if brakes and max(brakes) >= thr["brake_full"]:
         out.append(
             {
@@ -191,6 +221,9 @@ SPLICE_CLAMP_LEVEL = 4000.0  # lệnh kẹp phanh = 4096
 SPLICE_CLAMP_JUMP = 1500.0   # bước nhảy nhỏ nhất để coi là lệnh kẹp
 SPLICE_CLAMP_MAX_S = 4.0     # kẹp lâu hơn mức này là bất thường (thực tế khoảng 2 s)
 DANCER_SPLICE_MIN_DEFAULT = 1000.0  # mức cạn cứng khi nối (tạm đặt, chưa có vị trí X6)
+# FIX-002: luật so "mẫu trước" chỉ so khi 2 mẫu cách nhau ≤ mức này (nhịp lưu thường 1 s,
+# mẫu dày 0,125 s). Cách xa hơn là mất mẫu đọc → không biết giữa hai mẫu đã xảy ra gì.
+MAX_PAIR_GAP_S = 1.2
 
 
 def splice_starts(rows: list[dict], splice_at=None) -> list:
@@ -235,6 +268,8 @@ def detect_anomalies(
     dancer_min = thr.get("dancer_min", 1500.0)
     dancer_splice_min = thr.get("dancer_splice_min", DANCER_SPLICE_MIN_DEFAULT)
     clamp_since: dict[str, datetime] = {}
+    # Hằng số PLC của máy (FIX-002, tags.DEFAULT_THRESHOLDS = Sóng C, tags.json ghi đè theo máy).
+    ao_zero_speed = thr.get("ao_zero_speed", 5.0)
 
     def dancer_limit(ts) -> float:
         return dancer_splice_min if _since(ts, starts, -SPLICE_STEP_PRE_S, SPLICE_RECOVER_S) else dancer_min
@@ -251,11 +286,14 @@ def detect_anomalies(
         pos = r.get("dancer_pos")
         speed = r.get("speed_mpm")
         torque = r.get("torque_pct")
-        pid = r.get("pid_out")
         ao = r.get("torque_ao")
         b_a, b_b = r.get("brake_a"), r.get("brake_b")
         in_step = in_design_window(ts, passes)
-        run_now = running_w(r, thr) and prev is not None and running_w(prev, thr)
+        # Mẫu trước cho các luật so 2 mẫu: chỉ khi đủ gần (mất mẫu đọc → không so) (FIX-002).
+        pp = prev if prev is not None and (ts - prev["ts"]).total_seconds() <= MAX_PAIR_GAP_S else None
+        # Đang chạy theo vòng PID ở cả hai mẫu: tốc độ ≥ brake_base_speed của máy (dưới mức này PLC
+        # chuyển phanh A về Base, F13) và M4 không tắt.
+        running = pp is not None and running_w(r, thr) and running_w(pp, thr)
 
         limit = dancer_limit(ts)
         if pos is not None and pos <= limit and not (
@@ -268,9 +306,17 @@ def detect_anomalies(
                     f"Xe con tụt quá sâu khi nối (R500 = {pos:.0f} ≤ {limit:.0f}) – kho giấy gần cạn, nguy cơ đứt", pos)
 
         # Kẹp phanh khi nối: chỉ bất thường nếu kẹp quá lâu.
-        for name, val, pv in (("A", b_a, prev and prev.get("brake_a")),):  # bỏ phanh B (PR#15)
+        # Phanh B (= tốc độ × 17,45, PR#15) không xét kẹp, chỉ xét vượt dải.
+        if brake_out_of_range("B", b_b):
+            add(ts, "brake_range_B", "serious", brake_range_text("B", b_b), b_b)
+        for name, val, pv in (("A", b_a, pp and pp.get("brake_a")),):
             if val is None:
                 continue
+            if brake_out_of_range(name, val):
+                add(ts, f"brake_range_{name}", "serious", brake_range_text(name, val, r.get("out_vl")), val)
+                continue  # không phải lệnh kẹp: không đụng tới đồng hồ kẹp
+            if pv is not None and brake_out_of_range(name, pv):
+                pv = None  # mẫu trước vượt dải: không lấy làm mốc nhảy bậc kẹp
             if val >= SPLICE_CLAMP_LEVEL:
                 if name not in clamp_since and pv is not None and val - pv >= SPLICE_CLAMP_JUMP:
                     clamp_since[name] = ts
@@ -282,8 +328,8 @@ def detect_anomalies(
             else:
                 clamp_since.pop(name, None)
 
-        if speed is not None and prev and prev.get("speed_mpm") is not None:
-            pv = prev["speed_mpm"]
+        if speed is not None and pp and pp.get("speed_mpm") is not None:
+            pv = pp["speed_mpm"]
             if speed <= 5 and pv > 20:
                 add(ts, "speed_zero", "serious", f"Tốc độ tụt {pv:.0f} → {speed:.0f} m/phút – máy sóng dừng (dấu hiệu đứt giấy)", speed)
             elif pv - speed > 80:
@@ -294,29 +340,33 @@ def detect_anomalies(
                 f"Lực căng {torque:.0f}% – {'chạm trần HMI 50%, không thể tăng thêm' if torque >= thr['torque_pct_hmi_max'] else 'gần trần'}", torque)
 
         for name, val in (("A", b_a),):  # bỏ phanh B (PR#15)
-            if val is not None and val >= thr["brake_full"]:
+            if val is not None and val >= thr["brake_full"] and not brake_out_of_range(name, val):
                 add(ts, f"brake_sat_{name}", "serious",
                     f"Ngõ ra phanh {name} bão hoà ({val:.0f}/8191 = {val/8191*100:.0f}%) – chèn cứng khi nối/giữ cuộn", val)
 
-        # Ba luật dưới chỉ xét NGOÀI bước nối theo thiết kế (kẹp 4096, AI2 850, RST PID).
-        # Dưới run_speed_min PLC xuất phanh A = Base (F13) → bước nhảy lúc dừng/khởi động không phải lỗi.
-        if (not in_step and run_now and b_a is not None and prev.get("brake_a") is not None
-                and abs(b_a - prev["brake_a"]) > 1500):
+        # Các luật dưới chỉ xét NGOÀI bước nối theo thiết kế (cửa sổ Pass, FEAT-003 §4.3b), và chỉ khi
+        # máy đang chạy theo vòng PID (dưới brake_base_speed PLC chuyển phanh A về Base, F13).
+        if (not in_step and running and b_a is not None and pp.get("brake_a") is not None
+                and not brake_out_of_range("A", b_a) and not brake_out_of_range("A", pp["brake_a"])
+                and abs(b_a - pp["brake_a"]) > 1500):
             add(ts, "brake_jump", "serious",
-                f"Phanh A nhảy bậc {prev['brake_a']:.0f} → {b_a:.0f} (Δ{b_a - prev['brake_a']:+.0f}) "
+                f"Phanh A nhảy bậc {pp['brake_a']:.0f} → {b_a:.0f} (Δ{b_a - pp['brake_a']:+.0f}) "
                 "ngoài lúc nối", b_a)
 
-        # Luật pid_reset cũ (PID tụt > 400 → < 100) bị bỏ: báo sai khi |R504| < 20 hoặc xe con vào dải
-        # 1500–2000 (PLC xoá R518/R528 theo thiết kế, plan F5). Luật mới nằm trong window_rules().
+        # Luật pid_reset cũ (PID tụt > 400 → < 100; FIX-002 hạ xuống Cảnh báo "chờ FEAT-003") được thay
+        # bằng luật theo chương trình PLC trong window_rules(): R528 đọc so với R528 tính lại từ R504/R518,
+        # ngoài 1,2 s sau mỗi lần vào (Pass, M5, dải pid_rst_lo–pid_rst_hi của máy); chỉ máy PROGRAM_VERIFIED.
 
-        if not in_step and ao is not None and prev and prev.get("torque_ao") is not None:
-            pv = prev["torque_ao"]
+        if not in_step and running and ao is not None and pp.get("torque_ao") is not None:
+            pv = pp["torque_ao"]
             if abs(ao - pv) > 800:
                 add(ts, "torque_jump", "warning", f"Lệnh mô-men (R3906→AI2) nhảy {pv:.0f} → {ao:.0f} count ngoài lúc nối", ao)
 
+        # PLC đặt R3907 = 0 khi tốc độ < ao_zero_speed (máy dừng) hoặc ở cữ trái (luật at_left): thiết kế.
         sa = r.get("speed_ao")
-        if sa is not None and prev and prev.get("speed_ao") is not None:
-            pv = prev["speed_ao"]
+        if (sa is not None and pp and pp.get("speed_ao") is not None and speed is not None
+                and speed >= ao_zero_speed and not r.get("at_left")):
+            pv = pp["speed_ao"]
             if pv > 200 and sa <= 50:
                 add(ts, "speed_limit_zero", "serious", "Giới hạn tốc độ servo về 0 – xe con không thể tự tích giấy", sa)
 
@@ -334,14 +384,12 @@ def detect_anomalies(
 # là chương trình của máy SC (anh Dũng xác nhận 09/12/2026). Đo thật MB/MC cho thấy chương trình
 # khác file (X11 = 1 nhưng Base vẫn tính từ R540) → suy luận theo X11 chỉ coi là chắc cho SC.
 
-RULES_VER = "F3"
 PROGRAM_VERIFIED = ("SC",)  # máy có chương trình PLC đã đối chiếu với file ladder
 PASS_S = 2.0  # S10 giữ đúng 2 s (T60, plan F1)
 DENSE_GAP_S = 0.25  # sườn X10 chỉ coi là "bắt được" khi mẫu liền trước cách ≤ 0,25 s (8 Hz)
 PASS_SEARCH = (-3.0, 6.0)  # tìm Pass quanh mốc nối
 DESIGN_PRE_S, DESIGN_POST_S = 0.5, 1.5  # cửa sổ thiết kế = [pass_on − 0,5, pass_off + 1,5]
-PID_ENTRY_S = 1.2  # R528 bị xoá 1 s đầu mỗi lần vào (S10 ∨ M5 ∨ dải 1500–2000) + 0,2 s sai số
-BAND_LO, BAND_HI = 1500.0, 2000.0
+PID_ENTRY_S = 1.2  # R528 bị xoá 1 s đầu mỗi lần vào (S10 ∨ M5 ∨ dải xoá PID của máy) + 0,2 s sai số
 FLOOR_LEVEL, CAP_LEVEL = 100.0, 1800.0  # kẹp R554 mặc định (ladder SC, plan F4); mức theo máy ở ngưỡng
 AFTER_SPLICE_S = 40.0
 NEG_GAP_S = 10.0  # lệnh âm: báo 1 lần cho các mẫu âm cách nhau < 10 s
@@ -365,9 +413,9 @@ def clamp_levels(thr: dict[str, float]) -> tuple[float, float]:
 
 
 def running_w(r: dict, thr: dict[str, float]) -> bool:
-    """'Đang chạy' cho luật cửa sổ: tốc độ ≥ run_speed_min; mẫu FEAT-003 (có bit M) còn cần M4 ≠ 0."""
+    """'Đang chạy' cho luật cửa sổ: tốc độ ≥ brake_base_speed của máy; mẫu FEAT-003 (có bit M) còn cần M4 ≠ 0."""
     sp = r.get("speed_mpm")
-    if sp is None or sp < thr.get("run_speed_min", 20.0):
+    if sp is None or sp < thr.get("brake_base_speed", 20.0):
         return False
     return r.get("m0_ok") is None or r.get("run") is not False
 
@@ -442,8 +490,14 @@ def _segments(rows: list[dict], cond):
     return out
 
 
-def _entries(rows: list[dict], passes) -> list:
-    """Các mốc 'vào' làm PLC xoá R528 trong 1 s (F5): pass_on, sườn lên M5, xe con đi vào dải 1500–2000."""
+def pid_band(thr: dict[str, float]) -> tuple[float, float]:
+    """Dải xe con làm PLC xoá R528 (T15) của máy: SC 1500–2000; máy khác ghi đè trong tags.json (FIX-002)."""
+    return thr.get("pid_rst_lo", 1500.0), thr.get("pid_rst_hi", 2000.0)
+
+
+def _entries(rows: list[dict], passes, thr: dict[str, float]) -> list:
+    """Các mốc 'vào' làm PLC xoá R528 trong 1 s (F5): pass_on, sườn lên M5, xe con đi vào dải xoá PID."""
+    lo, hi = pid_band(thr)
     out = [on for on, _ in passes]
     prev = None
     for r in rows:
@@ -451,8 +505,8 @@ def _entries(rows: list[dict], passes) -> list:
             if r.get("m5_stop") and prev.get("m5_stop") is False:
                 out.append(_t(r))
             pos, ppos = r.get("dancer_pos"), prev.get("dancer_pos")
-            if (pos is not None and ppos is not None and BAND_LO < pos < BAND_HI
-                    and not BAND_LO < ppos < BAND_HI):
+            if (pos is not None and ppos is not None and lo < pos < hi
+                    and not lo < ppos < hi):
                 out.append(_t(r))
         prev = r
     return out
@@ -482,7 +536,7 @@ def window_rules(rows: list[dict], thr: dict[str, float], starts: list, passes: 
     # pid_reset (viết lại, PR#2): R528 đọc lệch R528 tính lại theo ladder, ngoài 1,2 s sau mỗi lần "vào".
     # Chỉ cho máy có chương trình PLC đã đối chiếu (SC): GM xoá R528 khi xe con lên qua 2000, MB qua
     # khoảng 1800 — mốc không có trong file ladder → báo serious giả (kiểm toán DB1-01).
-    entries = sorted(_entries(rows, passes)) if pid_check else []
+    entries = sorted(_entries(rows, passes, thr)) if pid_check else []
     last_pid = None
     for r in (rows if pid_check else ()):
         calc, pid = pid_calc(r), r.get("pid_out")
@@ -648,11 +702,12 @@ def diagnose(rows: list[dict], t0, thr: dict[str, float], machine: str) -> dict:
     put("cap_s", longest(lambda r: running_w(r, thr) and r.get("out_vl") is not None and r["out_vl"] >= cap_lv, P))
     M["cap_s"]["level"], M["floor_s"]["level"] = cap_lv, floor_lv
     band, inb = 0, False
+    lo, hi = pid_band(thr)
     for r in after:
         pos = r.get("dancer_pos")
         if pos is None:
             continue
-        b = BAND_LO < pos < BAND_HI
+        b = lo < pos < hi
         band += b and not inb
         inb = b
     put("band_entries", band)

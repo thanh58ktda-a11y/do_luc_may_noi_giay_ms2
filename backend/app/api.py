@@ -32,8 +32,9 @@ from .analysis import (
     scan_anomalies,
 )
 from .config import get_settings
+from . import checks
 from .db import Session
-from .models import Event, from_db_row, samples2, splice_samples
+from .models import Event, from_db_row, samples2, splice_checks, splice_marks, splice_samples
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
@@ -142,8 +143,12 @@ def _merge(*lists: list[dict]) -> list[dict]:
     return sorted(seen.values(), key=lambda r: (r["ts"], r.get("ts_disp", r["ts"])))
 
 
-def _window_rows(machine: str, start: datetime, end: datetime) -> tuple[list[dict], str]:
-    """Mẫu của một máy trong [start, end]: splice_samples ∪ samples2 (hoặc bộ đệm khi mất DB)."""
+def _window_rows(machine: str, start: datetime, end: datetime,
+                 db_only: bool = False) -> tuple[list[dict], str]:
+    """Mẫu của một máy trong [start, end]: splice_samples ∪ samples2 (hoặc bộ đệm khi mất DB).
+
+    db_only: luồng chấm — lỗi DB thì ném ra, KHÔNG lấy bộ đệm (tránh chấm trên dữ liệu thiếu).
+    """
     try:
         with Session() as session:
             # Nạp dư 1 s: mẫu cũ ts_est lưu mốc ms rải trong giây, nhưng thuộc giây gốc.
@@ -152,6 +157,8 @@ def _window_rows(machine: str, start: datetime, end: datetime) -> tuple[list[dic
             normal = _db_rows(session, samples2, machine, start, pad)
         return [r for r in _merge(dense, normal) if start <= r["ts"] <= end], "db"
     except SQLAlchemyError:
+        if db_only:
+            raise
         hub = _hub()
         return hub.buffer.samples_window(machine, start, end), "buffer"
 
@@ -200,6 +207,7 @@ def health() -> dict:
         "writer": {"queue": hub.writer.queue_size, **hub.writer.stats, "last_error": hub.writer.last_error},
         "partitions": {"last_ok": str(hub.keeper.last_ok) if hub.keeper.last_ok else None,
                        "last_error": hub.keeper.last_error},
+        "checks": dict(hub.checker.status) if getattr(hub, "checker", None) else None,
     }
 
 
@@ -582,7 +590,7 @@ def _build_window(event: dict, rows: list[dict], pre: int, post: int) -> dict:
     }
 
 
-def _load_event(event_id: int, pre: int, post: int) -> tuple[dict, list[dict]]:
+def _load_event(event_id: int, pre: int, post: int, db_only: bool = False) -> tuple[dict, list[dict]]:
     """Nạp một sự kiện + mẫu của ĐÚNG máy đó quanh sự kiện (MySQL, hoặc bộ đệm).
 
     Luôn nạp quá mốc POST_CHECK_S một nhịp lưu để kiểm tra 30 s đủ dữ liệu.
@@ -605,7 +613,7 @@ def _load_event(event_id: int, pre: int, post: int) -> tuple[dict, list[dict]]:
         except SQLAlchemyError as exc:
             raise HTTPException(503, f"MySQL không sẵn sàng: {exc}") from exc
     rows, _ = _window_rows(event["machine"], event["ts_dt"] - timedelta(seconds=pre),
-                           event["ts_dt"] + timedelta(seconds=fetch_post))
+                           event["ts_dt"] + timedelta(seconds=fetch_post), db_only=db_only)
     return event, rows
 
 
@@ -620,6 +628,20 @@ def event_window(
     return _build_window(event, rows, pre, post)
 
 
+CHECK_PRE_S, CHECK_POST_S = 10, 15  # cửa sổ chấm = cửa sổ mặc định của tab Bất thường
+
+
+def event_report(event_id: int, pre: int = CHECK_PRE_S, post: int = CHECK_POST_S,
+                 db_only: bool = False) -> dict:
+    """Mọi thứ cần để đánh giá một sự kiện — dùng chung cho API và luồng chấm (checks.py),
+    nên kết quả chấm luôn trùng với tab Bất thường. db_only: chỉ đọc DB (luồng chấm)."""
+    event, rows = _load_event(event_id, pre, post, db_only=db_only)
+    real, check_rows, quality = _split(event, rows, post)
+    return {"event": event, "real": real, "quality": quality,
+            "anomalies": _anomalies(event, real),
+            "post_check": _post_check(check_rows, event["ts_dt"], event["kind"])}
+
+
 @router.get("/events/{event_id}/anomalies")
 def event_anomalies(
     event_id: int,
@@ -627,9 +649,8 @@ def event_anomalies(
     post: int = Query(15, ge=1, le=300),
 ) -> dict:
     """Các điểm bất thường quanh một sự kiện, kèm lý do từng điểm."""
-    event, rows = _load_event(event_id, pre, post)
-    real, check_rows, quality = _split(event, rows, post)
-    anomalies = _anomalies(event, real)
+    rep = event_report(event_id, pre, post)
+    event, real, quality, anomalies = rep["event"], rep["real"], rep["quality"], rep["anomalies"]
     levels = {"serious": 0, "warning": 1, "info": 2}
     anomalies.sort(key=lambda a: (a["ts"], levels.get(a["level"], 3)))
     at = _nearest(real, event["ts_dt"])
@@ -639,9 +660,206 @@ def event_anomalies(
         "data_quality": quality,
         "total": len(anomalies),
         "anomalies": anomalies,
-        "post_check": _post_check(check_rows, event["ts_dt"], event["kind"]),
+        "post_check": rep["post_check"],
         "at": _point_dict(at) if at else None,
     }
+
+
+# ------------------------------------------------------------------ GĐ4: chấm từng lần nối
+
+
+class MarkIn(BaseModel):
+    issue: str = Field(min_length=1, max_length=32)
+    note: str = Field("", max_length=255)
+
+
+def _parse_range(date_from: str | None, date_to: str | None, days: int = 7) -> tuple[datetime, datetime]:
+    """'2026-12-09' hoặc '2026-12-09T08:00'. Ngày không giờ ở `to` = hết ngày đó."""
+    def p(s: str, end: bool) -> datetime:
+        try:
+            d = datetime.fromisoformat(s)
+        except ValueError as exc:
+            raise HTTPException(422, f"Ngày giờ không hợp lệ: {s!r}") from exc
+        return d + timedelta(days=1) - timedelta(milliseconds=1) if end and len(s) == 10 else d
+
+    to = p(date_to, True) if date_to else datetime.now()
+    fr = p(date_from, False) if date_from else to - timedelta(days=days)
+    if fr > to:
+        raise HTTPException(422, "Khoảng ngày sai (từ > đến)")
+    return fr, to
+
+
+def _require_check_tables(session) -> None:
+    if not checks.tables_ready(session.connection()):
+        raise HTTPException(503, "Chưa có bảng splice_checks/splice_marks — chạy "
+                                 "backend/migrations/feat002_gd4_up.sql (README mục 10)")
+
+
+def _current_versions() -> tuple[dict, str]:
+    hub = collector
+    if hub is None or getattr(hub, "checker", None) is None:
+        return {}, ""
+    return hub.checker.versions(list(hub.machines))
+
+
+def _status_of(row) -> str:
+    auto = row.kind == "splice" and (row.note or "").startswith(AUTO_NOTE_PREFIX)
+    if not auto:
+        return "manual"
+    return row.verdict or "pending"
+
+
+@router.get("/issue-types")
+def issue_types() -> dict:
+    return {"issues": [{"code": k, "label": v} for k, v in checks.ISSUE_TYPES.items()],
+            "verdicts": list(checks.VERDICTS)}
+
+
+@router.get("/splice-checks")
+def list_splice_checks(
+    machine: str = Query("ALL", description="mã máy, hoặc ALL"),
+    date_from: str | None = Query(None, alias="from"),
+    date_to: str | None = Query(None, alias="to"),
+    verdict: str | None = Query(None, description="normal|warning|abnormal|stopped|no_data|idle|pending|marked|manual"),
+    limit: int = Query(500, ge=1, le=5000),
+) -> dict:
+    """Các lần nối (X10) trong khoảng ngày + kết quả chấm đã lưu + đánh dấu của người vận hành."""
+    code = None if machine.upper() == "ALL" else _machine(machine).code
+    fr, to = _parse_range(date_from, date_to)
+    c, m = splice_checks.c, splice_marks.c
+    q = (select(Event.id, Event.machine, Event.ts, Event.kind, Event.note,
+                c.verdict, c.n_serious, c.n_warning, c.rules, c.post_check, c.min_dancer,
+                c.speed_at_30s, c.n_samples, c.rules_ver, c.checked_at,
+                m.issue, m.note.label("mark_note"), m.marked_at)
+         .select_from(Event.__table__.outerjoin(splice_checks, c.event_id == Event.id)
+                      .outerjoin(splice_marks, m.event_id == Event.id))
+         .where(Event.kind.in_(("splice", "break")), Event.ts >= fr, Event.ts <= to)
+         .order_by(Event.ts.desc()).limit(limit))
+    if code:
+        q = q.where(Event.machine == code)
+    if verdict:
+        if verdict in checks.VERDICTS:
+            q = q.where(c.verdict == verdict)
+        elif verdict == "pending":
+            q = q.where(checks.auto_splice(), c.event_id.is_(None))
+        elif verdict == "marked":
+            q = q.where(m.event_id.isnot(None))
+        elif verdict == "manual":
+            q = q.where(~checks.auto_splice())
+        else:
+            raise HTTPException(422, f"verdict không hợp lệ: {verdict!r}")
+    per, default = _current_versions()
+    try:
+        with Session() as session:
+            _require_check_tables(session)
+            rows = session.execute(q).all()
+    except SQLAlchemyError as exc:
+        raise HTTPException(503, f"MySQL không sẵn sàng: {exc}") from exc
+    items = []
+    for r in rows:
+        status = _status_of(r)
+        items.append({
+            "id": r.id, "machine": r.machine, "ts": r.ts.isoformat(timespec="milliseconds"),
+            "kind": r.kind, "note": r.note, "status": status,
+            "n_serious": r.n_serious, "n_warning": r.n_warning,
+            "rules": [x for x in (r.rules or "").split(",") if x],
+            "post_check": r.post_check, "min_dancer": r.min_dancer, "speed_at_30s": r.speed_at_30s,
+            "n_samples": r.n_samples,
+            # chấm theo luật cũ (đang chờ chấm lại, hoặc mẫu đã hết hạn nên giữ kết quả cũ — C4)
+            "stale": bool(r.rules_ver and per and r.rules_ver != per.get(r.machine, default)),
+            "mark": ({"issue": r.issue, "label": checks.ISSUE_TYPES.get(r.issue, r.issue),
+                      "note": r.mark_note, "marked_at": r.marked_at.isoformat(timespec="seconds")}
+                     if r.issue else None),
+        })
+    return {"machine": code or "ALL", "from": fr.isoformat(timespec="seconds"),
+            "to": to.isoformat(timespec="seconds"), "count": len(items), "items": items}
+
+
+@router.get("/splice-checks/stats")
+def splice_check_stats(
+    date_from: str | None = Query(None, alias="from"),
+    date_to: str | None = Query(None, alias="to"),
+) -> dict:
+    """Thống kê theo máy: chỉ lần nối X10 (bấm tay cũ đếm riêng ở `manual`)."""
+    fr, to = _parse_range(date_from, date_to)
+    c, m = splice_checks.c, splice_marks.c
+    q = (select(Event.machine, Event.kind, Event.note, c.verdict, c.rules, m.issue)
+         .select_from(Event.__table__.outerjoin(splice_checks, c.event_id == Event.id)
+                      .outerjoin(splice_marks, m.event_id == Event.id))
+         .where(Event.kind.in_(("splice", "break")), Event.ts >= fr, Event.ts <= to))
+    try:
+        with Session() as session:
+            _require_check_tables(session)
+            rows = session.execute(q).all()
+    except SQLAlchemyError as exc:
+        raise HTTPException(503, f"MySQL không sẵn sàng: {exc}") from exc
+    hub = collector
+    order = list(hub.machines) if hub else []
+    out: dict[str, dict] = {}
+    for r in rows:
+        s = out.setdefault(r.machine, {
+            "machine": r.machine, "splices": 0, "manual": 0, "pending": 0,
+            **{v: 0 for v in checks.VERDICTS}, "issues": {}, "rules": {}})
+        status = _status_of(r)
+        if status == "manual":
+            s["manual"] += 1
+            continue
+        s["splices"] += 1
+        s[status] += 1
+        if r.issue:
+            s["issues"][r.issue] = s["issues"].get(r.issue, 0) + 1
+        for rule in (r.rules or "").split(","):
+            if rule:
+                s["rules"][rule] = s["rules"].get(rule, 0) + 1
+    for s in out.values():
+        s["top_rules"] = sorted(s.pop("rules").items(), key=lambda kv: (-kv[1], kv[0]))[:3]
+        s["name"] = hub.get(s["machine"]).spec.name if hub and hub.get(s["machine"]) else s["machine"]
+    ordered = [out[k] for k in order if k in out] + [v for k, v in out.items() if k not in order]
+    return {"from": fr.isoformat(timespec="seconds"), "to": to.isoformat(timespec="seconds"),
+            "machines": ordered, "issue_labels": checks.ISSUE_TYPES}
+
+
+@router.put("/splice-marks/{event_id}")
+def put_splice_mark(event_id: int, body: MarkIn) -> dict:
+    """Người vận hành đánh dấu lần nối có vấn đề (C2). Ghi đè đánh dấu cũ của lần nối đó."""
+    if body.issue not in checks.ISSUE_TYPES:
+        raise HTTPException(422, f"Loại vấn đề không hợp lệ: {body.issue!r} (có: {', '.join(checks.ISSUE_TYPES)})")
+    try:
+        with Session() as session:
+            _require_check_tables(session)
+            ev = session.get(Event, event_id)
+            if ev is None:
+                raise HTTPException(404, "Không có sự kiện này")
+            if not (ev.kind == "splice" and (ev.note or "").startswith(AUTO_NOTE_PREFIX)):
+                raise HTTPException(422, "Chỉ đánh dấu được lần nối X10 (sự kiện tự động)")
+            from sqlalchemy.dialects.mysql import insert as mysql_insert
+
+            row = {"event_id": event_id, "issue": body.issue, "note": body.note.strip(),
+                   "marked_at": datetime.now()}
+            stmt = mysql_insert(splice_marks).values(**row)
+            session.execute(stmt.on_duplicate_key_update(
+                issue=stmt.inserted.issue, note=stmt.inserted.note, marked_at=stmt.inserted.marked_at))
+            session.commit()
+    except HTTPException:
+        raise
+    except SQLAlchemyError as exc:
+        raise HTTPException(503, f"MySQL không sẵn sàng: {exc}") from exc
+    return {"event_id": event_id, "issue": body.issue, "label": checks.ISSUE_TYPES[body.issue],
+            "note": row["note"]}
+
+
+@router.delete("/splice-marks/{event_id}")
+def delete_splice_mark(event_id: int) -> dict:
+    try:
+        with Session() as session:
+            _require_check_tables(session)
+            n = session.execute(splice_marks.delete().where(splice_marks.c.event_id == event_id)).rowcount
+            session.commit()
+    except HTTPException:
+        raise
+    except SQLAlchemyError as exc:
+        raise HTTPException(503, f"MySQL không sẵn sàng: {exc}") from exc
+    return {"event_id": event_id, "deleted": n}
 
 
 # ------------------------------------------------------------------ FEAT-003 GĐ B
