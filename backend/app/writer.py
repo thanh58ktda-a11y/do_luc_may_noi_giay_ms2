@@ -127,10 +127,18 @@ class DbWriter:
                 for i in range(0, len(rows), CHUNK):
                     conn.execute(insert(table).prefix_with("IGNORE"), rows[i:i + CHUNK])
             if dedupe_events:
-                evs = [e for e in evs if conn.execute(
-                    select(Event.id).where(and_(Event.machine == e["machine"], Event.ts == e["ts"],
-                                                Event.kind == e["kind"])).limit(1)
-                ).first() is None]
+                seen, kept = set(), []
+                for e in evs:  # trùng trong cùng lô (bộ đệm có thể chứa 1 sự kiện 2 lần) hoặc đã có trong DB
+                    key = (e["machine"], e["ts"], e["kind"])
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    if conn.execute(
+                        select(Event.id).where(and_(Event.machine == e["machine"], Event.ts == e["ts"],
+                                                    Event.kind == e["kind"])).limit(1)
+                    ).first() is None:
+                        kept.append(e)
+                evs = kept
             if evs:
                 conn.execute(insert(Event.__table__), evs)
 

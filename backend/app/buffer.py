@@ -107,7 +107,10 @@ class SpoolBuffer:
                 continue
         with self._lock:
             self._append_locked(decoded)
-        legacy.rename(legacy.with_name(legacy.name + ".migrated-feat002"))
+        target = legacy.with_name(legacy.name + ".migrated-feat002")
+        if target.exists():  # đã chuyển 1 lần trước đó (backend cũ ghi lại file) → không đè, không lỗi
+            target = legacy.with_name(f"{legacy.name}.migrated-feat002-{datetime.now():%Y%m%d-%H%M%S}")
+        legacy.rename(target)
         log.info("Đã chuyển %d dòng từ bộ đệm cũ %s sang spool (máy %s)", len(decoded), legacy.name, LEGACY_MACHINE)
 
     # ------------------------------------------------------------ memory
