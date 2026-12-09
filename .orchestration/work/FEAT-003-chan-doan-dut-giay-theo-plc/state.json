@@ -1,0 +1,90 @@
+{
+  "feature_id": "FEAT-003-chan-doan-dut-giay-theo-plc",
+  "current_state": "APPROVED",
+  "history": [
+    {
+      "timestamp": "2026-12-08T22:40:00+07:00",
+      "state": "DRAFT_PLAN",
+      "by": "claude",
+      "note": "Lập plan theo yêu cầu 'Lập plan' (sau phân tích chương trình PLC MAY NOI 2)"
+    },
+    {
+      "timestamp": "2026-12-08T22:55:00+07:00",
+      "state": "PLAN_REVIEWED",
+      "by": "subagent",
+      "note": "plan_review r1: PLAN_NEEDS_CHANGES (0 CRITICAL, 6 HIGH, 8 MEDIUM, 2 LOW); Claude sửa plan bản 2 xử lý đủ 16 điểm (F13 thứ tự R3904, pid_reset tính lại R528, luật chỉ khi chạy >=20, X8 = khoá liên động, to_db_row đổi dấu, nơi chạy luật a/b/c, bỏ khối S10, ngân sách thời gian), golden r2 thêm #51; chờ Cổng PLAN"
+    },
+    {
+      "timestamp": "2026-12-09T08:30:00+07:00",
+      "state": "PLAN_APPROVED",
+      "by": "developer",
+      "note": "Anh Dũng: \"Duyệt, làm FEAT-003 A+B trước\" (Q1 = FEAT-003 GĐ A+B trước FEAT-002 GĐ2; Q2–Q5 chưa trả lời → theo mặc định trong plan)"
+    },
+    {
+      "timestamp": "2026-12-09T08:05:00+07:00",
+      "state": "IN_DEVELOPMENT",
+      "by": "claude",
+      "note": "GĐ A trong worktree D:/May_Noi_GIAY_MS2_feat003, nhánh feature/FEAT-003-chan-doan-dut-giay"
+    },
+    {
+      "timestamp": "2026-12-09T07:10:00+07:00",
+      "state": "CHANGES_REQUESTED",
+      "by": "subagent",
+      "note": "GĐ A deep_audit r1: 1 HIGH (DA1-01 base_zero), 3 MEDIUM, 8 LOW"
+    },
+    {
+      "timestamp": "2026-12-09T07:45:00+07:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "claude",
+      "note": "Sửa DA1-01…10; test gd_a r3 48/48, migration r2 21/21"
+    },
+    {
+      "timestamp": "2026-12-09T08:20:00+07:00",
+      "state": "AUDIT_PASSED",
+      "by": "subagent",
+      "note": "GĐ A deep_audit r2: APPROVED (0 CRITICAL/HIGH, ca 16–18 khớp); 4 LOW mới, Claude sửa DA2-01 (README). Còn: đo 10 phút §3.2, anh xác nhận F3/tags.json/spool, merge 68f82b0"
+    },
+    {
+      "timestamp": "2026-12-09T08:30:00+07:00",
+      "state": "APPROVED",
+      "by": "developer",
+      "note": "GĐ A: anh Dũng \"Commit chạy lệnh luôn cho tôi\" → Claude commit bdac54c trên feature/FEAT-003-chan-doan-dut-giay (worktree D:/May_Noi_GIAY_MS2_feat003). Còn mở: xác nhận MB/MC khác file PLC (F3), bỏ bước spool rỗng, merge 68f82b0, đo 10 phút."
+    },
+    {
+      "timestamp": "2026-12-09T10:30:00+07:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "claude",
+      "note": "GĐ B xong code + test (gd_b 18/18, api 12/12, gd_a 48/48), giao deep_audit_gdb_r1"
+    },
+    {
+      "timestamp": "2026-12-09T13:00:00+07:00",
+      "state": "AUDIT_PASSED",
+      "by": "subagent",
+      "note": "GĐ B deep_audit_gdb r3 APPROVED (0 CRITICAL/HIGH, ca 1–7 khớp golden; gd_b 29/29, gd_a 48/48, api 12/12). Mở: DB3-01 mức kẹp 1800/100 theo SC, GM/MB/MC kẹp 2000 (anh chọn); mức cap_dancer_below 2900; plan ca 5 lệch 1 s"
+    },
+    {
+      "timestamp": "2026-12-09T16:30:00+07:00",
+      "state": "AUDIT_PASSED",
+      "by": "subagent",
+      "note": "GĐ B deep_audit_gdb r4 APPROVED (DB3-01 phần trần theo máy; gd_b 33/33, gd_a 48/48, api 12/12; ca 1–7 khớp). Mở DB4-01 MEDIUM: sàn MB 20 / GM 70 chưa đặt"
+    },
+    {
+      "timestamp": "2026-12-09T16:35:00+07:00",
+      "state": "APPROVED",
+      "by": "claude",
+      "note": "Anh Dũng: \"1. Oki, đặt mức riêng cho từng máy. 2. Oki, đồng ý 3. Code theo số thật\" (trả lời câu hỏi commit GĐ B hay sửa DB3-01 trước rồi commit)"
+    },
+    {
+      "timestamp": "2026-12-09T20:30:00+07:00",
+      "state": "AUDIT_PASSED",
+      "by": "subagent",
+      "note": "GĐ B deep_audit_gdb r5 APPROVED (DB4-01 sàn GM 70 / MB 20; gd_b 35/35, gd_a 48/48, api 12/12; ca 1–7 khớp). Mở: DB5-01 LOW, DB5-02..04 INFO"
+    },
+    {
+      "timestamp": "2026-12-09T20:31:00+07:00",
+      "state": "APPROVED",
+      "by": "claude",
+      "note": "Anh Dũng: \"MB 20, GM 70\""
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+== B1: collector ==
+[PASS] Mô phỏng: X10 0→1 không sinh sự kiện -> []
+[PASS] Mô phỏng: không lưu mẫu nào -> 0
+[PASS] Mô phỏng: không bật ghi dày
+[PASS] Mô phỏng: không có cảnh báo 'Bắt đầu nối giấy'
+[PASS] PLC thật: đúng 2 sự kiện nối tự động (không sinh sườn giả sau khi mất PLC) -> ['Tự động: X10 = 1 (tín hiệu nối giấy)', 'Tự động: X10 = 1 (tín hiệu nối giấy)']
+[PASS] Sự kiện tự động có tiền tố 'Tự động:'
+[PASS] Chỉ lưu mẫu ok=1, sim=0 -> 6
+[PASS] trigger_burst không đẩy mẫu mô phỏng
+== B2: phân tích chỉ dùng số thật ==
+[PASS] Đứt + tốc độ tụt → ok_zero -> Tốc độ về 0 sau 2 s kể từ lúc ghi Đứt (máy đã dừng)
+[PASS] Đứt + tốc độ không giảm (đủ 30 s) → break_unconfirmed -> Sau 30 s tốc độ vẫn 180 m/phút — tốc độ không giảm sau khi ghi Đứt, kiểm tra lại có đứt thật không
+[PASS] Đứt + chưa đủ 30 s dữ liệu → pending -> Chưa đủ 30 s dữ liệu sau sự kiện để kết luận
+[PASS] Chỉ có mẫu mô phỏng → no_real_data -> Không có dữ liệu PLC thật quanh sự kiện (đang mô phỏng / mất PLC)
+[PASS] Nối + máy vẫn chạy (đủ 30 s) → still_running -> Sau 30 s máy vẫn chạy 180 m/phút (nối thành công hoặc chưa xử lý dừng)
+[PASS] Cửa sổ trộn: chỉ giữ mẫu thật, verdict mixed -> {'real': 10, 'sim': 10, 'total': 20, 'verdict': 'mixed'}
+== Đối chiếu sự kiện thật 08/12/2026 (chỉ đọc MySQL) ==
+   id=8 15:35:10 Đứt: quality={'real': 0, 'sim': 509, 'total': 509, 'verdict': 'sim_only'} post_check=no_real_data anomalies=0 points=0
+[PASS] id=8: sim_only, không phân tích số giả
+   id=9 15:35:12 Nối: quality={'real': 0, 'sim': 519, 'total': 519, 'verdict': 'sim_only'} post_check=no_real_data anomalies=0 points=0
+[PASS] id=9: sim_only, không phân tích số giả
+   id=10 15:35:14 Đứt: quality={'real': 0, 'sim': 508, 'total': 508, 'verdict': 'sim_only'} post_check=no_real_data anomalies=0 points=0
+[PASS] id=10: sim_only, không phân tích số giả
+   id=11 15:36:00 Nối tự động: quality={'real': 0, 'sim': 501, 'total': 501, 'verdict': 'sim_only'} post_check=no_real_data anomalies=0 points=0
+[PASS] id=11: sim_only, không phân tích số giả
+   id=12 15:37:30 Nối tự động: quality={'real': 0, 'sim': 501, 'total': 501, 'verdict': 'sim_only'} post_check=no_real_data anomalies=0 points=0
+[PASS] id=12: sim_only, không phân tích số giả
+[PASS] Danh sách sự kiện: id 8–12 gắn data=sim -> {8: 'sim', 9: 'sim', 10: 'sim', 11: 'sim', 12: 'sim'}
+== B3: chặn bấm trùng (không ghi DB) ==
+[PASS] Sự kiện tự động trước đó không chặn bấm tay -> {'id': -2, 'kind': 'break', 'note': '', 'queued_samples': 0}
+[PASS] Bấm Nối 0 s sau Đứt → 409 -> Vừa ghi Đứt lúc 16:08:57 — bấm lại sau 10 s (chặn bấm trùng)
+[PASS] Ghi chú (note) không bị chặn
+[PASS] Sau 10 s được ghi lại
+[PASS] Mất PLC: vẫn ghi, gắn '[lúc ghi: mất PLC]' -> đứt ở lô 3 [lúc ghi: mất PLC]
+
+TẤT CẢ ĐẠT: 25 mục

@@ -1,0 +1,16 @@
+d41d8cd98f00b204e9800998ecf8427e *backend/app/__init__.py
+402c1ab9c82101c24ac43daef1e759af *backend/app/analysis.py
+db189a67026e6b77a1639f73fba95a86 *backend/app/api.py
+9e10cfccae5b69a96d7dbd3a5063364c *backend/app/buffer.py
+50ed7da4c5a939db3c9b6e5ae80580bb *backend/app/collector.py
+fee214da50d06eee2b33b5090f57830d *backend/app/config.py
+f1deccf53dce4f6c8b7652451de101f2 *backend/app/db.py
+50db9e42d950049e5cdfdc64a5f4a6e1 *backend/app/machine.py
+a2578d407425bef5802d32b3cbfbcef0 *backend/app/main.py
+bcbb60b5f87e95af8684f20ab74accdd *backend/app/modbus_client.py
+bc9d9aaf86abf20a0dd9e867b2e8c8e0 *backend/app/models.py
+2960232f87f1a94bd16346988f1448ee *backend/app/partitions.py
+d94b8d883e266a2d062d50627ee674ca *backend/app/tags.py
+d582381b0844313a920552680520a6f0 *backend/app/writer.py
+c768296d6e2d4e3f97efe3841abcd521 *config/tags.json
+8b4a1e4709ac2cd0b34b9094fc656ead *docs/plc-map.md

@@ -1,0 +1,19 @@
+{
+  "id": "FEAT-002-giam-sat-5-vi-tri",
+  "level": "L2",
+  "mode": "A",
+  "db_change": true,
+  "restart_backend": true,
+  "scope_files": ["backend/app/*.py", "backend/migrations/feat002_*.sql", "config/tags.json (cần cho phép)",
+                  "docs/plc-map.md (cần cho phép)", "backend/frontend/index.html", "backend/frontend/app.js",
+                  "backend/frontend/style.css", "backend/frontend/overview.js", "README.md"],
+  "acceptance": [
+    "5 máy đọc song song mỗi máy 1 luồng, ổn định >= 8 Hz; 1 PLC mất mạng không ảnh hưởng máy khác",
+    "Bảng samples2/splice_samples/samples_1m/machines theo plan §3, ts DATETIME(3), PK (machine, ts), partition",
+    "Dữ liệu cũ chuyển sang samples2 (SC), bảng cũ giữ nguyên tên samples_legacy_sc; đối chiếu số dòng",
+    "Xem trực tiếp qua SSE, không đọc DB; mỗi đường <= 1200 điểm",
+    "API series rút gọn min-max <= max_points, giữ được gai",
+    "Bảng đối chiếu §7 chạy đạt bằng script trong test_logs/"
+  ],
+  "phases": 4
+}

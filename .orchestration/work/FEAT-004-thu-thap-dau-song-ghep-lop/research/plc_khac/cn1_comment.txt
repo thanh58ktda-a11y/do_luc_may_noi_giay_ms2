@@ -1,0 +1,89 @@
+REF	COMMENT	DESCRIPTION
+X2	SS_BT3	
+X4	SS_BT1	
+X5	Slow1_BT2	
+X6	LM1_BT2	
+X7	Slow2_BT2	
+X8	LM2_BT2	
+X9	SS BTXoay	
+X10	SS_BT3	
+X11	SS_MR2	
+X12	Wap Min	
+X13	Wap Max	
+X14	SS Ṣ A	
+X15	SS Rùa_A Ra	
+X16	SS Rùa_A Vào	
+X17	SS Tho_A Vào	
+X18	SS Tho_A Ra	
+X19	SS Ṣ B	
+X20	SS Ṣ B2	
+X21	SS Rùa_B Ra	
+X22	SS Rùa_B Vào	
+X23	SS Tho_B Vào	
+X24	SS Tho_B Ra	
+X52	SS_Lên Robot	
+X53	SS_Lên Robot	
+Y0	BT1_R	
+Y1	BT1_F	
+Y2	BTXoay R	
+Y3	BTXoay F	
+Y4	Xoay_R	
+Y5	Xoay_F	
+Y6	Xoay_Slow	
+Y7	Brack	
+Y8	BT3_F	
+Y9	BT3_R	
+Y10	Rùa_A Ra	
+Y11	Rùa_A Vào	
+Y12	Tho_A Ra	
+Y13	Tho_A Vào	
+Y14	Rùa_B Vào	
+Y15	Rùa_B Ra	
+Y16	Tho_B Vào	
+Y17	Tho_B Ra	
+Y18	BT4_F	
+Y19	BT4_R	
+Y20	BT3 ->Rùa A	
+Y21	BT3 ->Rùa B	
+Y22	Ṣ A_1	
+Y23	Ṣ A_2	
+Y24	Ṣ B_1	
+Y25	Ṣ B_2	
+Y26	Tôm B_ON	
+Y27	Tôm A_ON	
+Y28	Wap ++	
+Y29	Wap --	
+Y30	Solenoi_B4	
+Y31	Solenoi_B5	
+M200	Paper => 2	
+M210	R2 Running	
+S4	SS1_BT1	
+S30	Ṣ A Lên	
+S31	Ṣ A Lên	
+S127	Tho_B -> Line	
+S137	Tho_A -> Line	
+S200	Clamp	
+S201	Roll Ready	
+S202	BT1 Run	
+S203	BTX Run	
+S204	BTX Roll	
+S205	BTX XoayT	
+S206	BTNgua Run	
+S207	BTX XoayN	
+S502	Paper => 2	
+S610	Line Busy	
+S710	Wap Auto	
+S910	Auto1	
+S911	Robot Lên	
+S912	Rùa Ra	
+S913	Ṣ Down	
+S914	Rùa Vào	
+S920	Auto2	
+S921	Robot Lên	
+S922	Rùa Ra	
+S923	Ṣ Down	
+S924	Rùa Vào	
+S931	Robot Lên	
+S932	Rùa Ra	
+T11	SS_BT3	
+T100	Roll Come	

@@ -1,0 +1,48 @@
+{
+  "id": "FEAT-003-chan-doan-dut-giay-theo-plc",
+  "level": "L2",
+  "mode": "A",
+  "db_change": true,
+  "restart_backend": true,
+  "depends_on": [
+    "FEAT-002 GĐ1 committed (GĐ A,B)",
+    "không song song FEAT-002 GĐ2 (GĐ A,B)",
+    "FEAT-002 GĐ2 committed (GĐ C)"
+  ],
+  "scope_files": [
+    "backend/app/tags.py",
+    "backend/app/modbus_client.py",
+    "backend/app/machine.py",
+    "backend/app/models.py",
+    "backend/app/partitions.py",
+    "backend/app/analysis.py",
+    "backend/app/api.py",
+    "backend/migrations/feat003_up.sql",
+    "backend/migrations/feat003_check.sql",
+    "backend/migrations/feat003_down.sql",
+    "backend/frontend/index.html",
+    "backend/frontend/app.js",
+    "backend/frontend/style.css",
+    "backend/frontend/overview.js",
+    "config/tags.json (cần cho phép)",
+    "docs/plc-map.md (cần cho phép)",
+    "docs/plc-ladder-notes.md",
+    "Máy nối giấy sóng 2 - Hồ sơ thiết bị.md",
+    "README.md",
+    ".orchestration/work/FEAT-003-chan-doan-dut-giay-theo-plc/test_logs/feat003_*.py"
+  ],
+  "acceptance": [
+    "Tag mới §3.1 đọc được trên cả 5 máy; brake_a/brake_b/torque_ao/speed_ao đọc int16; to_db_row/from_db_row đổi dấu đúng",
+    ">= 95% vòng <= 125 ms mỗi máy (10 phút, 1 tiến trình đọc); khối luân phiên tuổi <= 1,5 s p95; lỗi khối luân phiên không mất mẫu nhanh",
+    "Migration feat003 up/check/down đúng trên paper_tension_test, không mất dòng; schema_ready kiểm tra cột FEAT-003",
+    "/diagnosis (§4.2), /scan, luật §4.3 (a)(b)(c), sự kiện estop/drift, rules_ver F3",
+    "Bảng đối chiếu §8 ca 1-20 đạt bằng script trong test_logs/",
+    "Không có lệnh ghi Modbus nào trong code"
+  ],
+  "phases": [
+    "A thu thập + DB",
+    "B phân tích + API",
+    "C giao diện",
+    "D tài liệu"
+  ]
+}

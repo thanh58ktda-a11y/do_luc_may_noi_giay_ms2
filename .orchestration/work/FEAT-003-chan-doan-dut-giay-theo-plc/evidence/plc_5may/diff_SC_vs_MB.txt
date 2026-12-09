@@ -1,0 +1,367 @@
+--- C:/Users/ADMINI~1/AppData/Local/Temp/claude/s/292769253367/scratchpad/plc/SC.m2	2026-12-09 20:56:37.532966200 +0700
++++ C:/Users/ADMINI~1/AppData/Local/Temp/claude/s/292769253367/scratchpad/plc/MB.m2	2026-12-09 20:56:38.581795800 +0700
+@@ -73,9 +73,6 @@
+ Rs: 100
+ Td: D1000
+ L : 10
+-ORG X2
+-AND X3
+-AND OPEN
+ ORG TU X2
+ AND M100
+ LD TU X3
+@@ -127,6 +124,8 @@
+ LD X3
+ AND NOT M100
+ ORLD
++AND SHORT
++AND NOT M5
+ OUT M6
+ ORG TU M6
+ AND SHORT
+@@ -174,6 +173,7 @@
+ Sb: 150
+ AND SHORT
+ AND NOT S10
++AND NOT M5
+ FUN 08 _.MOV
+ S : 150
+ D : R1004
+@@ -559,6 +559,8 @@
+ Ts: R3822
+ D : R3800
+ L: 1
++ORG SHORT
++AND OPEN
+ ORG OPEN
+ ORG M1020
+ AND X6
+@@ -681,16 +683,24 @@
+ Sa: R3802
+ Sb: R3804
+ D : R3810
++ORG M1921
++TU
++ANDF 172_.<
++Sa: R3906
++Sb: R3810
++LD OPEN
++FUN 11 _.(+)
++Sa: 100
++Sb: R3906
++D : R3906
+ ORG SHORT
++ANDF 171_.>
++Sa: R3906
++Sb: R3810
+ FUN 08 _.MOV
+ S : R3810
+ D : R3906
+-ORGF 172_.<
+-Sa: R50
+-Sb: 400
+-FUN 08 _.MOV
+-S : 400
+-D : R50
++ORG OPEN
+ ORG S10
+ FUN 08 _.MOV
+ S : R50
+@@ -716,21 +726,6 @@
+ FUN 08D_.MOV
+ S : D3908
+ D : R3907
+-ORGF 171_.>
+-Sa: D4020
+-Sb: 2500
+-AND NOT X8
+-AND OPEN
+-AND SHORT
+-FUN 33 _.LCNV
+-MD: 0
+-S : D4020
+-Ts: R1500
+-D : R1505
+-L: 1
+-FUN 08 _.MOV
+-S : R1505
+-D : R3907
+ ORG X6
+ AND SHORT
+ AND M1021
+@@ -741,15 +736,34 @@
+ ORG M5
+ FUN 08D_.MOV
+ S:
+-500
++600
+ D : R3907
+ ORGF 172_.<
+ Sa: R114
+-Sb: 5
++Sb: 10
+ AND NOT X8
++AND SHORT
+ FUN 08 _.MOV
+ S: 0
+ D : R3907
++FUN 08 _.MOV
++S : 500
++D : R3906
++ORGF 171_.>
++Sa: D4020
++Sb: 2500
++AND NOT X8
++AND OPEN
++AND SHORT
++FUN 33 _.LCNV
++MD: 0
++S : D4020
++Ts: R2000
++D : R2005
++L: 1
++FUN 08 _.MOV
++S : R2005
++D : R3907
+ ORG SHORT
+ FUN 33 _.LCNV
+ MD: 0
+@@ -1119,20 +1133,15 @@
+ Sa: R500
+ Sb: R502
+ D : R504
+-ORG S10
+-LD M5
+-ORLD
+-AND SHORT
+-OUT TR 0
++ORG M5
++OR S10
+ AND SHORT
+-LD TR 0
+-AND OPEN
++RST( ) R518
++LD OPEN
+ FUN 12 _.(-)
+ Sa: R500
+ Sb: 500
+ D : R502
+-LD TR 0
+-RST( ) R518
+ ORGF 171_.>
+ Sa: R504
+ Sb: -100
+@@ -1140,7 +1149,7 @@
+ Sa: R500
+ Sb: 2900
+ AND NOT T12
+-T12 .01 50
++T12 .01 30
+ ORG TU T12
+ AND SHORT
+ ANDF 172_.<
+@@ -1149,11 +1158,11 @@
+ LD OPEN
+ FUN 11 _.(+)
+ Sa: R502
+-Sb: 20
++Sb: 50
+ D : R502
+ ORGF 171_.>
+ Sa: R500
+-Sb: 2900
++Sb: 2800
+ T68 .1 600
+ ORG TU T68
+ AND SHORT
+@@ -1242,101 +1251,66 @@
+ Sb:
+ 100
+ D : R528
+-ORG OPEN
+-LD S10
+-OR M5
+-AND SHORT
+-ORLD
+-LDF 171_.>
++ORGF 171_.>
+ Sa: R500
+-Sb: 1500
++Sb: 1800
+ ANDF 172_.<
+ Sa: R500
+ Sb: 2000
++LD S10
++OR M5
++AND SHORT
+ ORLD
+ OUT TR 0
+ AND NOT T15
+ RST( ) R528
+ LD TR 0
+ T15 .01 100
+-ORG NOT X11
+-LD OPEN
+-FUN 13 _.(*)
+-Sa: R540
+-Sb: R524
+-D : R542
+-ORG NOT X11
+-LD OPEN
+-FUN 14D_.(/)
+-Sa: R542
+-Sb:
+-100
+-D : R544
+-ORG NOT X11
+-LD OPEN
+-FUN 11 _.(+)
+-Sa: R528
+-Sb: R544
+-D : R554
+-ORG X11
+-LD OPEN
+-FUN 13 _.(*)
+-Sa: R640
+-Sb: R524
+-D : R542
+-ORG X11
+-LD OPEN
+-FUN 14D_.(/)
+-Sa: R542
+-Sb:
+-100
+-D : R544
+-ORG OPEN
+-ORG X11
+-LD OPEN
+-FUN 11 _.(+)
+-Sa: R528
+-Sb: R544
+-D : R554
+ ORGF 171_.>
+ Sa: D4020
+-Sb: 2900
++Sb: 2950
+ TU
+-AND SHORT
+ FUN 08 _.MOV
+ S : 1000
+ D : R540
+-FUN 08 _.MOV
+-S : 1000
+-D : R640
+ ORGF 171_.>
+ Sa: D4020
+-Sb: 2600
++Sb: 2500
+ TU
+-AND SHORT
+ FUN 08 _.MOV
+ S : 800
+ D : R540
+-FUN 08 _.MOV
+-S : 800
+-D : R640
+ ORGF 172_.<
+ Sa: D4020
+ Sb: 1800
+ OR S10
+ TU
+-AND SHORT
+ FUN 08 _.MOV
+ S : 700
+ D : R540
+-FUN 08 _.MOV
+-S : 700
+-D : R640
+ ORG OPEN
++ORG SHORT
++LD OPEN
++FUN 13 _.(*)
++Sa: R540
++Sb: R524
++D : R542
++ORG SHORT
++LD OPEN
++FUN 14D_.(/)
++Sa: R542
++Sb:
++100
++D : R544
++ORG SHORT
++LD OPEN
++FUN 11 _.(+)
++Sa: R528
++Sb: R544
++D : R554
+ ORGF 171_.>
+ Sa: R554
+ Sb: 2000
+-AND NOT X11
+ FUN 08 _.MOV
+ S : 1800
+ D : R554
+@@ -1345,7 +1319,7 @@
+ Sb: 100
+ ANDF 171_.>
+ Sa: R1004
+-Sb: 250
++Sb: 200
+ FUN 08 _.MOV
+ S : 100
+ D : R554
+@@ -1357,12 +1331,6 @@
+ FUN 08 _.MOV
+ S : 20
+ D : R554
+-ORG M302
+-AND OPEN
+-FUN 08 _.MOV
+-S: 0
+-D : R554
+-ORG OPEN
+ ORGF 172_.<
+ Sa: R554
+ Sb: 100
+@@ -1383,30 +1351,12 @@
+ Sa: D4020
+ Sb: 2800
+ OUT M301
+-ORGF 172_.<
+-Sa: R554
+-Sb: 100
+-ANDF 175_.=<
+-Sa: R1004
+-Sb: 200
+-ANDF 172_.<
+-Sa: D4020
+-Sb: 2000
+-AND OPEN
+-OUT M302
+-ORG OPEN
+-ORGF 171_.>
+-Sa: R554
+-Sb: 2000
+-AND X11
+-FUN 08 _.MOV
+-S : 1800
+-D : R554
+ ORG OPEN
+ ORG SHORT
+ FUN 08 _.MOV
+ S : R554
+ D : R3904
++ORG OPEN
+ ORG S10
+ FUN 08 _.MOV
+ S : 4096
+@@ -1428,7 +1378,7 @@
+ RST( ) M50
+ ORGF 172_.<
+ Sa: R114
+-Sb: 20
++Sb: 15
+ FUN 08 _.MOV
+ S : R544
+ D : R3904

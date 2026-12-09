@@ -1,0 +1,249 @@
+REF	COMMENT	DESCRIPTION
+X0	HSC0_Enc	
+X1	HSC0_Enc	
+X2	SS_Left_MR	
+X3	SS_Right_MR	
+X4	HSC1_Paper_In	
+X5	HSC2_Paper_Out	
+X6	LS Dancer_L	
+X7	SS Speed	
+X8	SS SV_Left	
+X9	LS Dancer_R	
+X10	Carrier_L ->Left	
+X11	Signal Brack	
+X12	Carrier L->Cente	
+X13	Left ->Cut	
+X14	Left ->Brack	
+X15	Left ->Clamp	
+X16	Carrier_R-Out	
+X17	Carrier_R ->Stop	
+X18	Carrier R->Cente	
+X19	Right ->Cut	
+X20	Right ->Brack	
+X21	Right ->Clamp	
+X22	Dacer -->Left	
+X23	Dacer -->Right	
+X26	LS_Carrier_L-In	
+X27	LS_Carrier_L=Out	
+X28	LS_Carrier_Cente	
+X29	LS_Carrier_R-Out	
+X30	LS_Carrier_R-In	
+X31	LS_Left	
+X32	LS_Right	
+X33	SS-SV_Right	
+X34	SS_Right	
+X35	Estop	
+Y0	ON Captan	
+Y1	Servo Run	
+Y2	Brak Captan	
+Y3	Carrier-R-Out	
+Y4	Carrier-R-In	
+Y5	Head ->Left	
+Y6	Head ->Right	
+Y7	Auto Left	
+Y8	Auto Right	
+Y9	Bracking Left	
+Y10	Bracking Right	
+Y11	Paper  Stop L	
+Y12	Ready Lamp	
+Y13	Paper Stop R	
+Y14	Carrier-L Out	
+Y15	Carrer-L In	
+Y16	Clamp Left	
+Y17	Clamp Right	
+Y18	Left ->Key	
+Y19	Right ->Key	
+Y20	Lock ->Left	
+Y21	Servo RST	
+Y22	Pass ->Left	
+Y23	Pass ->Right	
+Y24	Knife_Left	
+Y25	Knife_Right	
+Y26	SupRoll_Left	
+Y27	SupRoll_Right	
+M0	E-Stop	
+M2	Min Size	
+M4	Run_Bit	
+M5	Stop_Bit	
+M6	Counter PLS	
+M14	Carier ->Left	
+M15	Carier ->Right	
+M16	Carier ->Center	
+M17	Carier Stop	
+M27	Suct Left	
+M28	Suct Right	
+M29	Brack Left	
+M30	Brack Right	
+M31	Cut Paper	
+M38	LS_Carrier_Cente	
+M60	DIA Small	
+M100	Left / Right	
+M112	Left Small	
+M113	Right Small	
+M199	Carrier ->Stop	
+M210	Carrier_L-Out	
+M211	Open ->Left	
+M212	Clock ->Left	
+M213	Left Bracking	
+M214	Clamp ->Left	
+M215	Ready ->Left	
+M216	Carrier_L-In	
+M218	Pass ->Left	
+M220	Carrier_R-Out	
+M221	Open ->Right	
+M222	Clock ->Right	
+M223	Right Bracking	
+M224	Clamp ->Right	
+M225	Ready ->Right	
+M226	Carrier_R-In	
+M228	Pass ->Right	
+M234	Roll ->Brack	
+M235	Paper ->Stop	
+M240	Pass->1S	
+M241	Pass 2S	
+M242	Pass 5S	
+M243	Pass 10S	
+M244	Pass 20S	
+M250	Turbo Bit	
+M252	SS_DIA	
+M260	Left	
+M270	Right	
+M900	Medium/Liner	
+M1000	Run Servo	
+M1020	Dancer Orgirin	
+M1021	Dancer ->Left	
+M1022	Dancer ->Right	
+M1023	Dancer ->Auto	
+M1030	Torque --	
+M1031	Torque ++	
+M1838	Port4_Fault	
+M1938	Port4_Ready	
+M1939	Port4_Fault	
+S10	Pass Time	
+S100	Cut_Cmd	
+T100	Direction_R	
+T101	Direction_L	
+T120	PV_Pos < SV_Pos	
+T131	Roll ->Stop	
+T132	Paper ->Stop	
+T133	Pass Timer	
+T134	Knife Delay	
+T150	Pass 2S	
+T160	Pass 1S	
+T162	Pass 50S	
+T163	Pass 10S	
+T164	Pass 20S	
+T199	Origin	
+C251	Comm Erro	
+C254	Comm Erro	
+R100	Speed	
+R500	PV	
+R502	SV	
+R504	#VL	
+R510	Kp	
+R512	Kp Out	
+R514	Kp Out	
+R518	Kp Offset	
+R520	Kp Out	
+R524	R/Rmax	
+R528	PID_Output	
+R540	Base Max	
+R544	Base Out	
+R554	Out VL	
+R990	ENC_DIA	
+R1004	DIA Metter	
+R3800	Analog_O2	
+R3802	Direction	
+R3804	Max Torque	
+R3810	Analog_O2	
+R3818	% Torque DIA_Sma	
+R3820	% Torque HMI	
+R3822	LCNV %_Torque	
+R3823	LCNV %_Torque	
+R3824	LCNV %_Torque	
+R3825	LCNV %_Torque	
+R3904	Left_Bracking	
+R3905	Right_Bracking	
+R3906	Torque	
+R3907	Speed	
+D700	Scale	
+D710	Met_1	
+D718	Size_0	
+D719	Size_0	
+D720	Size_1	
+D721	Size_2	
+D722	Size_2	
+D738	GSM_0	
+D739	GSM_0	
+D740	GSM_1	
+D742	GSM_2	
+D760	Kg_Run	
+D768	Kg_0	
+D770	Kg_1	
+D772	Kg_2	
+D780	Kilogam_1	
+D782	Kilogam_2	
+D788	ID_0	
+D790	ID_1	
+D792	ID_2	
+D1012	AVR Counter	
+D1020	DIA Scale	
+D2904	Analog_Bracking	
+D3000	PID PV	
+D3001	PID SV	
+D3002	PID_Arl_H_15000	
+D3003	PID_Arl_L_3000	
+D3004	PID_100%_16383	
+D3005	PID_0%_0	
+D3006	PID Input	
+D3010	PID Out	
+D3020	PID_KP_10/60	
+D3021	PID_KI_10/100	
+D3036	PID DIF	
+D3040	DIA_KP	
+D3041	DIA_KP	
+D3042	DIA_KP	
+D3043	DIA_KP	
+D3044	DIA_KP_OUT	
+D3050	PID_Brack	
+D3051	PID_Brack	
+D3052	PID_Brack	
+D3053	PID_Brack	
+D3054	PID_Brack_Out	
+D3055	DIA_BrackMax	
+D3056	DIA_BrackMax	
+D3057	DIA_BrackMax	
+D3058	DIA_BrackMax	
+D3059	DIA_BrackMax_Out	
+D3060	Analog_%	
+D3061	Analog_%	
+D3062	Analog_%	
+D3063	Analog_%	
+D3064	Analog_%_Out	
+D3065	DIA_BrackMin	
+D3066	DIA_BrackMin	
+D3067	DIA_BrackMin	
+D3068	DIA_BrackMin	
+D3069	DIA_BrackMin_Out	
+D3900	Modbus Enc	
+D3902	Modbus Speed	
+D3904	Modbus Zero	
+D3906	Modbus Store	
+D3908	Modbus SPD	
+D3910	Dancer SPD_Max	
+D3912	Dancer SPD_Min	
+D3914	Dancer Toq_Pass	
+D4000	Enc Position	
+D4010	Enc_Pos_Min	
+D4011	Enc_Pos_Max	
+D4012	Enc_Pos_Min	
+D4013	Enc_Pos_Max	
+D4020	Enc_Pos_VL	
+D4021	Pos_0	
+D4024	Pos_Move	
+D4030	Delta_E1	
+D4032	Delta_E2	
+D4034	Delta_T	
+D4040	KP_Max	
+D4042	KP_Min	
+D4044	KI	

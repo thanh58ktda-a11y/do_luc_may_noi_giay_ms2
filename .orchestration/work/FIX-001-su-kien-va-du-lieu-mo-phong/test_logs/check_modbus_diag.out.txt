@@ -1,0 +1,4 @@
+Repeating....
+lan 0: ok=False 1306 ms | ConnectionError: không mở được 192.168.111.254:502 (TimeoutError: timed out)
+lan 1: ok=False 1000 ms | ConnectionError: không mở được 192.168.111.254:502 (TimeoutError: timed out)
+lan 2: ok=False 1001 ms | ConnectionError: không mở được 192.168.111.254:502 (TimeoutError: timed out)
