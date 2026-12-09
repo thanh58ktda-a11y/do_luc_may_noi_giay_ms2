@@ -23,9 +23,13 @@ from .analysis import (
     DIGITAL_KEYS,
     PACKED_KEYS,
     SIGNAL_KEYS,
+    DIAG_POST_S,
+    DIAG_PRE_S,
     data_quality,
     detect_anomalies,
+    diagnose,
     is_real,
+    scan_anomalies,
 )
 from .config import get_settings
 from .db import Session
@@ -80,13 +84,14 @@ def _machine(code: str | None):
 
 
 def _thr(code: str) -> dict:
-    """Ngưỡng của máy; máy đã bỏ khỏi cấu hình (sự kiện cũ) thì dùng ngưỡng chung."""
+    """Ngưỡng của máy; máy đã bỏ khỏi cấu hình (sự kiện cũ) thì dùng ngưỡng chung + mặc định theo máy."""
+    from .tags import DEFAULT_THRESHOLDS, MACHINE_THRESHOLDS
     hub = collector
+    per = MACHINE_THRESHOLDS.get(str(code).upper(), {})
     if hub is None:
-        from .tags import DEFAULT_THRESHOLDS
-        return dict(DEFAULT_THRESHOLDS)
+        return {**DEFAULT_THRESHOLDS, **per}
     mc = hub.get(code)
-    return mc.spec.thresholds if mc is not None else hub.cfg.thresholds
+    return mc.spec.thresholds if mc is not None else {**hub.cfg.thresholds, **per}
 
 
 def _pct(v):
@@ -528,7 +533,10 @@ def _anomalies(event: dict, real: list[dict]) -> list[dict]:
     if not real:
         return []
     splice_at = event["ts_dt"] if event.get("kind") == "splice" else None
-    return detect_anomalies(real, _thr(event["machine"]), splice_at=splice_at)
+    out = detect_anomalies(real, _thr(event["machine"]), splice_at=splice_at, machine=event["machine"])
+    # Trang hiện có gán mọi mức ≠ serious thành "CẢNH BÁO" → chưa trả mức info tới khi làm giao diện
+    # GĐ C (kiểm toán DB1-03). Mức info vẫn có đủ trong /diagnosis.
+    return [a for a in out if a["level"] != "info"]
 
 
 def _event_out(event: dict) -> dict:
@@ -634,3 +642,51 @@ def event_anomalies(
         "post_check": _post_check(check_rows, event["ts_dt"], event["kind"]),
         "at": _point_dict(at) if at else None,
     }
+
+
+# ------------------------------------------------------------------ FEAT-003 GĐ B
+
+SCAN_MAX_S = 2 * 3600  # /scan tối đa 2 giờ (plan §4.3c)
+
+
+@router.get("/events/{event_id}/diagnosis")
+def event_diagnosis(event_id: int) -> dict:
+    """Chỉ số chẩn đoán một lần nối theo logic chương trình PLC (plan FEAT-003 §4.2), cửa sổ −10…+40 s."""
+    event, rows = _load_event(event_id, int(DIAG_PRE_S), int(DIAG_POST_S))
+    if event.get("kind") != "splice":
+        raise HTTPException(400, "Chỉ chẩn đoán sự kiện nối (kind = splice)")
+    real = [r for r in rows if is_real(r)]
+    out = diagnose(real, event["ts_dt"], _thr(event["machine"]), event["machine"])
+    return {"event": _event_out(event), **out}
+
+
+@router.get("/m/{code}/scan")
+def machine_scan(
+    code: str,
+    start: datetime = Query(..., alias="from"),
+    end: datetime = Query(..., alias="to"),
+) -> dict:
+    """Quét lịch sử một máy (≤ 2 giờ): các luật không phụ thuộc lần nối (plan FEAT-003 §4.3c).
+
+    Dùng khi tra một lần đứt giấy không có X10.
+    """
+    mc = _machine(code)
+    # Có múi giờ (vd ...Z) → đổi về giờ máy chủ rồi bỏ tzinfo (mốc trong DB là giờ máy, không múi giờ) (DB1-08)
+    start, end = (t.astimezone().replace(tzinfo=None) if t.tzinfo else t for t in (start, end))
+    span = (end - start).total_seconds()
+    if span <= 0 or span > SCAN_MAX_S:
+        raise HTTPException(400, f"Khoảng quét phải > 0 và ≤ {SCAN_MAX_S // 3600} giờ")
+    rows, source = _window_rows(mc.code, start, end)
+    real = [r for r in rows if is_real(r)]
+    splice_ts: list[datetime] = []
+    if source == "db":
+        try:
+            with Session() as session:
+                splice_ts = [e.ts for e in session.execute(
+                    select(Event).where(Event.machine == mc.code, Event.kind == "splice",
+                                        Event.ts >= start, Event.ts <= end)).scalars()]
+        except SQLAlchemyError:
+            splice_ts = []
+    out = scan_anomalies(real, _thr(mc.code), splice_ts, machine=mc.code)
+    return {"machine": mc.code, "from": start.isoformat(timespec="seconds"), "to": end.isoformat(timespec="seconds"),
+            "source": source, "count": len(real), "total": len(out["anomalies"]), **out}

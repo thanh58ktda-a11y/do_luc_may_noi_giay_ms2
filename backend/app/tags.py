@@ -27,6 +27,22 @@ DEFAULT_THRESHOLDS: dict[str, float] = {
     "drift_max": 200.0,  # lệch R500 khi chạm cữ X6 / X9
     "side_change_max_s": 15.0,
     "dia_conv_max_s": 20.0,
+    # brake_cap chỉ báo khi xe con dưới mức này (kho chưa đầy). Mức cố định theo máy, KHÔNG dùng R502:
+    # R502 là SV động (R500 − 500 trong Pass/M5 rồi tăng dần về 2900, ladder L422–438) — kiểm toán DB2-01.
+    "cap_dancer_below": 2900.0,
+    # Mức kẹp lệnh phanh A (R554) của PLC. Ladder SC (L770–800): R554 > 2000 → 1800; < 100 → 100 khi ĐK > 250.
+    "brake_cap_level": 1800.0,
+    "brake_floor_level": 100.0,
+}
+
+# Mặc định theo máy (đè DEFAULT_THRESHOLDS + "thresholds" chung; "thresholds" của máy trong tags.json đè lại).
+# Số đo thật samples2 08–09/12/2026: SC/SB nằm ở 1800 (3363 / 1740 mẫu khi chạy), GM/MB/MC kẹp trần ở 2000
+# (MC 2858 mẫu, liền tới 837 s), số mẫu đúng 1800 chỉ 0/0/3 — chương trình PLC các máy này khác file ladder SC
+# (kiểm toán DB3-01, anh Dũng chọn "đặt mức riêng cho từng máy" 09/12/2026).
+MACHINE_THRESHOLDS: dict[str, dict[str, float]] = {
+    "GM": {"brake_cap_level": 2000.0},
+    "MB": {"brake_cap_level": 2000.0},
+    "MC": {"brake_cap_level": 2000.0},
 }
 
 # Kiểu được phép cho thanh ghi: DB lưu SMALLINT nên chỉ nhận số 16 bit, scale = 1.
@@ -256,7 +272,8 @@ def parse_config(raw: dict) -> TagConfig:
             bit_blocks=bit_blocks,
             rotate=rotate,
         )
-        thr = {**base_thr, **{k: float(v) for k, v in m.get("thresholds", {}).items()}}
+        thr = {**base_thr, **MACHINE_THRESHOLDS.get(code, {}),
+               **{k: float(v) for k, v in m.get("thresholds", {}).items()}}
         machines[code] = MachineSpec(
             code=code, name=m.get("name", code), sort_no=i, device=dev, thresholds=thr,
             provisional=not bool(m.get("thresholds_verified", False)),
