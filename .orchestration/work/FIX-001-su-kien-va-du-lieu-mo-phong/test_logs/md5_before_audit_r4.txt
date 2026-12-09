@@ -1,0 +1,17 @@
+d41d8cd98f00b204e9800998ecf8427e *backend/app/__init__.py
+6b5d49e64e2eed6195b7eb974557da13 *backend/app/analysis.py
+1d08c411aba0be2ef2d85cbd940879a9 *backend/app/api.py
+db065593d19a07d597354470f52f8558 *backend/app/buffer.py
+4e81de55c140027151a3949ae3d0e214 *backend/app/collector.py
+eece3897cfd00f29e92594df78eca650 *backend/app/config.py
+ddb65bccd9a6ff5b652ab855d325f86c *backend/app/db.py
+0f9bc76da0af3f62fb8dc4278ca11227 *backend/app/main.py
+baf9771c9e8187f6ad470ee9c988517f *backend/app/modbus_client.py
+8bda096193c768517730ae6398a9e0de *backend/app/models.py
+9d20465ad7c91ed7a19c98e39839f4c8 *backend/app/tags.py
+7352e6575a89c51b50df68e7d3b73090 *backend/frontend/app.js
+8613ad04642e4731eeab605d58169bbf *backend/frontend/index.html
+d295a3e8a734dca35d3ffcb027b558ce *backend/frontend/style.css
+f76ec21fff332a7b0eb3d39aeee5d307 *README.md
+1d6057f3c474b0f24b6cbf087e6b0439 *config/tags.json
+10067c36e81e3d94c9721b7b7c4320c5 *.env.example

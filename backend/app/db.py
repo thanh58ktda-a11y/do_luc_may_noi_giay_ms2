@@ -1,11 +1,9 @@
-"""Kết nối MySQL: tự tạo database nếu chưa có."""
+"""Kết nối MySQL (database tạo sẵn; bảng FEAT-002 tạo bằng backend/migrations/feat002_up.sql)."""
 
 from __future__ import annotations
 
 import logging
-import re
 
-import pymysql
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -28,42 +26,28 @@ engine = create_engine(
 Session = sessionmaker(bind=engine, expire_on_commit=False)
 
 
-def _ensure_database() -> None:
-    if not re.fullmatch(r"[A-Za-z0-9_]+", settings.db_name):
-        raise ValueError(f"DB_NAME không hợp lệ: {settings.db_name!r}")
-    conn = pymysql.connect(
-        host=settings.db_host,
-        port=settings.db_port,
-        user=settings.db_user,
-        password=settings.db_password,
-        charset="utf8mb4",
-        autocommit=True,
-    )
-    try:
-        with conn.cursor() as cur:
-            cur.execute(
-                f"CREATE DATABASE IF NOT EXISTS `{settings.db_name}` "
-                "DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-            )
-    finally:
-        conn.close()
+schema_error = ""  # lý do DB chưa dùng được (hiện trên /api/health)
 
 
 def init_db() -> bool:
-    """Tạo database + bảng. Trả về False nếu MySQL không sẵn sàng."""
-    from . import models  # noqa: F401  (đăng ký bảng trước create_all)
+    """Kiểm tra DB đã sẵn sàng cho FEAT-002. Trả về False nếu chưa (ứng dụng ghi bộ đệm).
+
+    KHÔNG tạo bảng: các bảng phân vùng chỉ tạo bằng backend/migrations/feat002_up.sql.
+    """
+    global schema_error
+    from .partitions import schema_ready
 
     try:
-        _ensure_database()
-        Base.metadata.create_all(engine)
-        return True
+        with engine.connect() as conn:
+            ok, msg = schema_ready(conn)
     except Exception as exc:
-        log.error(
-            "Không kết nối được MySQL (%s). Kiểm tra DB_* trong .env. "
-            "Ứng dụng vẫn chạy nhưng không ghi dữ liệu.",
-            exc,
-        )
+        schema_error = f"Không kết nối được MySQL: {exc}"
+        log.error("%s. Kiểm tra DB_* trong .env. Dữ liệu tạm ghi bộ đệm.", schema_error)
         return False
+    schema_error = msg
+    if not ok:
+        log.error("DB chưa sẵn sàng: %s. Dữ liệu tạm ghi bộ đệm.", msg)
+    return ok
 
 
 def db_alive() -> bool:

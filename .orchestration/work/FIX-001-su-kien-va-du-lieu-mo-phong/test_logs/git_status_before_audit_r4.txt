@@ -1,0 +1,14 @@
+ M .env.example
+ M README.md
+ M backend/app/analysis.py
+ M backend/app/api.py
+ M backend/app/collector.py
+ M backend/app/config.py
+ M backend/app/main.py
+ M backend/app/modbus_client.py
+ M backend/app/tags.py
+ M backend/frontend/app.js
+ M backend/frontend/index.html
+ M backend/frontend/style.css
+ M config/tags.json
+?? .orchestration/

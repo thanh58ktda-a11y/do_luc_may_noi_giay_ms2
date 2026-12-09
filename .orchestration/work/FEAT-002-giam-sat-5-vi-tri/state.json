@@ -1,0 +1,78 @@
+{
+  "feature_id": "FEAT-002-giam-sat-5-vi-tri",
+  "current_state": "AUDIT_PASSED",
+  "history": [
+    {
+      "timestamp": "2026-12-08T21:05:00+07:00",
+      "state": "DRAFT_PLAN",
+      "by": "claude",
+      "note": "Lập phương án theo yêu cầu 'Hãy làm cho tôi phương án giám sát toàn bộ các vị trí 5 máy nối giấy'"
+    },
+    {
+      "timestamp": "2026-12-08T21:20:00+07:00",
+      "state": "PLAN_REVIEWED",
+      "by": "subagent",
+      "note": "plan_review r1: PLAN_NEEDS_CHANGES (1 CRITICAL, 8 HIGH, 8 MEDIUM, 3 LOW); Claude sửa plan bản 2 xử lý đủ 20 điểm, kiểm lại số liệu chính (6951 mẫu thật, 306 dòng trùng, khoảng nối min 13 s)"
+    },
+    {
+      "timestamp": "2026-12-08T21:35:00+07:00",
+      "state": "PLAN_APPROVED",
+      "by": "developer",
+      "note": "Anh Dũng: \"1. Lưu mẫu thường 1s/mẫu, thời hạn 60 ngày, mẫu nối 1 năm. bảng tổng hợp giữ lâu dài. 2. oki. 3. commit luôn cho tôi. 4. oki. 5. THứ tự là Giấy mặt -> Sóng B -> mặt B -> Sóng C -> Mặt C.\""
+    },
+    {
+      "timestamp": "2026-12-08T21:36:00+07:00",
+      "state": "IN_DEVELOPMENT",
+      "by": "claude",
+      "note": "Bắt đầu GĐ1 trên nhánh feature/FEAT-002-giam-sat-5-vi-tri"
+    },
+    {
+      "timestamp": "2026-12-08T22:20:00+07:00",
+      "state": "CHANGES_REQUESTED",
+      "by": "subagent",
+      "note": "deep_audit r1: 2 HIGH (#11 lệch 8/51, migration chưa chạy DB thử), 2 MEDIUM, 11 LOW"
+    },
+    {
+      "timestamp": "2026-12-08T22:50:00+07:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "claude",
+      "note": "Sửa HIGH/MEDIUM/LOW (trừ L9 kiểu brake_a chờ anh chốt, L10 chữ giao diện → GĐ2); gd1 23/23, migration 17/17"
+    },
+    {
+      "timestamp": "2026-12-08T23:15:00+07:00",
+      "state": "AUDIT_PASSED",
+      "by": "subagent",
+      "note": "deep_audit r2: APPROVED (0 CRITICAL/HIGH, đối chiếu GĐ1 khớp 100%). Claude sửa thêm 3 LOW nhỏ (_thr, nhãn dữ liệu sau 60 ngày, mysqldump --result-file), chạy lại gd1 r4 23/23, migration r5 17/17, nhãn 51 sự kiện khớp. Chưa kiểm thử trực quan: cần anh khởi động lại backend sau migration."
+    },
+    {
+      "timestamp": "2026-12-09T08:00:00+07:00",
+      "state": "APPROVED",
+      "by": "claude",
+      "note": "GĐ1 commit c311f3f theo lời anh: \"Trong câu commit bỏ dòng này đi\" (bỏ Co-Authored-By). Chờ anh migrate DB thật + khởi động lại backend để kiểm thử trực quan và làm GĐ2."
+    },
+    {
+      "timestamp": "2026-12-09T06:45:00+07:00",
+      "state": "VISUAL_VERIFIED",
+      "by": "subagent",
+      "note": "visual_verify r1 PASSED trên backend thật (chỉ đọc, 782 GET 200, 0 lỗi console). Sau triển khai Claude sửa thêm buffer.py (đổi tên trùng) + writer.py (lọc sự kiện trùng trong lô), chưa commit. Sự kiện trùng id 69 trên DB thật chờ anh quyết."
+    },
+    {
+      "timestamp": "2026-12-09T08:45:00+07:00",
+      "state": "PLAN_APPROVED",
+      "by": "claude",
+      "note": "GĐ4 (plan_gd4.md): anh Dũng trả lời \"Duyệt\" (4 mức kết quả, 4a ngay / 4b sau ~1 tuần, luật phanh gộp vào GĐ4 theo plan). Phản biện plan GĐ4 đang chạy song song."
+    },
+    {
+      "timestamp": "2026-12-09T09:55:00+07:00",
+      "state": "CHANGES_REQUESTED",
+      "by": "subagent",
+      "note": "deep_audit_gd4 r1: CHANGES_REQUESTED — đối chiếu tính toán khớp 116/116; 1 HIGH (31 sự kiện X10 do mô phỏng 08/12 15:28–16:24 bị chấm/thống kê như thật), 3 MEDIUM, 7 LOW. Claude đã sửa MEDIUM 2–4 + LOW 5,6,8,9,10 (RULES_VER g4.2, rules_ver băm mã nguồn chấm), test real + golden G1–G15 đạt. HIGH chờ anh quyết xoá 31 sự kiện mô phỏng."
+    },
+    {
+      "timestamp": "2026-12-09T10:40:00+07:00",
+      "state": "AUDIT_PASSED",
+      "by": "subagent",
+      "note": "deep_audit_gd4 r2: APPROVED — 0 CRITICAL/HIGH/MEDIUM, đối chiếu 89/89 lần nối X10 khớp, bảng SC 26/1/2/1/1/14. 4 LOW mới (N1 render 2 lần ở nút đánh dấu, N2 nút Xem qua đêm, N3 băm cả chú thích, N4 nhãn test) để GĐ2. Chưa kiểm thử trực quan: cần anh chạy feat002_gd4_up.sql + khởi động lại."
+    }
+  ]
+}

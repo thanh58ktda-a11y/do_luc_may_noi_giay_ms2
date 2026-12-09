@@ -1,60 +1,62 @@
 {
-  "poll_hz": 20,
-  "burst_pre_s": 10,
-  "burst_post_s": 15,
+  "poll_hz": 8,
+  "save_period_s": 1,
+  "slow_period_s": 1,
+  "splice_pre_s": 10,
+  "splice_post_s": 40,
+  "retention": {"samples_days": 60, "splice_days": 365},
   "thresholds": {
     "dancer_min": 1500,
+    "dancer_splice_min": 1000,
     "dancer_max": 3300,
     "torque_pct_hmi_max": 50,
     "torque_pct_warn": 45,
     "brake_full": 8000,
     "speed_warn_mpm": 250
   },
-  "devices": {
-    "plc": {
-      "enabled": true,
-      "unit_id": 1,
-      "host": null,
-      "port": null,
-      "timeout": 1.0,
-      "note": "Fatek FBs-24MC-R2 + 4DA, IP 192.168.111.13. Địa chỉ đã đối chiếu trực tiếp với HMI/PLCD ngày 08/12/2026.",
-      "holding": {
-        "speed_mpm":       {"addr": 114,  "type": "uint16", "scale": 1, "label": "Tốc độ máy",       "unit": "m/phút"},
-        "speed_raw":       {"addr": 100,  "type": "uint16", "scale": 1, "label": "Xung tốc độ thô",  "unit": "xung"},
-        "dancer_pos":      {"addr": 500,  "type": "int16",  "scale": 1, "label": "Vị trí xe con",    "unit": "cnt"},
-        "diameter_mm":     {"addr": 1004, "type": "uint16", "scale": 1, "label": "Đường kính cuộn",  "unit": "mm"},
-        "dia_scale":       {"addr": 7020, "type": "uint16", "scale": 1, "label": "Scale ĐK (D1020)", "unit": ""},
-        "torque_pct":      {"addr": 3820, "type": "uint16", "scale": 1, "label": "Lực căng %",       "unit": "%"},
-        "kp":              {"addr": 510,  "type": "uint16", "scale": 1, "label": "Kp",               "unit": ""},
-        "p_out":           {"addr": 520,  "type": "int16",  "scale": 1, "label": "P Out",            "unit": ""},
-        "p_ratio":         {"addr": 524,  "type": "uint16", "scale": 1, "label": "R/Rmax",           "unit": "%"},
-        "pid_out":         {"addr": 528,  "type": "int16",  "scale": 1, "label": "PID Output",       "unit": ""},
-        "base_max":        {"addr": 540,  "type": "uint16", "scale": 1, "label": "Phanh Max (trạm A)", "unit": ""},
-        "base_out":        {"addr": 544,  "type": "int16",  "scale": 1, "label": "Base Out",         "unit": ""},
-        "out_vl":          {"addr": 554,  "type": "int16",  "scale": 1, "label": "VL Out (lệnh phanh A)", "unit": "cnt"},
-        "brake_a":         {"addr": 3904, "type": "uint16", "scale": 1, "label": "Ngõ ra phanh A",   "unit": "cnt"},
-        "brake_b":         {"addr": 3905, "type": "uint16", "scale": 1, "label": "Ngõ ra phanh B",   "unit": "cnt"},
-        "torque_ao":       {"addr": 3906, "type": "uint16", "scale": 1, "label": "Ngõ ra mô-men (→AI2)", "unit": "cnt"},
-        "speed_ao":        {"addr": 3907, "type": "uint16", "scale": 1, "label": "Ngõ ra giới hạn tốc độ (→AI1)", "unit": "cnt"}
-      },
-      "input": {},
-      "coils": {
-        "x10_splice":  {"addr": 1010, "type": "bool", "label": "X10 Nối giấy", "unit": ""},
-        "x6_left":     {"addr": 1006, "type": "bool", "label": "X6 Cữ xe con trái", "unit": ""},
-        "x9_right":    {"addr": 1009, "type": "bool", "label": "X9 Cữ xe con phải", "unit": ""},
-        "run":         {"addr": 2004, "type": "bool", "label": "M4 Máy chạy", "unit": ""},
-        "auto_mode":   {"addr": 3023, "type": "bool", "label": "M1023 Tự động", "unit": ""}
-      }
+  "profile": {
+    "note": "Fatek FBs-24MC-R2 + 4DA. Bản đồ chung cho 5 máy nối giấy, đã đọc thử (chỉ đọc) cả 5 PLC ngày 08/12/2026. R3820-3907 và M4-M1023 đọc gộp được 1 khối; X và M không gộp chung được.",
+    "unit_id": 1,
+    "port": 502,
+    "timeout": 1.0,
+    "reg_gap": 100,
+    "coil_gap": 1100,
+    "coil_breaks": [2000],
+    "holding": {
+      "speed_mpm":       {"addr": 114,  "type": "uint16", "label": "Tốc độ máy",       "unit": "m/phút"},
+      "speed_raw":       {"addr": 100,  "type": "uint16", "label": "Xung tốc độ thô",  "unit": "xung"},
+      "dancer_pos":      {"addr": 500,  "type": "int16",  "label": "Vị trí xe con",    "unit": "cnt"},
+      "diameter_mm":     {"addr": 1004, "type": "uint16", "label": "Đường kính cuộn",  "unit": "mm", "slow": true},
+      "dia_scale":       {"addr": 7020, "type": "uint16", "label": "Scale ĐK (D1020)", "unit": "",   "slow": true},
+      "torque_pct":      {"addr": 3820, "type": "uint16", "label": "Lực căng %",       "unit": "%"},
+      "kp":              {"addr": 510,  "type": "uint16", "label": "Kp",               "unit": ""},
+      "p_out":           {"addr": 520,  "type": "int16",  "label": "P Out",            "unit": ""},
+      "p_ratio":         {"addr": 524,  "type": "uint16", "label": "R/Rmax",           "unit": "%"},
+      "pid_out":         {"addr": 528,  "type": "int16",  "label": "PID Output",       "unit": ""},
+      "base_max":        {"addr": 540,  "type": "uint16", "label": "Phanh Max (trạm A)", "unit": ""},
+      "base_out":        {"addr": 544,  "type": "int16",  "label": "Base Out",         "unit": ""},
+      "out_vl":          {"addr": 554,  "type": "int16",  "label": "VL Out (lệnh phanh A)", "unit": "cnt"},
+      "brake_a":         {"addr": 3904, "type": "uint16", "label": "Ngõ ra phanh A",   "unit": "cnt"},
+      "brake_b":         {"addr": 3905, "type": "uint16", "label": "Ngõ ra phanh B",   "unit": "cnt"},
+      "torque_ao":       {"addr": 3906, "type": "uint16", "label": "Ngõ ra mô-men (→AI2)", "unit": "cnt"},
+      "speed_ao":        {"addr": 3907, "type": "uint16", "label": "Ngõ ra giới hạn tốc độ (→AI1)", "unit": "cnt"}
     },
-    "vfd": {
-      "enabled": false,
-      "unit_id": 2,
-      "host": null,
-      "port": null,
-      "timeout": 1.0,
-      "note": "TẮT: bus RS485 của Farwide chưa có địa chỉ xác nhận; trước đây đọc unit 2 trả về chính thanh ghi PLC nên dữ liệu sai. Bật lại sau khi có bảng địa chỉ từ hãng.",
-      "holding": {},
-      "input": {}
+    "coils": {
+      "x10_splice":  {"addr": 1010, "type": "bool", "label": "X10 Nối giấy"},
+      "x6_left":     {"addr": 1006, "type": "bool", "label": "X6 Cữ xe con trái"},
+      "x9_right":    {"addr": 1009, "type": "bool", "label": "X9 Cữ xe con phải"},
+      "run":         {"addr": 2004, "type": "bool", "label": "M4 Máy chạy"},
+      "auto_mode":   {"addr": 3023, "type": "bool", "label": "M1023 Tự động"}
     }
-  }
+  },
+  "machines": [
+    {"code": "GM", "name": "Giấy mặt", "host": "192.168.111.16",
+     "thresholds": {"pid_rst_lo": 2000, "pid_rst_hi": 2500}},
+    {"code": "SB", "name": "Sóng B",   "host": "192.168.111.15"},
+    {"code": "MB", "name": "Mặt B",    "host": "192.168.111.14",
+     "thresholds": {"pid_rst_lo": 1800, "pid_rst_hi": 2000, "ao_zero_speed": 10, "brake_base_speed": 15}},
+    {"code": "SC", "name": "Sóng C",   "host": "192.168.111.13", "thresholds_verified": true},
+    {"code": "MC", "name": "Mặt C",    "host": "192.168.111.12",
+     "thresholds": {"ao_zero_speed": 10, "brake_base_speed": 15}}
+  ]
 }

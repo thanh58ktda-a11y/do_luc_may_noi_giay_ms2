@@ -9,8 +9,8 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from .api import router, set_collector
-from .buffer import JsonBuffer
-from .collector import Collector
+from .buffer import SpoolBuffer
+from .collector import Hub
 from .config import ROOT, get_settings
 from .db import init_db
 from .tags import load_config
@@ -28,31 +28,33 @@ FRONTEND_DIR = ROOT / "backend" / "frontend"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     db_ok = init_db()
-    buffer = JsonBuffer(settings.buffer_path, settings.buffer_hours)
+    buffer = SpoolBuffer(settings.spool_path, settings.buffer_hours, legacy_json=settings.buffer_path)
     cfg = load_config()
-    collector = Collector(cfg, settings, db_ok, buffer)
-    collector.start()
-    buffer.start()
-    set_collector(collector)
+    hub = Hub(cfg, buffer, db_ok)
+    set_collector(hub)  # trước start(): luồng chấm (GĐ4) cần ngưỡng từng máy ngay vòng đầu
+    hub.start()
     log.info(
-        "Thu thập %d Hz · thiết bị: %s · MySQL: %s (bộ đệm JSON giữ %.0f giờ: %s) · mô phỏng: %s",
+        "Thu thập %.0f Hz · %d máy: %s · MySQL: %s",
         cfg.poll_hz,
-        ", ".join(f"{d.name}@{d.host}:{d.port}/#{d.unit_id}" for d in cfg.devices.values()),
-        "OK" if db_ok else "KHÔNG kết nối",
-        settings.buffer_hours,
-        settings.buffer_path,
-        settings.simulate,
+        len(cfg.machines),
+        ", ".join(f"{m.code} {m.name}@{m.host}" for m in cfg.machines.values()),
+        "OK" if db_ok else f"CHƯA dùng được ({schema_error_text()}) → ghi bộ đệm {settings.spool_path}",
     )
     yield
-    collector.stop()
-    buffer.stop()
+    hub.stop()
     log.info("Đã dừng thu thập")
 
 
+def schema_error_text() -> str:
+    from . import db
+
+    return db.schema_error or "không rõ"
+
+
 app = FastAPI(
-    title="Giám sát lực căng – Máy nối giấy sóng 2",
-    description="Đọc PLC Fatek + biến tần Farwide ACS580 qua Modbus, ghi MySQL. Chỉ đọc.",
-    version="1.0.0",
+    title="Giám sát lực căng – 5 máy nối giấy",
+    description="Đọc PLC Fatek của 5 máy nối giấy qua Modbus TCP (chỉ đọc), ghi MySQL.",
+    version="2.0.0",
     lifespan=lifespan,
 )
 app.include_router(router)

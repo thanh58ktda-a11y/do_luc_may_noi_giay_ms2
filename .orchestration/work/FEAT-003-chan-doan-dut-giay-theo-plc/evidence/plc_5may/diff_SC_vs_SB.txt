@@ -1,0 +1,93 @@
+--- C:/Users/ADMINI~1/AppData/Local/Temp/claude/s/292769253367/scratchpad/plc/SC.m2	2026-12-09 20:56:37.532966200 +0700
++++ C:/Users/ADMINI~1/AppData/Local/Temp/claude/s/292769253367/scratchpad/plc/SB.m2	2026-12-09 20:56:38.955976000 +0700
+@@ -73,9 +73,6 @@
+ Rs: 100
+ Td: D1000
+ L : 10
+-ORG X2
+-AND X3
+-AND OPEN
+ ORG TU X2
+ AND M100
+ LD TU X3
+@@ -685,12 +682,6 @@
+ FUN 08 _.MOV
+ S : R3810
+ D : R3906
+-ORGF 172_.<
+-Sa: R50
+-Sb: 400
+-FUN 08 _.MOV
+-S : 400
+-D : R50
+ ORG S10
+ FUN 08 _.MOV
+ S : R50
+@@ -1153,7 +1144,7 @@
+ D : R502
+ ORGF 171_.>
+ Sa: R500
+-Sb: 2900
++Sb: 2800
+ T68 .1 600
+ ORG TU T68
+ AND SHORT
+@@ -1345,34 +1336,10 @@
+ Sb: 100
+ ANDF 171_.>
+ Sa: R1004
+-Sb: 250
++Sb: 200
+ FUN 08 _.MOV
+ S : 100
+ D : R554
+-ORG M300
+-FUN 08 _.MOV
+-S : 50
+-D : R554
+-ORG M301
+-FUN 08 _.MOV
+-S : 20
+-D : R554
+-ORG M302
+-AND OPEN
+-FUN 08 _.MOV
+-S: 0
+-D : R554
+-ORG OPEN
+-ORGF 172_.<
+-Sa: R554
+-Sb: 100
+-ANDF 175_.=<
+-Sa: R1004
+-Sb: 200
+-ANDF 171_.>
+-Sa: D4020
+-Sb: 2800
+-OUT M300
+ ORGF 172_.<
+ Sa: R554
+ Sb: 100
+@@ -1389,11 +1356,18 @@
+ ANDF 175_.=<
+ Sa: R1004
+ Sb: 200
+-ANDF 172_.<
++ANDF 171_.>
+ Sa: D4020
+-Sb: 2000
+-AND OPEN
+-OUT M302
++Sb: 2800
++OUT M300
++ORG M301
++FUN 08 _.MOV
++S : 20
++D : R554
++ORG M300
++FUN 08 _.MOV
++S : 50
++D : R554
+ ORG OPEN
+ ORGF 171_.>
+ Sa: R554

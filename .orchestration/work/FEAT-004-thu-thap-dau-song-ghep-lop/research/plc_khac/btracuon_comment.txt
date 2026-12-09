@@ -1,0 +1,161 @@
+REF	COMMENT	DESCRIPTION
+X0	SS0_BT1	
+X1	PAPER OK	
+X2	E_Stop	
+X3	SS1_BT1	
+X4	SS2_BT1	
+X5	SS1_BT2	
+X6	SS2_BT2	
+X7	SS1_BT3	
+X8	SS2_BT3	
+X9	PR_L S̉ 1	
+X10	PR_R S̉ 1	
+X11	SS3_BT3	
+X12	PR_L S̉ 2	
+X13	PR_R S̉ 2	
+X14	SS4_BT3	
+X15	SS1_BT4	
+X16	SS2_BT4	
+X17	SS1_BT5	
+X18	SS2_BT5	
+X19	PR_L S̉ 3	
+X20	PR_R S̉ 3	
+X21	SS3_BT5	
+X22	PR_L S̉ 4	
+X23	PR_R S̉ 4	
+X24	SS4_BT5	
+X25	PR_L S̉ 5	
+X26	PR_R S̉ 5	
+X27	SS5_BT5	
+X28	PR_L S̉ 6	
+X29	PR_R S̉ 6	
+X30	SS6_BT5	
+X31	SS1_BT6	
+X32	SS2_BT6	
+X33	SS1_BT7	
+X34	SS2_BT7	
+X35	PR_L S̉ 7	
+X36	PR_R S̉ 7	
+X37	SS3_BT7	
+X38	PR_L S̉ 8	
+X39	PR_R S̉ 8	
+X40	SS4_BT7	
+X41	PR_L S̉ 9	
+X42	PR_R S̉ 9	
+X43	SS5_BT7	
+X44	PR_L S̉ 10	
+X45	PR_R S̉ 10	
+X46	SS6_BT7	
+X47	Tho_1 Paper	
+X48	Tho_2 Paper	
+X49	Tho_4 Paper	
+X50	Tho_3 Paper	
+X51	Tho_5 Paper	
+X52	Tho_6 Paper	
+X53	Tho_7 Paper	
+X54	Tho_8 Paper	
+X55	Tho_9 Paper	
+X56	Tho_10 Paper	
+X57	PAPER FULL	
+X58	PR_LÂT	
+X59	ERR_BARRIER	
+Y0	BT1_L	
+Y1	BT1_R	
+Y2	BT2_L	
+Y3	BT2_R	
+Y4	BT3_L	
+Y5	BT3_R	
+Y6	BT4_L	
+Y7	BT4_R	
+Y8	BT5_L	
+Y9	BT5_R	
+Y10	BT6_L	
+Y11	BT6_R	
+Y12	BT7_L	
+Y13	BT7_R	
+Y14	SV _LÂT1	
+Y15	SV_LAT2	
+Y16	SV S̉ 1_T	
+Y17	SV S̉ 1_P	
+Y18	SV S̉  2_T	
+Y19	SV S̉ 2_P	
+Y20	SV S̉ 3_T	
+Y21	SV S̉ 3_P	
+Y22	SV S̉ 4_T	
+Y23	SV S̉ 4_P	
+Y24	SV S̉ 5_T	
+Y25	SV S̉ 5_P	
+Y26	SV S̉ 6_T	
+Y27	SV S̉ 6_P	
+Y28	SV S̉ 7_T	
+Y29	SV S̉ 7_P	
+Y30	SV S̉ 8_T	
+Y31	SV S̉ 8_P	
+Y32	SV S̉ 9_T	
+Y33	SV S̉ 9_P	
+Y34	SV S̉ 10_T	
+Y35	SV S̉ 10_P	
+Y37	Barie Down	
+Y38	Barie Up	
+M100	E_Stop	
+S110	BT1 PP_Come	
+S115	Check In	
+S116	PP Out	
+S117	RFID OK	
+S118	RFID Reader	
+S119	Database	
+S120	Database Delay	
+S202	BT2 PP_Come	
+S205	BT2 Run	
+S302	BT3 PP_Come	
+S305	BT3 Run	
+S320	Ṣ_21 Up	
+S321	Ṣ_22 Up	
+S322	Ṣ 2 Paper	
+S323	Ṣ 2 Run	
+S330	Ṣ_11 Up	
+S331	Ṣ_12 Up	
+S332	Ṣ 1 Paper	
+S333	Ṣ 1 Run	
+S410	BT4 PP_Come	
+S502	BT5 PP_Come	
+S510	Ṣ_31 Up	
+S511	Ṣ_32 Up	
+S512	Ṣ 3 Paper	
+S513	Ṣ 3 Run	
+S520	Ṣ_41 Up	
+S521	Ṣ_42 Up	
+S522	Ṣ 4 Paper	
+S523	Ṣ 4 Run	
+S530	Ṣ_51 Up	
+S531	Ṣ_52 Up	
+S532	Ṣ 5 Paper	
+S533	Ṣ 5 Run	
+S540	Ṣ_61 Up	
+S541	Ṣ_62 Up	
+S542	Ṣ 6 Paper	
+S543	Ṣ 6 Run	
+S610	BT6 PP_Come	
+S615	Tho_1 Paper	
+S616	Tho_2 Ready	
+S702	BT7 PP_Come	
+S710	Ṣ_71 Up	
+S711	Ṣ_72 Up	
+S712	Ṣ 7 Paper	
+S713	Ṣ 7 Run	
+S715	Tho_1 Paper	
+S716	Tho_2 Ready	
+S720	Ṣ_81 Up	
+S721	Ṣ_82 Up	
+S722	Ṣ 8 Paper	
+S723	Ṣ 8 Run	
+S730	Ṣ_91 Up	
+S731	Ṣ_92 Up	
+S732	Ṣ 9 Paper	
+S733	Ṣ 9 Run	
+S740	So 101 Up	
+S741	So 102 Up	
+S742	So 10 Paper	
+S743	So 10 Run	
+S800	Day giay	
+S801	Loi ban lat	

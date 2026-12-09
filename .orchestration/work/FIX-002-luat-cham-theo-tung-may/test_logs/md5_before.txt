@@ -1,0 +1,8 @@
+c768296d6e2d4e3f97efe3841abcd521 *config/tags.json
+d94b8d883e266a2d062d50627ee674ca *backend/app/tags.py
+2f29f690412e1a5f13e1b0eb58c7926a *backend/app/analysis.py
+a731882fe95682356b689665ad887dda *backend/app/checks.py
+2f7f70c1c9a51b19505ff288ee3a0c6e *backend/app/api.py
+ecf7b022052b85c7d81979a6c2ce39a8 *backend/frontend/app.js
+3317266954e924ad605b71310f73c4a3 *backend/frontend/index.html
+57796ae8c4b818baacc215160d406a16 *backend/frontend/style.css

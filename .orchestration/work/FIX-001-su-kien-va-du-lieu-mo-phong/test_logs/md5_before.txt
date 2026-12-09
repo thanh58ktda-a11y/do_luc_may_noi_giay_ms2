@@ -1,0 +1,1 @@
+3a94a66a713cf0bfd74cd7ec7af7bf23 *backend/app/modbus_client.py

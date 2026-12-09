@@ -1,0 +1,2371 @@
+Printed Item: Ladder Diagram - Main_unit1
+
+       S111                                                                             Y8
+
+N0000                                                                                 BT3_F
+0000M
+
+       X48
+
+N0001  S112        X10                        X2                                          Y9
+0004M  X49
+                 SS_BT3                    SS_BT3                                       BT3_R
+       S206
+                   X10                                       X15                        S206
+       BTNgua
+          Run    SS_BT3                                          SS                   BTNgua
+                                                            Rùa_A Ra                      Run
+        S133        X2
+                                                                                         Y10
+                 SS_BT3
+                                                                                      Rùa_A Ra
+N0002
+0018M
+
+       X33
+
+N0003  S134                                         X16                                Y11
+0026M  X34
+                                                 SS Rùa_A                             Rùa_A
+                                                     Vào                                Vào
+
+N0004     Y12                                       X18                                                       S137
+0034M
+       Tho_A Ra                                      SS                                                       S137
+                                                 Tho_A Ra                                         TUP
+
+       S137      S650                                                            .1S  50
+
+N0005                                                                 EN                                       Y27
+0038M
+                                                                                 T37                            Solenoi_
+                                                                                                                    B1
+       S137                                171.       T37
+                                                                                                               Y12
+N0006                                      >          10
+0044M                                                                                                          Tho_A Ra
+
+       S135                                      X18
+
+N0007                                                SS
+0048M                                            Tho_A Ra
+
+       X36
+
+       X34
+Printed Item: Ladder Diagram - Main_unit1
+
+       S136                                         X17                     Y13
+
+N0008                                            SS Tho_A                  Tho_A
+0056M                                                Vào                     Vào
+
+       X35
+
+N0009  S123                                         X21                       Y14
+0064M  X42
+                                                     SS                     Rùa_B
+N0010                                            Rùa_B Ra                      Vào
+0065M
+                                                    X22                       Y15
+N0011  S124
+0073M  X43                                       SS Rùa_B                  Rùa_B Ra
+                                                     Vào
+N0012  S125                                                                   Y16
+0081M  X44                                          X23
+                                                                             Tho_B
+                                                     SS                        Vào
+                                                 Tho_B Ra
+
+N0013   Y17                                         X24                    S127
+0089M
+       Tho_B                                     SS Tho_B                   Y17
+N0014    Vào                                         Vào
+0090M                                                                      Tho_B
+       S126                                         X24                      Vào
+N0015
+0094M   X45                                      SS Tho_B                  S126
+                                                     Vào
+
+                                                    X24
+
+                                                 SS Tho_B
+                                                     Vào
+
+       X43
+
+       S127   S610                                                    .1S                          S127
+       S127                                                                            TUP
+N0016                                                      EN
+0107M                                                                      50
+                                                                      T27
+N0017                                                                                               Y26
+0113M                                      171.  T27
+                                                                                                     Solenoi_
+                                           >     10                                                      A5
+Printed Item: Ladder Diagram - Main_unit1
+
+       S113                                                             Y20
+
+N0018                                                                   BT3
+0117M                                                                 ->Rùa A
+
+       X51
+
+N0019  S113                                                             Y20
+0121M  S114
+                                                                        BT3
+N0020                                                                 ->Rùa A
+0123M
+                                                                        Y21
+
+                                                                        BT3
+                                                                      ->Rùa B
+
+N0021
+0125M
+
+               X31                                      10     S30
+                                                            Sò A Lên
+N0022                                      TGU
+                                                               S31
+0126M                                                TOGG   Sò A Lên
+
+               X32                                      10
+
+N0023                                      TGU
+
+0128M                                                TOGG
+
+N0024    S30                                                            S31
+0130M
+       Sò A Lên                                                       Sò A Lên
+
+       S131                                                             Y22
+
+N0025                                                                  Sò A_1
+0132M
+
+         S30
+
+       Sò A Lên
+
+       S132                                                            Y23
+
+N0026                                                                 Sò A_2
+0136M
+
+         S31
+
+       Sò A Lên
+
+         S30
+
+       Sò A Lên
+
+               X40                              10
+
+N0027                                      TGU  TOGG        S40
+
+0142M
+
+               X41                              10
+
+N0028                                      TGU  TOGG        S41
+
+0144M
+
+       S40                                                            S41
+
+N0029
+0146M
+Printed Item: Ladder Diagram - Main_unit1
+
+       S121                                                                Y24
+
+N0030                                                                     Sò B_1
+0148M
+                                                                           Y25
+       S41
+                                                                          Sò B_2
+       S40
+                                                                           Y32
+N0031  S122
+0154M  S40
+
+               X31
+
+N0032
+0158M
+
+               X32
+
+       X40
+
+       X41
+
+       Y32                          X31    X32  X40  X41            .01S                            Y32
+                                                                                       TUP
+N0033                                                     EN
+0170M                                                                     350
+                                                                     T32
+
+N0034               172.  D2104                                               Y18
+0179M
+                    <     120                                             HEAT LOW
+N0035
+0180M
+
+                    172.  D2204
+
+                          T_Liner
+
+                    <     100
+
+                    172.  D2304
+
+                          T_Medium
+
+                    <     100
+Printed Item: Ladder Diagram - Main_unit1                  12.(-)
+
+ N0036                                     EN Sa:          D2020       D=0
+0184M                                                                  CY
+                                                           P_SV
+
+                                           Sb:             D2010
+
+                                                           P_Value
+
+                                           U/S D :         D2400
+
+       171.        D2400                                               BR
+
+N0037  >           300                                                            Y55
+0187M
+       171.        D100                                                          Pressure
+N0038                                                                                Low
+0189M           >          D110
+                                                                                  Y19
+       Y18         M1922
+                                                                                  ALARM
+                                                                                 MOTOR
+
+       HEAT LOW
+
+         Y55
+
+       Pressure
+          Low
+
+                                                           14.(/)
+
+N0039                                      EN Sa:          D100        D=0
+0196M                                                                  ERR
+
+                                           Sb:                     10
+
+                                           U/S D :         D120
+
+N0040                                                  67    LINE1
+0199M                                                        TEMP
+                                           EN              PRESUR
+N0041                                                       COMM
+0201M                                                CALL  TOLINE
+                                                             WAP
+N0042                                                  67
+0203M
+                                           EN
+N0043
+0205M                                                CALL
+
+N0044                                                  67
+0207M
+                                           EN
+N0045
+0209M                                                CALL
+
+                                                       67
+
+                                           EN
+
+                                                     CALL
+
+                                                       67
+
+                                           EN
+
+                                                     CALL
+
+                                                       67
+
+                                           EN
+
+                                                     CALL
+Printed Item: Ladder Diagram - Main_unit1              67  SPRAY
+
+ N0046                                     EN
+0211M
+                                                     CALL
+Printed Item: Mnemonic - Main_unit1
+
+00000M ORG S111
+00001M LD X48
+00002M ORLD
+00003M OUT Y8
+00004M ORG S112
+00005M OR X49
+00006M OR S206
+00007M OUT TR 0
+00008M AND SHORT
+00009M AND NOT X10
+00010M AND NOT X2
+00011M OUT Y9
+00012M LD TR 0
+00013M AND SHORT
+00014M LD X10
+00015M OR X2
+00016M ANDLD
+00017M OUTR S206
+00018M ORG S133
+00019M LD X33
+00020M ORLD
+00021M AND SHORT
+00022M LD NOT X15
+00023M OR SHORT
+00024M ANDLD
+00025M OUT Y10
+00026M ORG S134
+00027M LD X34
+00028M ORLD
+00029M AND SHORT
+00030M LD NOT X16
+00031M OR SHORT
+00032M ANDLD
+00033M OUT Y11
+00034M ORG Y12
+00035M AND SHORT
+00036M AND X18
+00037M OUTS S137
+00038M ORG S137
+00039M AND SHORT
+00040M AND NOT S650
+00041M T37 .1 50
+00042M FO 0
+00043M OUTR S137
+00044M ORG S137
+00045M AND SHORT
+00046M ANDF 171_.>
+
+            Sa: T37
+            Sb: 10
+00047M OUT Y27
+00048M ORG S135
+00049M LD X36
+Printed Item: Mnemonic - Main_unit1
+
+00050M OR X34
+00051M AND SHORT
+00052M ORLD
+00053M AND SHORT
+00054M AND NOT X18
+00055M OUT Y12
+00056M ORG S136
+00057M LD X35
+00058M ORLD
+00059M AND SHORT
+00060M LD NOT X17
+00061M OR SHORT
+00062M ANDLD
+00063M OUT Y13
+00064M ORG OPEN
+00065M ORG S123
+00066M LD X42
+00067M ORLD
+00068M AND SHORT
+00069M LD NOT X21
+00070M OR SHORT
+00071M ANDLD
+00072M OUT Y14
+00073M ORG S124
+00074M LD X43
+00075M ORLD
+00076M AND SHORT
+00077M LD NOT X22
+00078M OR SHORT
+00079M ANDLD
+00080M OUT Y15
+00081M ORG S125
+00082M LD X44
+00083M ORLD
+00084M AND SHORT
+00085M LD NOT X23
+00086M OR SHORT
+00087M ANDLD
+00088M OUT Y16
+00089M ORG OPEN
+00090M ORG Y17
+00091M AND SHORT
+00092M AND X24
+00093M OUTS S127
+00094M ORG S126
+00095M LD X45
+00096M OR X43
+00097M AND SHORT
+00098M ORLD
+00099M OUT TR 0
+00100M AND SHORT
+00101M AND NOT X24
+Printed Item: Mnemonic - Main_unit1
+
+00102M OUT Y17
+00103M LD TR 0
+00104M AND SHORT
+00105M AND X24
+00106M OUTR S126
+00107M ORG S127
+00108M AND SHORT
+00109M AND NOT S610
+00110M T27 .1 50
+00111M FO 0
+00112M OUTR S127
+00113M ORG S127
+00114M AND SHORT
+00115M ANDF 171_.>
+
+            Sa: T27
+            Sb: 10
+00116M OUT Y26
+00117M ORG S113
+00118M LD X51
+00119M ORLD
+00120M OUT Y20
+00121M ORG S113
+00122M OUT Y20
+00123M ORG S114
+00124M OUT Y21
+00125M ORG OPEN
+00126M ORG X31
+00127M FUN 10.TOGG
+
+             : S30
+00128M ORG X32
+00129M FUN 10.TOGG
+
+             : S31
+00130M ORG TD S30
+00131M OUTR S31
+00132M ORG S131
+00133M LD S30
+00134M ORLD
+00135M OUT Y22
+00136M ORG S132
+00137M LD S31
+00138M OR S30
+00139M AND SHORT
+00140M ORLD
+00141M OUT Y23
+00142M ORG X40
+00143M FUN 10.TOGG
+
+             : S40
+00144M ORG X41
+00145M FUN 10.TOGG
+
+             : S41
+00146M ORG TD S40
+00147M OUTR S41
+Printed Item: Mnemonic - Main_unit1
+
+00148M ORG S121
+00149M LD S41
+00150M OR S40
+00151M AND SHORT
+00152M ORLD
+00153M OUT Y24
+00154M ORG S122
+00155M LD S40
+00156M ORLD
+00157M OUT Y25
+00158M ORG X31
+00159M TU
+00160M LD X32
+00161M TU
+00162M ORLD
+00163M LD X40
+00164M TU
+00165M ORLD
+00166M LD X41
+00167M TU
+00168M ORLD
+00169M OUTS Y32
+00170M ORG Y32
+00171M AND SHORT
+00172M AND NOT X31
+00173M AND NOT X32
+00174M AND NOT X40
+00175M AND NOT X41
+00176M T32 .01 350
+00177M FO 0
+00178M OUTR Y32
+00179M ORG OPEN
+00180M ORGF 172_.<
+
+            Sa: D2104
+            Sb: 120
+00181M ORF 172_.<
+            Sa: D2204
+            Sb: 100
+00182M ORF 172_.<
+            Sa: D2304
+            Sb: 100
+00183M OUT Y18
+00184M ORG SHORT
+00185M LD OPEN
+00186M FUN 12 _.(-)
+            Sa: D2020
+            Sb: D2010
+            D : D2400
+00187M ORGF 171_.>
+            Sa: D2400
+            Sb: 300
+00188M OUT Y55
+Printed Item: Mnemonic - Main_unit1
+
+00189M ORGF 171_.>
+            Sa: D100
+            Sb: D110
+
+00190M AND SHORT
+00191M LD Y18
+00192M OR Y55
+00193M AND M1922
+00194M ORLD
+00195M OUT Y19
+00196M ORG SHORT
+00197M LD OPEN
+00198M FUN 14 _.(/)
+
+            Sa: D100
+            Sb: 10
+            D : D120
+00199M ORG SHORT
+00200M FUN 67_.CALL
+
+             : LINE1
+00201M ORG SHORT
+00202M FUN 67_.CALL
+
+             : TEMP
+00203M ORG SHORT
+00204M FUN 67_.CALL
+
+             : PRESUR
+00205M ORG SHORT
+00206M FUN 67_.CALL
+
+             : COMM
+00207M ORG SHORT
+00208M FUN 67_.CALL
+
+             : TOLINE
+00209M ORG SHORT
+00210M FUN 67_.CALL
+
+             : WAP
+00211M ORG SHORT
+00212M FUN 67_.CALL
+
+             : SPRAY
+Printed Item: Ladder Diagram - Sub_unit1
+
+                    65
+
+N0000               LBL  TOLINE
+0000S
+
+N0001  M200                                        S199                                             S201
+0001S
+       Paper                                       Auto                                              Roll
+        => 2                                                                                        Ready
+                                                   S199
+                                                                                             X9     S207
+                                                   Auto
+                                                                                             SS      BTX
+                                                                                           BTXuay   XoayN
+
+N0002  S201                                  X6                                                     S202
+0009S
+        Roll                              LM1_BT2                                                  BT1 Run
+       Ready
+
+N0003
+0016S
+
+N0004     X6                X4                                                                      S202
+0017S
+       LM1_BT2           SS_BT1                                                                    BT1 Run
+
+N0005     X6                X9       X4            S199                                                           S203
+0024S
+       LM1_BT2              SS    SS_BT1           Auto                                                             BTX Run
+                         BTXuay
+          X6                         X9                                       .1S                                 M210
+                          S202
+       LM1_BT2                       SS                         EN                                     TUP
+                         BT1 Run  BTXuay
+                                                                              T23          8
+N0006  S199                 X6     M201
+0029S
+       Auto              LM1_BT2   M201
+
+N0007   S203               X9
+0033S
+       BTX Run             SS
+                         BTXuay
+N0008   S203
+0037S                      X9
+       BTX Run
+                           SS
+                         BTXuay
+
+       M201                                                                                         S203
+
+N0009                                                                                              BTX Run
+0043S
+                                                                                                    S203
+               T23
+                                                                                                   BTX Run
+N0010
+                                                                                                    S204
+0045S
+                                                                                                   BTX Roll
+
+                                                                                   08.MOV
+
+                                                         EN S :                    D1010
+
+                                                         D:                        D1020
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0011   S204       X9                                                             EN              D1010
+0053S
+       BTX Roll    SS                                                                        RST
+                 BTXuay
+
+N0012
+0060S
+
+        S204       X9        X6           170.       D1020              S199                                           S203
+
+N0013  BTX Roll    SS     LM1_BT2                 =          2          Auto                                           BTX Run
+0061S            BTXuay
+                                                                                                                       S205
+N0014   S204        X8                       X2        X10        X11   S201                      S199
+0069S                                                                                                                     BTX
+       BTX Roll  LM2_BT2                  SS_BT3     SS_BT3     SS_MR2   Roll                     Auto                   XoayT
+                                                                        Ready
+                                                                                                                       S206
+N0015     X8
+0080S                                                                                                                  BTNgua
+       LM2_BT2                                                                                                            Run
+
+         X11                                                                              .1S                          S205
+
+N0016  SS_MR2                                                                     EN      T11           18                BTX
+0082S                                                                                                                    XoayT
+                                                                                  SS_BT3
+                                                                                                            TUP
+N0017    T11
+0084S                                                                                                                  S206
+       SS_BT3
+                                                                                                                       BTNgua
+          X2                                                                                                              Run
+
+       SS_BT3                                                                                                          S201
+
+         X10                                                                                                              Roll
+                                                                                                                         Ready
+       SS_BT3
+                                                                                                                       S207
+N0018    T11       X9        X8                                          S204                     S199
+0093S                                                                                                                     BTX
+       SS_BT3      SS     LM2_BT2                                       BTX Roll                  Auto                   XoayN
+                 BTXuay
+                                                                                                                       S204
+N0019     X6
+0103S                                                                                                                  BTX Roll
+       LM1_BT2
+                                                                                                                       S207
+N0020   S204       X9        X6           170.       D1000              S199
+0105S                                                                                                                     BTX
+       BTX Roll    SS     LM1_BT2                                       Auto                                             XoayN
+N0021            BTXuay
+0106S                                                                                                                  M300
+
+                                                  =          2
+
+N0022
+0112S
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0023  S199                                 S200
+0113S
+       Auto                                 Clamp
+N0024
+0114S                                       S201
+
+N0025        68                              Roll
+0124S                  RTS                  Ready
+
+N0026                                       S202
+0125S
+                                          BT1 Run
+             65
+                                            S203
+N0027        LBL  LINE1
+                                          BTX Run
+0126S
+                                            S205
+N0028     X4
+0127S                                        BTX
+       SS_BT1                               XoayT
+
+          S4                                S206
+
+       SS1_BT1                            BTNgua
+                                             Run
+
+                                            S207
+
+                                             BTX
+                                            XoayN
+
+                                            S204
+
+                                          BTX Roll
+
+                                             S4
+
+                                          SS1_BT1
+
+                                            Y101
+
+N0029
+0129S
+
+       S101
+Printed Item: Ladder Diagram - Sub_unit1
+
+       S102                                             Y101                .1S                           Y101
+                                                                                              TUP
+N0030                                                            EN
+0132S                                                                            200
+                                                                            T31
+
+       X26
+
+N0031  M200                                                                        Y1
+0140S
+       Paper                                                                     BT1_F
+N0032   => 2
+0143S
+       S102
+
+       Y101
+
+       X26
+
+        S202       X4                             S199
+
+       BT1 Run  SS_BT1                            Auto
+
+        M202
+
+                   X4       X6              X9
+
+                SS_BT1   LM1_BT2            SS
+                                          BTXuay
+
+N0033  S101                                                                          Y0
+0159S  X25
+                                                                                   BT1_R
+N0034  S103                                                X6
+0163S  X29                                                                           Y2
+                                                        LM1_BT2
+                                                                                 BTXoay R
+                                                           X8
+
+                                                        LM2_BT2
+
+         Y8        X8
+
+       BT3_F    LM2_BT2
+
+         Y0        X6
+
+       BT1_R    LM1_BT2
+
+N0035
+0179S
+Printed Item: Ladder Diagram - Sub_unit1
+
+       S106                                                   X6         Y3
+
+N0036                                                        LM1_BT2  BTXoay F
+0180S
+                                                              X8         Y4
+       X30
+                                                             LM2_BT2   Xoay_R
+         Y9        X8
+                                             X6                         S104
+       BT3_R    LM2_BT2
+                                          LM1_BT2                       S207
+         Y1        X6
+                                             X6                          BTX
+       BT1_F    LM1_BT2                                                 XoayN
+                                          LM1_BT2
+        S203                                                             Y5
+                                             X8
+       BTX Run                                                         Xoay_F
+                                          LM2_BT2
+       S104                                                             S105
+                                             X8
+N0037                                                                   S205
+0198S                                     LM2_BT2
+                                                                         BTX
+       X27                                                              XoayT
+
+N0038  S207                                                              Y7
+0212S
+        BTX                                                             Brack
+       XoayN
+                                                                         Y6
+       S105
+                                                                      Xoay_Slo
+        X28                                                                w
+
+N0039   S205        X5
+0226S
+        BTX     Slow1_BT
+N0040  XoayT          2
+0229S
+         Y4         X7
+
+       Xoay_R   Slow2_BT
+                      2
+         Y5
+
+       Xoay_F
+
+         Y4
+
+       Xoay_R
+
+         Y5
+
+       Xoay_F
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0041    Y5            X5                                                                       Y6
+0235S
+       Xoay_F      Slow1_BT                                                                  Xoay_Slo
+                         2                                                                        w
+         Y4
+                       X7
+
+       Xoay_R      Slow2_BT
+                         2
+
+N0042
+0241S
+
+N0043
+0242S
+
+N0044          68
+0243S                    RTS
+
+N0045          65
+0244S
+             LBL   TEMP
+N0046
+0245S              T218                        T217                    1S
+                                               T216
+N0047                                          T219        EN                           TUP
+0246S                                          T218
+                                                                     T216  100
+                              172.  D2104
+                                                                       1S               TUP
+N0048                         <           145
+0255S                                                      EN               5
+
+                                                                     T217               TUP
+
+                                                                       1S  10
+
+                                                           EN                           TUP
+
+                                                                     T218   5
+
+                                                                       1S
+
+                                                           EN
+
+                                                                     T219
+
+N0049  T218                                          S500                                    Y34
+0263S  T216
+                                                                                             sv sf
+N0050
+0264S
+
+       S501
+
+                              172.  D2104
+
+                              <           125
+Printed Item: Ladder Diagram - Sub_unit1
+
+                         172.  D2204           T221                              1S
+                                               T220
+N0051                          T_Liner                            EN                             TUP
+0274S                                          T223
+                         <                135  T222                            T220  20
+
+       T216                                    T225                              1S              TUP
+                                               T224
+       T220                                                       EN                 5
+
+                                                                               T221                           Y31
+
+                                                     S500                                                      Solenoi_
+                                                                                                                  B5m
+
+       S502
+
+                         172.  D2204
+
+                               T_Liner
+
+                         <                110
+
+                         172.  D2304                                   1S
+
+N0052                          T_Medium                    EN                                    TUP
+0296S
+                         <                130                        T222            20
+
+                                                                       1S                        TUP
+
+                                                           EN                        5
+
+                                                                     T223
+
+                   T216
+
+N0053
+0304S
+
+       T222                                          S500                                               Y30
+
+                                                                                                      Solenoi_
+                                                                                                         B4s
+
+       S503
+
+                         172.  D2304
+
+                               T_Medium
+
+                         <                100
+
+N0054                                                                            1S               TUP
+0318S
+                                                                  EN                 100
+       T224
+                                                                               T224               TUP
+
+                                                                                 1S   3
+
+                                                                  EN                                           Y33
+
+                                                                               T225
+
+                                                     S500
+
+N0055
+0328S
+
+             172.  D2304
+
+                   T_Medium
+
+             <           100
+
+       S504
+Printed Item: Ladder Diagram - Sub_unit1          33.LCNV
+
+ N0056                                    EN Md:           0
+ 0334S
+                                          S:      R3841
+ N0057
+ 0336S                                    Ts:     D2100
+
+ N0058                                    D:      D2104
+ 0338S
+                                          L:               1
+ N0059
+ 0340S                                            33.LCNV
+
+ N0060                                    EN Md:           0
+ 0342S
+                                          S:      R3842
+ N0061
+ 0344S                                    Ts:     D2200
+
+                                          D:      D2204
+
+                                                  T_Liner
+
+                                          L:               1
+
+                                                  33.LCNV
+
+                                          EN Md:           0
+
+                                          S:      R3843
+
+                                          Ts:     D2300
+
+                                          D:      D2304
+
+                                                  T_Medium
+
+                                          L:               1
+
+                                                  08.MOV
+
+                                          EN S :  D2080
+
+                                          D:      D3000
+
+                                                  08.MOV
+
+                                          EN S :  D2104
+
+                                          D:      D3001
+
+                                                  08.MOV
+
+                                          EN S :  D2304
+
+                                                  T_Medium
+
+                                          D:      D3002
+Printed Item: Ladder Diagram - Sub_unit1           08.MOV
+
+ N0062                                    EN S :   D2204
+ 0346S
+                                                   T_Liner
+
+                                          D:       D3003
+
+N0063  68
+0348S            RTS
+
+N0064  65
+0349S
+       LBL    PRESUR
+N0065
+0350S                                              33.LCNV
+
+N0066                                     EN Md:            0
+0351S
+
+                                          S:       R3840
+
+                                          Ts:      D2000
+
+                                          D:       D2004
+
+                                                   P_Scale
+
+                                          L:                1
+
+       M1922                                       108.T_SHF
+
+N0067                                     EN IW:   D2004
+0353S
+                                                   P_Scale
+
+                                          Ts:      D2050
+
+                                          L/R Td:  D2050
+
+                                          L:                10
+
+                                          OW:      D2070
+
+                                                   25.MEAN
+
+N0068                                     EN S :   D2050        ERR
+0357S
+
+                                          N:                10
+
+                                          D:       D2080
+Printed Item: Ladder Diagram - Sub_unit1                  13.(*)
+
+ N0069                                    EN Sa:          D2080         D=0
+ 0359S                                                                  D<0
+
+                                          Sb:                      9
+
+                                          U/S D :         D2082
+
+                                                          11.(+)
+
+N0070                                     EN Sa:          D2082         D=0
+0362S                                                                   CY
+
+                                          Sb:             D2006
+
+                                          U/S D :         D2010
+
+                                                          P_Value
+
+                                                                        BR
+
+                                                          12.(-)
+
+N0071                                     EN Sa:          D2010         D=0
+0365S                                                                   CY
+                                                          P_Value
+
+                                          Sb:             D2020
+
+                                                          P_SV
+
+                                          U/S D :         D2022
+
+                                                          P_#
+
+                                                                        BR
+
+       172.  D2022                                        08.MOV
+
+N0072        P_#                          EN S :                  -500
+0368S
+       <          -500
+                                          D:              D2022
+
+                                                          P_#
+
+       171.  D2022
+
+N0073        P_#                          EN
+0370S
+                                                     RST  D2022
+                                                           P_#
+       >          0
+
+                                          EN              D2030
+
+                                                     RST
+
+                                                          33.LCNV
+
+N0074                                     EN Md:                   0
+0374S
+
+                                          S:              D2022
+
+                                                          P_#
+
+                                          Ts:             D2024
+
+                                          D:              D2028
+
+                                          L:                       1
+Printed Item: Ladder Diagram - Sub_unit1
+
+       172.      D2022                    M1922           11.(+)
+
+N0075            P_#                             EN Sa:           20  D=0
+0376S                                                                 CY
+              <       -50
+                                                 Sb:      D2030
+
+                                                 U/S D :  D2030
+
+                                                                      BR
+
+       171.      D2030                                    08.MOV
+
+N0076                                            EN S :   10000
+0381S
+              >       10000
+                                                 D:       D2030
+
+                                                          11.(+)
+
+N0077                                            EN Sa:   D2028       D=0
+0383S                                                                 CY
+
+                                                 Sb:      D2030
+
+                                                 U/S D :  D2032
+
+                                                                      BR
+
+       171.      D2032                                    08.MOV
+
+N0078                                            EN S :   14000
+0386S
+              >       15000
+                                                 D:       D2032
+
+       172.      D2032                                    08.MOV
+
+N0079                                            EN S :   3300
+0388S
+              <       3300
+                                                 D:       D2032
+
+       S500                                               08.MOV
+
+N0080                                            EN S :   3300
+0390S
+
+                                                 D:       D2032
+
+       M1922                                              08.MOV
+
+N0081                                            EN S :   D2032
+0392S
+
+                                                 D:       R3904
+Printed Item: Ladder Diagram - Sub_unit1          33.LCNV
+
+ N0082                                    EN Md:           0
+ 0395S
+
+                                          S:      R3904
+
+                                          Ts:     D2085
+
+                                          D:      D2089
+
+                                          L:               1
+
+N0083         68
+0397S                   RTS
+
+N0084         65
+0398S
+       LBL          COMM
+N0085
+0399S    Y1                                                        M210
+                                                                   M211
+N0086  BT1_F
+0401S
+         Y0
+N0087
+0403S  BT1_R
+
+N0088  M200
+0405S
+       Paper
+N0089   => 2
+0406S
+                68
+
+                    RTS
+
+              65
+
+       LBL                   WAP
+
+                                                  83.SPD
+
+N0090                                     EN S :          X3  OVF
+0407S
+
+                                          TI:     R2520
+
+                                          D:      R2522
+
+                                                  33.LCNV
+
+N0091                                     EN Md:           0
+0409S
+
+                                          S:      R2522
+
+                                          Ts:     R2530
+
+                                          D:      R2534
+
+                                          L:               1
+Printed Item: Ladder Diagram - Sub_unit1
+
+       S710                               T201            1S
+                                          T200
+N0092                                                 EN  T200                 1  TUP
+0411S                                                                             TUP
+
+                                                          1S
+
+                                                      EN  T201                 1
+
+       T200                                                           08.MOV
+
+N0093                                                 EN S :          R2534
+0419S
+
+                                                          D:          R2507
+
+                                          S701  S704                                   S704
+
+N0094                                                             92  HSC0
+0426S
+                                                      EN
+N0095
+0428S                                                         HSCTR
+
+         X12                                                   93D.HSCTW
+
+       SS_MR3                                         EN S :                   0
+
+                                                          CN:         HSC0
+
+                                                          D:          CV
+
+                                                                      08.MOV
+
+N0096                                                 EN S :          R4096
+0430S
+
+                                                          D:          R2500
+
+                                                                      33.LCNV
+
+N0097                                                 EN Md:                   0
+0432S
+
+                                                          S:          R2500
+
+                                                          Ts:         R2501
+
+                                                          D:          R2505
+
+                                                          L:                   1
+
+             172.  R2505                                              08.MOV
+
+N0098                                                 EN S :          10
+0434S
+             <     10
+                                                          D:          R2505
+Printed Item: Ladder Diagram - Sub_unit1
+
+       S710                                       08.MOV
+
+N0099                                     EN S :  R2506
+0436S
+
+                                          D:      R2507
+
+                                                  37.ZNCMP             S701
+                                                            INZ
+N0100                                     EN S :  R2505
+0438S                                                                  S702
+                                                            S>U
+                                          Su:     R2507
+
+                                          Sl:     R2507
+
+                                                                       S703
+                                                            S<L
+
+       S701                                                 ERR
+                                                                       S704
+               171.
+N0101
+0446S
+
+                   >  R2505
+                        99
+         X12
+                                S704
+       SS_MR3                   S704
+
+         X13                                       Y22        X12      Y29
+
+       SS1_Rail                                   Sò A_1    SS_MR3    WAP- -
+           _L
+                                                   Y23        X13      Y28
+        S702
+                                                  Sò A_2    SS1_Rail  WAP++
+N0102                                                           _L
+0457S
+
+       S703
+
+N0103
+0464S
+
+N0104        68
+0471S                  RTS
+
+N0105        65
+0472S
+             LBL      SPRAY
+N0106
+0473S  M100                                                           Y36
+
+N0107
+0474S
+Printed Item: Ladder Diagram - Sub_unit1
+
+       M101                                    Y37
+                                               Y38
+N0108                                          Y39
+0476S                                          Y40
+                                               Y41
+       M102                                    Y42
+                                               Y43
+N0109                                          Y35
+0478S
+                                               Van
+       M103                                   cap hoi
+
+N0110
+0480S
+
+       M104
+
+N0111
+0482S
+
+       M105
+
+N0112
+0484S
+
+       M106
+
+N0113
+0486S
+
+       M107
+
+N0114
+0488S
+
+       Y36   171.  R2522
+
+N0115        >                            30
+0490S
+
+       Y37
+
+       Y38
+
+       Y39
+
+       Y40
+
+       Y41
+
+       Y42
+
+       Y43
+
+N0116
+0500S
+Printed Item: Ladder Diagram - Sub_unit1
+
+N0117  68
+0501S            RTS
+Printed Item: Mnemonic - Sub_unit1
+
+00000S FUN 65.LBL
+             : TOLINE
+
+00001S ORG M200
+00002S AND SHORT
+00003S AND S199
+00004S TU
+00005S AND SHORT
+00006S OUTS S201
+00007S AND NOT X9
+00008S OUTS S207
+00009S ORG S201
+00010S AND SHORT
+00011S AND X6
+00012S AND SHORT
+00013S AND S199
+00014S TU
+00015S OUTS S202
+00016S ORG OPEN
+00017S ORG NOT X6
+00018S AND X4
+00019S LD X6
+00020S AND X9
+00021S AND X4
+00022S ORLD
+00023S OUTR S202
+00024S ORG X6
+00025S AND S202
+00026S AND SHORT
+00027S AND S199
+00028S OUTS S203
+00029S ORG S199
+00030S AND X6
+00031S AND NOT X9
+00032S OUT M210
+00033S ORG S203
+00034S AND X9
+00035S AND NOT M201
+00036S T23 .1 8
+00037S ORG S203
+00038S AND X9
+00039S AND M201
+00040S AND SHORT
+00041S AND OPEN
+00042S AND SHORT
+00043S ORG M201
+00044S OUTR S203
+00045S ORG TU T23
+00046S AND SHORT
+00047S OUT TR 0
+00048S AND SHORT
+00049S OUTR S203
+00050S OUTS S204
+Printed Item: Mnemonic - Sub_unit1
+
+00051S LD TR 0
+00052S FUN 08 _.MOV
+
+            S : D1010
+            D : D1020
+00053S ORG S204
+00054S AND X9
+00055S AND SHORT
+00056S AND OPEN
+00057S AND SHORT
+00058S TU
+00059S RST( ) D1010
+00060S ORG OPEN
+00061S ORG S204
+00062S AND X9
+00063S AND X6
+00064S ANDF 170_.=
+            Sa: D1020
+            Sb: 2
+00065S AND S199
+00066S AND SHORT
+00067S OUTR S203
+00068S OUTS S205
+00069S ORG S204
+00070S AND X8
+00071S AND SHORT
+00072S AND NOT X2
+00073S AND NOT X10
+00074S AND NOT X11
+00075S AND S201
+00076S AND SHORT
+00077S AND S199
+00078S TU
+00079S OUTS S206
+00080S ORG X8
+00081S OUTR S205
+00082S ORG X11
+00083S T11 .1 18
+00084S ORG T11
+00085S LD X2
+00086S OR X10
+00087S AND OPEN
+00088S ORLD
+00089S AND SHORT
+00090S OUTR S206
+00091S TU
+00092S OUTR S201
+00093S ORG T11
+00094S AND NOT X9
+00095S AND X8
+00096S AND SHORT
+00097S AND S204
+00098S AND SHORT
+Printed Item: Mnemonic - Sub_unit1
+
+00099S AND S199
+00100S AND SHORT
+00101S OUTS S207
+00102S OUTR S204
+00103S ORG X6
+00104S OUTR S207
+00105S ORG OPEN
+00106S ORG S204
+00107S AND X9
+00108S AND X6
+00109S ANDF 170_.=
+
+            Sa: D1000
+            Sb: 2
+00110S AND S199
+00111S OUTS M300
+00112S ORG OPEN
+00113S ORG OPEN
+00114S ORG NOT S199
+00115S AND SHORT
+00116S OUTR S200
+00117S OUTR S201
+00118S OUTR S202
+00119S OUTR S203
+00120S OUTR S205
+00121S OUTR S206
+00122S OUTR S207
+00123S OUTR S204
+00124S FUN 68.RTS
+00125S ORG OPEN
+00126S FUN 65.LBL
+
+             : LINE1
+00127S ORG X4
+00128S OUT S4
+00129S ORG TU S4
+00130S OR S101
+00131S OUTR Y101
+00132S ORG S102
+00133S LD X26
+00134S ORLD
+00135S AND SHORT
+00136S AND NOT Y101
+00137S T31 .1 200
+00138S FO 0
+00139S OUTS Y101
+00140S ORG M200
+00141S AND SHORT
+00142S AND OPEN
+00143S ORG S102
+00144S OR Y101
+00145S AND SHORT
+00146S OR X26
+00147S OR S202
+Printed Item: Mnemonic - Sub_unit1
+
+00148S AND SHORT
+00149S LD M202
+00150S LD NOT X4
+00151S LD X4
+00152S AND X6
+00153S AND NOT X9
+00154S ORLD
+00155S ANDLD
+00156S AND S199
+00157S ORLD
+00158S OUT Y1
+00159S ORG S101
+00160S LD X25
+00161S ORLD
+00162S OUT Y0
+00163S ORG S103
+00164S LD X29
+00165S ORLD
+00166S AND SHORT
+00167S LD X6
+00168S LD X8
+00169S AND OPEN
+00170S ORLD
+00171S ANDLD
+00172S LD Y8
+00173S AND X8
+00174S ORLD
+00175S LD Y0
+00176S AND X6
+00177S ORLD
+00178S OUT Y2
+00179S ORG OPEN
+00180S ORG S106
+00181S LD X30
+00182S ORLD
+00183S AND SHORT
+00184S LD X6
+00185S OR X8
+00186S ANDLD
+00187S AND SHORT
+00188S LD Y9
+00189S AND X8
+00190S ORLD
+00191S LD Y1
+00192S AND X6
+00193S LD S203
+00194S ORLD
+00195S AND SHORT
+00196S ORLD
+00197S OUT Y3
+00198S ORG S104
+00199S OR X27
+Printed Item: Mnemonic - Sub_unit1
+
+00200S OR S207
+00201S AND SHORT
+00202S OUT TR 0
+00203S AND SHORT
+00204S AND NOT X6
+00205S OUT Y4
+00206S LD TR 0
+00207S AND SHORT
+00208S AND X6
+00209S AND SHORT
+00210S OUTR S104
+00211S OUTR S207
+00212S ORG S105
+00213S OR X28
+00214S OR S205
+00215S AND SHORT
+00216S OUT TR 0
+00217S AND SHORT
+00218S AND NOT X8
+00219S OUT Y5
+00220S LD TR 0
+00221S AND SHORT
+00222S AND X8
+00223S AND SHORT
+00224S OUTR S105
+00225S OUTR S205
+00226S ORG Y4
+00227S OR Y5
+00228S OUT Y7
+00229S ORG Y4
+00230S AND X5
+00231S LD Y5
+00232S AND X7
+00233S ORLD
+00234S OUTS Y6
+00235S ORG Y5
+00236S AND X5
+00237S LD Y4
+00238S AND X7
+00239S ORLD
+00240S OUTR Y6
+00241S ORG OPEN
+00242S ORG OPEN
+00243S ORG OPEN
+00244S FUN 68.RTS
+00245S FUN 65.LBL
+
+             : TEMP
+00246S ORG SHORT
+00247S AND NOT T218
+00248S AND SHORT
+00249S OUT TR 0
+00250S AND NOT T217
+Printed Item: Mnemonic - Sub_unit1
+
+00251S T216 100
+00252S LD TR 0
+00253S AND T216
+00254S T217 5
+00255S ORG SHORT
+00256S ANDF 172_.<
+
+            Sa: D2104
+            Sb: 145
+00257S OUT TR 0
+00258S AND NOT T219
+00259S T218 10
+00260S LD TR 0
+00261S AND T218
+00262S T219 5
+00263S ORG OPEN
+00264S ORG T218
+00265S OR T216
+00266S OR S501
+00267S AND SHORT
+00268S LD SHORT
+00269S ANDF 172_.<
+            Sa: D2104
+            Sb: 125
+00270S ORLD
+00271S AND SHORT
+00272S AND S500
+00273S OUT Y34
+00274S ORG SHORT
+00275S ANDF 172_.<
+            Sa: D2204
+            Sb: 135
+00276S LD T216
+00277S OR T220
+00278S OR S502
+00279S OUT TR 0
+00280S AND OPEN
+00281S ORLD
+00282S OUT TR 1
+00283S AND NOT T221
+00284S T220 20
+00285S LD TR 1
+00286S AND T220
+00287S T221 5
+00288S LD TR 0
+00289S AND SHORT
+00290S LD SHORT
+00291S ANDF 172_.<
+            Sa: D2204
+            Sb: 110
+00292S ORLD
+00293S AND SHORT
+00294S AND S500
+Printed Item: Mnemonic - Sub_unit1
+
+00295S OUT Y31
+00296S ORG SHORT
+00297S ANDF 172_.<
+
+            Sa: D2304
+            Sb: 130
+00298S OUT TR 0
+00299S AND NOT T223
+00300S T222 20
+00301S LD TR 0
+00302S AND T222
+00303S T223 5
+00304S ORG SHORT
+00305S AND T216
+00306S OR T222
+00307S OR S503
+00308S OUT TR 0
+00309S AND OPEN
+00310S LD TR 0
+00311S AND SHORT
+00312S LD SHORT
+00313S ANDF 172_.<
+            Sa: D2304
+            Sb: 100
+00314S ORLD
+00315S AND SHORT
+00316S AND S500
+00317S OUT Y30
+00318S ORG SHORT
+00319S LD SHORT
+00320S AND OPEN
+00321S ORLD
+00322S OUT TR 0
+00323S AND NOT T225
+00324S T224 100
+00325S LD TR 0
+00326S AND T224
+00327S T225 3
+00328S ORG T224
+00329S ORF 172_.<
+            Sa: D2304
+            Sb: 100
+00330S OR S504
+00331S AND SHORT
+00332S AND S500
+00333S OUT Y33
+00334S ORG SHORT
+00335S FUN 33 _.LCNV
+            MD: 0
+            S : R3841
+            Ts: D2100
+            D : D2104
+            L: 1
+Printed Item: Mnemonic - Sub_unit1
+
+00336S ORG SHORT
+00337S FUN 33 _.LCNV
+
+            MD: 0
+            S : R3842
+            Ts: D2200
+            D : D2204
+            L: 1
+00338S ORG SHORT
+00339S FUN 33 _.LCNV
+            MD: 0
+            S : R3843
+            Ts: D2300
+            D : D2304
+            L: 1
+00340S ORG SHORT
+00341S FUN 08 _.MOV
+            S : D2080
+            D : D3000
+00342S ORG SHORT
+00343S FUN 08 _.MOV
+            S : D2104
+            D : D3001
+00344S ORG SHORT
+00345S FUN 08 _.MOV
+            S : D2304
+            D : D3002
+00346S ORG SHORT
+00347S FUN 08 _.MOV
+            S : D2204
+            D : D3003
+00348S ORG OPEN
+00349S FUN 68.RTS
+00350S FUN 65.LBL
+
+             : PRESUR
+00351S ORG SHORT
+00352S FUN 33 _.LCNV
+
+            MD: 0
+            S : R3840
+            Ts: D2000
+            D : D2004
+            L: 1
+00353S ORG M1922
+00354S TU
+00355S LD OPEN
+00356S FUN 108 _.T_SHF
+            IW: D2004
+            Ts: D2050
+            Td: D2050
+            L : 10
+            OW: D2070
+00357S ORG SHORT
+00358S FUN 25 _.MEAN
+Printed Item: Mnemonic - Sub_unit1
+
+            S : D2050
+            N : 10
+            D : D2080
+00359S ORG SHORT
+00360S LD OPEN
+00361S FUN 13 _.(*)
+            Sa: D2080
+            Sb: 9
+            D : D2082
+00362S ORG SHORT
+00363S LD OPEN
+00364S FUN 11 _.(+)
+            Sa: D2082
+            Sb: D2006
+            D : D2010
+00365S ORG SHORT
+00366S LD OPEN
+00367S FUN 12 _.(-)
+            Sa: D2010
+            Sb: D2020
+            D : D2022
+00368S ORGF 172_.<
+            Sa: D2022
+            Sb: -500
+00369S FUN 08 _.MOV
+            S : -500
+            D : D2022
+00370S ORGF 171_.>
+            Sa: D2022
+            Sb: 0
+00371S AND SHORT
+00372S RST( ) D2022
+00373S RST( ) D2030
+00374S ORG SHORT
+00375S FUN 33 _.LCNV
+            MD: 0
+            S : D2022
+            Ts: D2024
+            D : D2028
+            L: 1
+00376S ORGF 172_.<
+            Sa: D2022
+            Sb: -50
+00377S AND M1922
+00378S TU
+00379S LD OPEN
+00380S FUN 11 _.(+)
+            Sa: 20
+            Sb: D2030
+            D : D2030
+00381S ORGF 171_.>
+            Sa: D2030
+Printed Item: Mnemonic - Sub_unit1
+
+            Sb: 10000
+00382S FUN 08 _.MOV
+
+            S : 10000
+            D : D2030
+00383S ORG SHORT
+00384S LD OPEN
+00385S FUN 11 _.(+)
+            Sa: D2028
+            Sb: D2030
+            D : D2032
+00386S ORGF 171_.>
+            Sa: D2032
+            Sb: 15000
+00387S FUN 08 _.MOV
+            S : 14000
+            D : D2032
+00388S ORGF 172_.<
+            Sa: D2032
+            Sb: 3300
+00389S FUN 08 _.MOV
+            S : 3300
+            D : D2032
+00390S ORG NOT S500
+00391S FUN 08 _.MOV
+            S : 3300
+            D : D2032
+00392S ORG M1922
+00393S TU
+00394S FUN 08 _.MOV
+            S : D2032
+            D : R3904
+00395S ORG SHORT
+00396S FUN 33 _.LCNV
+            MD: 0
+            S : R3904
+            Ts: D2085
+            D : D2089
+            L: 1
+00397S FUN 68.RTS
+00398S FUN 65.LBL
+
+             : COMM
+00399S ORG Y1
+00400S OUT M210
+00401S ORG Y0
+00402S OUT M211
+00403S ORG M200
+00404S AND OPEN
+00405S FUN 68.RTS
+00406S FUN 65.LBL
+
+             : WAP
+00407S ORG SHORT
+00408S FUN 83.SPD
+Printed Item: Mnemonic - Sub_unit1
+
+            S : X3
+            Ti: R2520
+            D : R2522
+00409S ORG SHORT
+00410S FUN 33 _.LCNV
+            MD: 0
+            S : R2522
+            Ts: R2530
+            D : R2534
+            L: 1
+00411S ORG S710
+00412S AND SHORT
+00413S OUT TR 0
+00414S AND NOT T201
+00415S T200 1
+00416S LD TR 0
+00417S AND T200
+00418S T201 1
+00419S ORG T200
+00420S AND SHORT
+00421S TU
+00422S FUN 08 _.MOV
+            S : R2534
+            D : R2507
+00423S AND NOT S701
+00424S AND NOT S704
+00425S OUTS S704
+00426S ORG SHORT
+00427S FUN 92_.HSCTR
+            CN: HSC0
+00428S ORG X12
+00429S FUN 93D_.HSCTW
+            S:
+
+                0
+            CN: HSC0
+            D : CV
+00430S ORG SHORT
+00431S FUN 08 _.MOV
+            S : R4096
+            D : R2500
+00432S ORG SHORT
+00433S FUN 33 _.LCNV
+            MD: 0
+            S : R2500
+            Ts: R2501
+            D : R2505
+            L: 1
+00434S ORGF 172_.<
+            Sa: R2505
+            Sb: 10
+00435S FUN 08 _.MOV
+            S : 10
+Printed Item: Mnemonic - Sub_unit1
+
+            D : R2505
+00436S ORG NOT S710
+00437S FUN 08 _.MOV
+
+            S : R2506
+            D : R2507
+00438S ORG SHORT
+00439S FUN 37 _.ZNCMP
+            S : R2505
+            Su: R2507
+            Sl: R2507
+00440S FO 0
+00441S OUT S701
+00442S FO 1
+00443S OUT S702
+00444S FO 2
+00445S OUT S703
+00446S ORG S701
+00447S AND SHORT
+00448S TU
+00449S LDF 171_.>
+            Sa: R2505
+            Sb: 99
+00450S LD X12
+00451S OR X13
+00452S TU
+00453S ORLD
+00454S AND SHORT
+00455S ORLD
+00456S OUTR S704
+00457S ORG S702
+00458S AND SHORT
+00459S AND S704
+00460S AND SHORT
+00461S AND NOT Y22
+00462S AND NOT X12
+00463S OUT Y29
+00464S ORG S703
+00465S AND SHORT
+00466S AND S704
+00467S AND SHORT
+00468S AND NOT Y23
+00469S AND NOT X13
+00470S OUT Y28
+00471S ORG OPEN
+00472S FUN 68.RTS
+00473S FUN 65.LBL
+
+             : SPRAY
+00474S ORG M100
+00475S OUT Y36
+00476S ORG M101
+00477S OUT Y37
+00478S ORG M102
+Printed Item: Mnemonic - Sub_unit1
+
+00479S OUT Y38
+00480S ORG M103
+00481S OUT Y39
+00482S ORG M104
+00483S OUT Y40
+00484S ORG M105
+00485S OUT Y41
+00486S ORG M106
+00487S OUT Y42
+00488S ORG M107
+00489S OUT Y43
+00490S ORG Y36
+00491S OR Y37
+00492S OR Y38
+00493S OR Y39
+00494S OR Y40
+00495S OR Y41
+00496S OR Y42
+00497S OR Y43
+00498S ANDF 171_.>
+
+            Sa: R2522
+            Sb: 30
+00499S OUT Y35
+00500S ORG OPEN
+00501S FUN 68.RTS
+Printed Item: Program Unit Comment
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Program Unit Comment
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Network Comment - [Main_unit1]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Network Comment - [Main_unit1]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Network Comment - [Sub_unit1]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Network Comment - [Sub_unit1]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Input Contact]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Input Contact]
+================================================================================
+X2 SS_BT3
+X4 SS_BT1
+X5 Slow1_BT2
+X6 LM1_BT2
+X7 Slow2_BT2
+X8 LM2_BT2
+X9 SS BTXuay
+X10 SS_BT3
+X11 SS_MR2
+X12 SS_MR3
+X13 SS1_Rail_L
+X14 SS Sò A
+X15 SS Rùa_A Ra
+X16 SS Rùa_A Vào
+X17 SS Tho_A Vào
+X18 SS Tho_A Ra
+X19 SS Sò B
+X20 SS Sò B2
+X21 SS Rùa_B Ra
+X22 SS Rùa_B Vào
+X23 SS Tho_B Ra
+X24 SS Tho_B Vào
+X52 SS_Lên Robot
+X53 SS_Lên Robot
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Output Relay]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Output Relay]
+================================================================================
+Y0 BT1_R
+Y1 BT1_F
+Y2 BTXoay R
+Y3 BTXoay F
+Y4 Xoay_R
+Y5 Xoay_F
+Y6 Xoay_Slow
+Y7 Brack
+Y8 BT3_F
+Y9 BT3_R
+Y10 Rùa_A Ra
+Y11 Rùa_A Vào
+Y12 Tho_A Ra
+Y13 Tho_A Vào
+Y14 Rùa_B Vào
+Y15 Rùa_B Ra
+Y16 Tho_B Vào
+Y17 Tho_B Vào
+Y18 HEAT LOW
+Y19 ALARM MOTOR
+Y20 BT3 ->Rùa A
+Y21 BT3 ->Rùa B
+Y22 Sò A_1
+Y23 Sò A_2
+Y24 Sò B_1
+Y25 Sò B_2
+Y26 Solenoi_A5
+Y27 Solenoi_B1
+Y28 WAP++
+Y29 WAP- -
+Y30 Solenoi_B4s
+Y31 Solenoi_B5m
+Y34 sv sf
+Y35 Van cap hoi
+Y55 Pressure Low
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Internal Relay]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Internal Relay]
+================================================================================
+M200 Paper => 2
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Special Relay]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Special Relay]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Step Relay]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Step Relay]
+================================================================================
+S4 SS1_BT1
+S30 Sò A Lên
+S31 Sò A Lên
+S199 Auto
+S200 Clamp
+S201 Roll Ready
+S202 BT1 Run
+S203 BTX Run
+S204 BTX Roll
+S205 BTX XoayT
+S206 BTNgua Run
+S207 BTX XoayN
+S910 Auto1
+S911 Robot Lên
+S912 Rùa Ra
+S913 Sò Down
+S914 Rùa Vào
+S920 Auto2
+S921 Robot Lên
+S922 Rùa Ra
+S923 Sò Down
+S924 Rùa Vào
+S931 Robot Lên
+S932 Rùa Ra
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Timer]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Timer]
+================================================================================
+T11 SS_BT3
+T100 Roll Come
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Counter]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Counter]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Data Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Data Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Input Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Input Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Output Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Output Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Special Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Special Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [ROR Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [ROR Register]
+================================================================================
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Printed Item: Element Comment - [Data Register]
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Element Comment - [Data Register]
+================================================================================
+D2004 P_Scale
+D2010 P_Value
+D2020 P_SV
+D2022 P_#
+D2204 T_Liner
+D2304 T_Medium
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+

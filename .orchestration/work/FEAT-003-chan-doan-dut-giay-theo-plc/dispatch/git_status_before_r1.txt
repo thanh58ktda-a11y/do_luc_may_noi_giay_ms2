@@ -1,0 +1,20 @@
+ M .env.example
+ M README.md
+ M backend/app/api.py
+ M backend/app/buffer.py
+ M backend/app/collector.py
+ M backend/app/config.py
+ M backend/app/db.py
+ M backend/app/main.py
+ M backend/app/modbus_client.py
+ M backend/app/models.py
+ M backend/app/tags.py
+ M backend/frontend/app.js
+ M config/tags.json
+?? .orchestration/
+?? "MAY NOI 2.zip"
+?? "MAY NOI 2/"
+?? backend/app/machine.py
+?? backend/app/partitions.py
+?? backend/app/writer.py
+?? backend/migrations/

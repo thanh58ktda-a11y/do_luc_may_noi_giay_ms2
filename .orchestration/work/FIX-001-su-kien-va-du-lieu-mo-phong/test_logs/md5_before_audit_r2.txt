@@ -1,0 +1,13 @@
+d41d8cd98f00b204e9800998ecf8427e *backend/app/__init__.py
+fca8c75a7b0b37e28344019471281c53 *backend/app/analysis.py
+a9585395e47ee4b071b7337efb0f4395 *backend/app/api.py
+db065593d19a07d597354470f52f8558 *backend/app/buffer.py
+9f6e9afe2bb6300439a7d5b3ffa1688d *backend/app/collector.py
+81ce2f4e35867af411099b3e779d1535 *backend/app/config.py
+ddb65bccd9a6ff5b652ab855d325f86c *backend/app/db.py
+c2b5c7018f49111d037af2cd72a960b1 *backend/app/main.py
+6ab1a718c37bd8b74590b1dd879eeb16 *backend/app/modbus_client.py
+8bda096193c768517730ae6398a9e0de *backend/app/models.py
+eb56c83d64f1a716fa3a02dc9ef4d949 *backend/app/tags.py
+7a940146a6e73d94b9e4567ee7ec1ea9 *backend/frontend/app.js
+aeecf6d481125b850c70858742a59cc6 *backend/frontend/style.css

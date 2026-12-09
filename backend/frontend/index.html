@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Giám sát lực căng – Máy nối giấy sóng 2</title>
-<link rel="stylesheet" href="style.css">
+<!-- ?v=: đổi số mỗi lần sửa app.js/style.css để trình duyệt không dùng bản cũ trong bộ nhớ đệm -->
+<link rel="stylesheet" href="style.css?v=20261209d">
 </head>
 <body>
 
@@ -23,7 +24,24 @@
   </nav>
 
   <div id="tab-live">
+  <section class="machine-bar" aria-label="Máy đang xem">
+    <div class="machine-now">
+      <span class="muted">Đang xem máy</span>
+      <strong id="machine-name">—</strong>
+      <span class="muted" id="machine-meta"></span>
+    </div>
+    <div class="machine-pick" id="machine-pick" role="group" aria-label="Chọn máy nối giấy"></div>
+  </section>
+
   <div class="tiles" id="tiles" aria-label="Giá trị hiện tại"></div>
+
+  <section class="ao-row" aria-labelledby="ao-title">
+    <div class="ao-head">
+      <h2 id="ao-title">Tín hiệu điều khiển lực (analog 0–10 V)</h2>
+      <span class="muted">PLC → van phanh / biến tần lô dancer · 8191 count = 10 V</span>
+    </div>
+    <div class="tiles" id="tiles-ao" aria-label="Tín hiệu analog hiện tại"></div>
+  </section>
 
   <section class="panel">
     <div class="panel-head">
@@ -52,18 +70,34 @@
 
     <figure class="panel">
       <figcaption>
-        <h2>Lực căng đặt</h2>
-        <span class="muted">% (R3820) · trần HMI 50 %</span>
+        <h2>Tốc độ máy &amp; đường kính cuộn</h2>
+        <span class="muted">m/phút (R114, trục trái) · mm (R1004, trục phải) · cuộn nhỏ dần → phải giảm phanh</span>
       </figcaption>
-      <div class="canvas-wrap"><canvas id="chart-torque" role="img" aria-label="Mô-men thực tế servo theo thời gian"></canvas></div>
+      <div class="canvas-wrap"><canvas id="chart-speed" role="img" aria-label="Tốc độ máy và đường kính cuộn theo thời gian"></canvas></div>
     </figure>
 
     <figure class="panel">
       <figcaption>
-        <h2>Phanh A / B (ngõ ra analog)</h2>
-        <span class="muted">count · 8191 = 10 V</span>
+        <h2>Thành phần lệnh phanh A</h2>
+        <span class="muted">count · VL Out (R554) = Base (R544, theo đường kính) + PID (R528, theo vị trí xe con) → R3904</span>
       </figcaption>
-      <div class="canvas-wrap"><canvas id="chart-brake" role="img" aria-label="Ngõ ra phanh trạm A và B theo thời gian"></canvas></div>
+      <div class="canvas-wrap"><canvas id="chart-brake-parts" role="img" aria-label="Base Out, PID Output và VL Out của phanh A theo thời gian"></canvas></div>
+    </figure>
+
+    <figure class="panel">
+      <figcaption>
+        <h2>Lực phanh A / B</h2>
+        <span class="muted">V · R3904/R3905 → van tỷ lệ · 8191 count = 10 V</span>
+      </figcaption>
+      <div class="canvas-wrap"><canvas id="chart-brake" role="img" aria-label="Điện áp lệnh phanh A và phanh B theo thời gian"></canvas></div>
+    </figure>
+
+    <figure class="panel">
+      <figcaption>
+        <h2>Biến tần lô dancer: mô-men AI2 / giới hạn tốc độ AI1</h2>
+        <span class="muted">V · R3906 → AI2, R3907 → AI1 · 8191 count = 10 V</span>
+      </figcaption>
+      <div class="canvas-wrap"><canvas id="chart-ao" role="img" aria-label="Điện áp lệnh mô-men AI2 và giới hạn tốc độ AI1 theo thời gian"></canvas></div>
     </figure>
   </section>
 
@@ -71,29 +105,50 @@
 
   <section class="panel" id="tab-abn" hidden>
     <div class="panel-head">
-      <h2>Bất thường nối giấy</h2>
-      <span class="muted">chọn một lần nối để tra cứu toàn bộ thông số tại thời điểm đó</span>
+      <h2>Bất thường nối giấy · 5 vị trí</h2>
+      <span class="muted">mỗi lần nối X10 được tự chấm khoảng 45 s sau khi nối · đánh dấu vấn đề để thống kê</span>
     </div>
-    <ul class="events" id="abn-events"><li class="empty">Chưa có sự kiện</li></ul>
+    <div class="row abn-filter">
+      <label>Máy <select id="abn-machine"><option value="ALL">Tất cả</option></select></label>
+      <label>Từ <input id="abn-from" type="date"></label>
+      <label>Đến <input id="abn-to" type="date"></label>
+      <label>Kết quả
+        <select id="abn-verdict">
+          <option value="">Tất cả</option>
+          <option value="abnormal">Bất thường</option>
+          <option value="stopped">Máy dừng sau nối</option>
+          <option value="idle">Nối khi máy đứng</option>
+          <option value="warning">Cảnh báo</option>
+          <option value="normal">Bình thường</option>
+          <option value="no_data">Thiếu dữ liệu</option>
+          <option value="pending">Chờ chấm</option>
+          <option value="marked">Đã đánh dấu vấn đề</option>
+          <option value="manual">Bấm tay (cũ)</option>
+        </select>
+      </label>
+      <button class="btn ghost" id="abn-reload" type="button">Xem</button>
+    </div>
+    <p class="ev-msg" id="abn-msg" role="status" hidden></p>
+    <div class="table-wrap abn-stats-wrap"><table class="abn-stats" id="abn-stats"></table></div>
+    <ul class="events abn-list" id="abn-events"><li class="empty">Chưa có sự kiện</li></ul>
     <div id="abn-detail"></div>
   </section>
 
   <section class="panel">
     <div class="panel-head">
-      <h2>Nhật ký sự kiện</h2>
-      <span class="muted">ghi dày 20 mẫu/giây quanh sự kiện</span>
+      <h2>Nhật ký sự kiện · <span class="machine-ref">—</span></h2>
+      <span class="muted">lần nối tự ghi khi X10 lên · mẫu dày 8 Hz từ 10 s trước tới 40 s sau X10</span>
     </div>
     <div class="row">
-      <button class="btn" data-kind="splice" type="button">Ghi lần nối</button>
-      <button class="btn danger" data-kind="break" type="button">Ghi đứt giấy</button>
-      <input id="ev-note" type="text" placeholder="Ghi chú (không bắt buộc)" maxlength="200">
+      <button class="btn danger" id="mark-last" type="button">Đánh dấu vấn đề lần nối vừa rồi</button>
+      <span class="muted">đứt giấy, dừng máy, mối nối hở… → chọn ở tab Bất thường nối giấy</span>
     </div>
     <ul class="events" id="events"><li class="empty">Chưa có sự kiện</li></ul>
   </section>
 
   <section class="panel">
     <div class="panel-head">
-      <h2>Bảng dữ liệu</h2>
+      <h2>Bảng dữ liệu · <span class="machine-ref">—</span></h2>
       <button class="btn ghost" id="table-toggle" type="button" aria-expanded="false" aria-controls="table-wrap">Hiện</button>
     </div>
     <div class="table-wrap" id="table-wrap" hidden>
@@ -120,6 +175,6 @@
 </main>
 
 <script src="vendor/chart.umd.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261209d"></script>
 </body>
 </html>
