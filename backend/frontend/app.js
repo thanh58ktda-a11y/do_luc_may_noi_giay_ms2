@@ -252,6 +252,8 @@ for (const chart of [brakeChart, aoChart]) {
 // Điểm bất thường đặt lên đúng đường tín hiệu theo mã quy tắc (analysis.detect_anomalies).
 const RULE_KEY = {
   brake_sat_A: "brake_a",
+  brake_range_A: "brake_a",
+  brake_range_B: "brake_b",
   brake_jump: "brake_a",
   brake_clamp_long_A: "brake_a",
   brake_clamp_long_B: "brake_b",
@@ -390,23 +392,117 @@ function renderAlerts(alerts) {
 
 /* ----------------------------------------------------------------- pills   */
 
-// GĐ1 (FEAT-002): trang chi tiết vẫn là máy Sóng C; bộ chọn máy làm ở GĐ2.
-const MACHINE = "SC";
 const DEVICE_LABEL = { GM: "Giấy mặt", SB: "Sóng B", MB: "Mặt B", SC: "Sóng C", MC: "Mặt C" };
+const DEFAULT_MACHINE = "SC";
+const DEFAULT_THRESHOLDS = { ...thresholds };
+// Danh sách máy (thứ tự sort_no); /api/machines ghi đè tên, IP, cờ "địa chỉ tạm".
+let machineList = Object.entries(DEVICE_LABEL).map(([code, name]) => ({ code, name, host: "", provisional: false }));
+const machineInfo = (code) => machineList.find((m) => m.code === code);
+const machineName = (code) => (machineInfo(code) || {}).name || DEVICE_LABEL[code] || code;
+
+// Máy đang xem ở tab Giám sát trực tiếp: ?may=GM trên URL → lần chọn trước (localStorage) → SC.
+function initialMachine() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem("machine");
+  } catch {
+    /* trình duyệt chặn localStorage */
+  }
+  const fromUrl = (new URLSearchParams(location.search).get("may") || "").toUpperCase();
+  return [fromUrl, saved].find((c) => c && DEVICE_LABEL[c]) || DEFAULT_MACHINE;
+}
+let machine = initialMachine();
+// Tăng mỗi lần đổi máy: kết quả API của máy cũ về muộn sẽ bị bỏ, không vẽ đè lên máy mới.
+let machineGen = 0;
+
 const pill = (label, state, value) =>
   `<span class="pill ${state}"><span class="dot"></span>${label} <b>${value}</b></span>`;
+const devicePill = (code, st) =>
+  `<button type="button" class="pill ${st.connected ? "ok" : "bad"}${code === machine ? " cur" : ""}"
+    data-machine="${esc(code)}" aria-pressed="${code === machine}" title="Xem máy ${esc(machineName(code))}">
+    <span class="dot"></span>${esc(machineName(code))} <b>${st.connected ? "kết nối" : "mất"}</b></button>`;
+
+function renderMachineBar() {
+  const info = machineInfo(machine) || {};
+  const per = (health.machines || {})[machine] || {};
+  const st = (health.devices || {})[machine] || {};
+  $("#machine-name").textContent = `${machineName(machine)} (${machine})`;
+  const meta = [];
+  if (info.host || per.host) meta.push(`PLC ${esc(info.host || per.host)}`);
+  if (health.devices && health.devices[machine]) meta.push(st.connected ? "đang kết nối" : "MẤT KẾT NỐI");
+  if (info.provisional || per.provisional)
+    meta.push(`<span class="prov" title="Địa chỉ Modbus dùng chung của máy Sóng C, chưa đối chiếu tại máy này">địa chỉ tạm</span>`);
+  $("#machine-meta").innerHTML = meta.join(" · ");
+  $("#machine-pick").innerHTML = machineList
+    .map((m) => {
+      const s = (health.devices || {})[m.code];
+      const tone = !s ? "" : s.connected ? "ok" : "bad";
+      return `<button type="button" class="mpick ${tone}${m.code === machine ? " active" : ""}"
+        data-machine="${esc(m.code)}" aria-pressed="${m.code === machine}">
+        <span class="dot"></span>${esc(m.name)}</button>`;
+    })
+    .join("");
+  document.querySelectorAll(".machine-ref").forEach((el) => {
+    el.textContent = machineName(machine);
+  });
+  document.title = `${machineName(machine)} · Giám sát lực căng – Máy nối giấy sóng 2`;
+}
+
+async function loadThresholds(code, gen) {
+  try {
+    const tags = await getJSON(`/api/tags?machine=${encodeURIComponent(code)}`);
+    if (gen !== machineGen) return;
+    thresholds = { ...DEFAULT_THRESHOLDS, ...(tags.thresholds || {}) };
+  } catch {
+    if (gen === machineGen) thresholds = { ...DEFAULT_THRESHOLDS };
+  }
+}
+
+// Đổi máy đang xem. keepWindow: đang mở xem lại một lần nối của máy đó (từ tab Bất thường).
+async function setMachine(code, { keepWindow = false } = {}) {
+  if (!DEVICE_LABEL[code] && !machineInfo(code)) return;
+  if (code === machine && !keepWindow) return;
+  machine = code;
+  const gen = ++machineGen;
+  try {
+    localStorage.setItem("machine", code);
+  } catch {
+    /* bỏ qua */
+  }
+  const url = new URL(location.href);
+  url.searchParams.set("may", code);
+  history.replaceState(null, "", url);
+
+  lastLive = null;
+  lastSamples = [];
+  renderTiles({});
+  $("#alerts-count").textContent = "";
+  $("#alerts").innerHTML = `<li class="empty">Đang chờ dữ liệu ${esc(machineName(code))}…</li>`;
+  $("#events").innerHTML = `<li class="empty">Đang tải…</li>`;
+  renderTable();
+  if (!keepWindow) {
+    viewMode = null;
+    $("#window-panel").hidden = true;
+    drawSamples([]);
+  }
+  renderMachineBar();
+  renderPills(health, null);
+  await loadThresholds(code, gen);
+  if (gen !== machineGen) return;
+  await Promise.all([pollLive(), refreshSamples(), refreshEvents()]);
+}
+
+function onMachineClick(ev) {
+  const btn = ev.target.closest("[data-machine]");
+  if (btn) setMachine(btn.dataset.machine);
+}
+$("#machine-pick").addEventListener("click", onMachineClick);
+$("#pills").addEventListener("click", onMachineClick);
 
 function renderPills(health, live) {
   const items = [pill("MySQL", health.db ? "ok" : "bad", health.db ? "OK" : "mất kết nối")];
-  for (const [name, st] of Object.entries(health.devices || {})) {
-    items.push(
-      pill(
-        DEVICE_LABEL[name] || name.toUpperCase(),
-        st.connected ? "ok" : "bad",
-        st.connected ? "kết nối" : "mất",
-      ),
-    );
-  }
+  for (const [code, st] of Object.entries(health.devices || {})) items.push(devicePill(code, st));
+  const per = (health.machines || {})[machine] || {};
   if (live) {
     // Không còn mô phỏng: mất PLC thì báo "mất", các ô số hiện "—".
     items.push(pill("Dữ liệu", live.ok ? "ok" : "bad", live.ok ? "thật" : "mất"));
@@ -417,16 +513,13 @@ function renderPills(health, live) {
     if (live.ok) {
       items.push(pill("Cập nhật", "ok", timeOf(live.ts)));
     } else {
-      const lastOk = Object.values(health.devices || {})
-        .map((d) => d.last_ok)
-        .filter(Boolean)
-        .sort()
-        .pop();
+      // Lần đọc PLC thành công cuối của chính máy đang xem.
+      const lastOk = ((health.devices || {})[machine] || {}).last_ok;
       items.push(pill("Đọc PLC lần cuối", "bad", lastOk ? lastOk.replace("T", " ") : "chưa có"));
     }
   }
-  if (health.last_splice) items.push(pill("Nối gần nhất", "ok", health.last_splice.slice(11)));
-  if (health.burst) items.push(pill("Ghi dày", "warn", "500 ms/mẫu"));
+  if (per.last_splice) items.push(pill("Nối gần nhất", "ok", per.last_splice.slice(11)));
+  if (per.burst) items.push(pill("Ghi dày", "warn", "500 ms/mẫu"));
   $("#pills").innerHTML = items.join("");
 }
 
@@ -435,14 +528,19 @@ function renderPills(health, live) {
 let health = { db: false, devices: {}, burst: false };
 let lastLive = null;
 
+const mq = () => `machine=${encodeURIComponent(machine)}`;
+
 async function pollLive() {
+  const gen = machineGen;
   try {
-    const live = await getJSON("/api/live");
+    const live = await getJSON(`/api/live?${mq()}`);
+    if (gen !== machineGen) return; // đã đổi máy trong lúc chờ
     lastLive = live;
     renderTiles(live);
     renderAlerts(live.alerts);
     renderPills(health, live);
   } catch {
+    if (gen !== machineGen) return;
     renderPills(health, lastLive);
     if (!health.db) {
       $("#alerts").innerHTML = `<li class="warning">
@@ -459,12 +557,15 @@ async function pollHealth() {
     health = { db: false, devices: {}, burst: false };
   }
   renderPills(health, lastLive);
+  renderMachineBar();
 }
 
 async function refreshSamples() {
   if (viewMode) return; // đang xem lại một lần nối
+  const gen = machineGen;
   try {
-    const data = await getJSON("/api/samples?minutes=15");
+    const data = await getJSON(`/api/samples?minutes=15&${mq()}`);
+    if (viewMode || gen !== machineGen) return; // vừa mở xem lại / vừa đổi máy
     lastSamples = data.points;
     drawSamples(lastSamples);
     renderTable();
@@ -486,11 +587,15 @@ async function openWindow(id, anomalies = null) {
       }
     }
     viewMode = w.event;
+    // Lần nối của máy khác (mở từ tab Bất thường) → chuyển trang sang đúng máy đó.
+    if (w.event.machine && w.event.machine !== machine) await setMachine(w.event.machine, { keepWindow: true });
+    if (viewMode !== w.event) return; // người dùng đã bấm máy khác / "Về hiện tại" trong lúc chờ
     const at = w.at || {};
     const s = w.summary || {};
     $("#window-panel").hidden = false;
     $("#window-title").textContent =
-      `Xem lại ${kindWord(w.event.kind)} ${w.event.ts.replace("T", " ")} · ${w.count} mẫu PLC thật`;
+      `Xem lại ${kindWord(w.event.kind)} ${machineName(w.event.machine || machine)} ` +
+      `${w.event.ts.replace("T", " ")} · ${w.count} mẫu PLC thật`;
     $("#window-body").innerHTML = `
       ${qualityBanner(w.data_quality)}
       <div class="kv">
@@ -529,8 +634,10 @@ $("#view-now").addEventListener("click", () => {
 const KIND_LABEL = { splice: "Nối", break: "Đứt", note: "Ghi chú" };
 
 async function refreshEvents() {
+  const gen = machineGen;
   try {
-    const data = await getJSON("/api/events?limit=40");
+    const data = await getJSON(`/api/events?limit=40&${mq()}`);
+    if (gen !== machineGen) return;
     const events = data.events || [];
     $("#events").innerHTML = events.length
       ? events
@@ -555,52 +662,19 @@ $("#events").addEventListener("click", (ev) => {
   if (btn) openWindow(btn.dataset.window);
 });
 
-function evMessage(text, tone = "error") {
-  let el = $("#ev-msg");
-  if (!el) {
-    el = document.createElement("p");
-    el.id = "ev-msg";
-    el.setAttribute("role", "status");
-    $("#ev-note").closest(".row").after(el);
-  }
-  el.className = `ev-msg ${tone}`;
-  el.textContent = text;
-  el.hidden = !text;
-}
-
-document.querySelectorAll("[data-kind]").forEach((btn) => {
-  btn.addEventListener("click", async () => {
-    const kind = btn.dataset.kind;
-    if (kind === "break") {
-      const now = new Date().toLocaleTimeString("vi-VN", { hour12: false });
-      if (!window.confirm(`Xác nhận ghi ĐỨT GIẤY lúc ${now}?`)) return;
-    }
-    btn.disabled = true;
-    try {
-      const res = await fetch("/api/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, machine: MACHINE, note: $("#ev-note").value.trim() }),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        evMessage(typeof body.detail === "string" ? body.detail : `Không ghi được sự kiện (${res.status})`);
-        return;
-      }
-      evMessage(
-        body.note && body.note.includes("[lúc ghi: mất PLC]")
-          ? "Đã ghi, nhưng lúc này đang mất PLC — sự kiện không có số thật để phân tích."
-          : "",
-        "warn",
-      );
-      $("#ev-note").value = "";
-      await Promise.all([refreshEvents(), refreshSamples()]);
-    } catch {
-      evMessage("Không gửi được tới máy chủ");
-    } finally {
-      btn.disabled = false;
-    }
-  });
+// Nối giấy luôn tự ghi qua X10 (anh Dũng, 09/12): không còn nút ghi Nối/Đứt bấm tay.
+// Nút dưới đây mở tab Bất thường ở lần nối X10 gần nhất của máy đang xem để đánh dấu vấn đề.
+$("#mark-last").addEventListener("click", async () => {
+  abnFilter.machine = machine;
+  abnFilter.verdict = "";
+  abnFilter.autoRange = true;
+  defaultRange(); // luôn tới hôm nay: không mở nhầm lần nối của hôm qua
+  syncAbnInputs();
+  document.querySelector('[data-tab="abn"]').click();
+  const items = await renderAbnList();
+  const last = (items || []).find((x) => x.status !== "manual");
+  if (last) openMarkForm(last.id);
+  else abnMessage("Chưa có lần nối X10 nào của máy này trong khoảng ngày đang xem.", "warn");
 });
 
 /* -------------------------------------------------- tab bất thường nối giấy */
@@ -619,38 +693,252 @@ const PARAM_LABELS = {
   torque_ao: "Mô-men → AI2 (R3906)",
   speed_ao: "Giới hạn tốc độ (R3907)",
   splice_sig: "X10 nối giấy",
-  is_burst: "Ghi dày 500 ms/mẫu (30 s sau X10)",
 };
+
+const VERDICT_LABEL = {
+  normal: "Bình thường",
+  warning: "Cảnh báo",
+  abnormal: "Bất thường",
+  stopped: "Máy dừng sau nối",
+  idle: "Nối khi máy đứng",
+  no_data: "Thiếu dữ liệu",
+  pending: "Chờ chấm",
+  manual: "Bấm tay (cũ)",
+};
+// Tên ngắn của luật (analysis.detect_anomalies + checks.grade)
+const RULE_LABEL = {
+  dancer_min: "xe con chạm cữ cạn",
+  dancer_splice_low: "xe con tụt sâu khi nối",
+  brake_clamp_long_A: "kẹp phanh A lâu",
+  brake_clamp_long_B: "kẹp phanh B lâu",
+  brake_sat_A: "phanh A bão hoà",
+  brake_sat_B: "phanh B bão hoà",
+  brake_range_A: "phanh A vượt dải",
+  brake_range_B: "phanh B vượt dải",
+  brake_jump: "phanh A nhảy bậc",
+  speed_zero: "tốc độ về 0",
+  speed_drop: "tốc độ tụt nhanh",
+  torque_high: "lực căng cao",
+  pid_reset: "PID tụt ngoài lúc nối",
+  torque_jump: "mô-men nhảy",
+  speed_limit_zero: "giới hạn tốc độ về 0",
+  at_left: "xe con ở cữ trái",
+  stop_after_splice: "máy dừng ≤ 30 s sau nối",
+};
+const ruleText = (r) => RULE_LABEL[r] || r;
+
+const isoDay = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// Khoảng ngày mặc định = 7 ngày tới HÔM NAY, tính lại mỗi lần mở tab (màn hình mở qua đêm vẫn đúng)
+// cho tới khi người dùng tự chọn ngày (autoRange = false).
+const abnFilter = { machine: "ALL", from: "", to: "", verdict: "", autoRange: true };
+function defaultRange() {
+  const to = new Date();
+  abnFilter.from = isoDay(new Date(to.getTime() - 6 * 86400000));
+  abnFilter.to = isoDay(to);
+}
+defaultRange();
+let issueTypes = null; // [{code, label}]
+let abnItems = [];
+
+function syncAbnInputs() {
+  $("#abn-machine").value = abnFilter.machine;
+  $("#abn-from").value = abnFilter.from;
+  $("#abn-to").value = abnFilter.to;
+  $("#abn-verdict").value = abnFilter.verdict;
+}
+
+function abnMessage(text, tone = "error") {
+  const el = $("#abn-msg");
+  el.className = `ev-msg ${tone}`;
+  el.textContent = text || "";
+  el.hidden = !text;
+}
+
+(function initAbnFilter() {
+  const sel = $("#abn-machine");
+  sel.innerHTML =
+    `<option value="ALL">Tất cả</option>` +
+    Object.entries(DEVICE_LABEL)
+      .map(([code, name]) => `<option value="${code}">${esc(name)}</option>`)
+      .join("");
+  syncAbnInputs();
+  const apply = (ev) => {
+    if (ev && (ev.target.id === "abn-from" || ev.target.id === "abn-to")) abnFilter.autoRange = false;
+    abnFilter.machine = $("#abn-machine").value;
+    abnFilter.from = $("#abn-from").value;
+    abnFilter.to = $("#abn-to").value;
+    abnFilter.verdict = $("#abn-verdict").value;
+    renderAbnList();
+  };
+  ["#abn-machine", "#abn-verdict", "#abn-from", "#abn-to"].forEach((s) => $(s).addEventListener("change", apply));
+  $("#abn-reload").addEventListener("click", apply);
+})();
 
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
     $("#tab-live").hidden = btn.dataset.tab !== "live";
     $("#tab-abn").hidden = btn.dataset.tab !== "abn";
-    if (btn.dataset.tab === "abn") renderAbnList();
+    if (btn.dataset.tab === "abn") {
+      if (abnFilter.autoRange) defaultRange();
+      syncAbnInputs();
+      renderAbnList();
+    }
   });
 });
 
-async function renderAbnList() {
-  try {
-    const data = await getJSON("/api/events?limit=60");
-    const evs = (data.events || []).filter((e) => e.kind === "splice" || e.kind === "break");
-    $("#abn-events").innerHTML = evs.length
-      ? evs
-          .map(
-            (e) => `<li>
-              <span class="ts">${e.ts.replace("T", " ")}</span>
-              <span class="tag ${e.kind}">${KIND_LABEL[e.kind] || e.kind}</span>
-              ${dataTag(e)}
-              <span class="ev-note">${esc(e.note)}</span>
-              <button class="btn ghost" type="button" data-abn="${e.id}">Tra cứu</button>
-            </li>`,
-          )
-          .join("")
-      : `<li class="empty">Chưa có lần nối/đứt nào trong bộ nhớ</li>`;
-  } catch {
-    /* API chưa sẵn sàng */
+function abnQuery(extra = {}) {
+  const p = new URLSearchParams();
+  if (abnFilter.from) p.set("from", abnFilter.from);
+  if (abnFilter.to) p.set("to", abnFilter.to);
+  Object.entries(extra).forEach(([k, v]) => v && p.set(k, v));
+  return p.toString();
+}
+
+async function fetchAbn(url) {
+  const res = await fetch(url, { cache: "no-store" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : `Lỗi ${res.status}`);
+  return body;
+}
+
+function renderStats(stats) {
+  const rows = stats.machines || [];
+  const labels = stats.issue_labels || {};
+  if (!rows.length) {
+    $("#abn-stats").innerHTML = `<tbody><tr><td class="muted">Chưa có lần nối nào trong khoảng ngày này</td></tr></tbody>`;
+    return;
   }
+  const pct = (n, t) => (t ? ` <small>${Math.round((n / t) * 100)}%</small>` : "");
+  $("#abn-stats").innerHTML = `
+    <thead><tr>
+      <th scope="col">Vị trí</th><th scope="col">Lần nối</th>
+      <th scope="col">Bình thường</th><th scope="col">Cảnh báo</th><th scope="col">Bất thường</th>
+      <th scope="col">Máy dừng sau nối</th><th scope="col" title="Máy đã đứng từ trước khi nối — không tính là dừng/bất thường">Nối khi máy đứng</th>
+      <th scope="col">Thiếu dữ liệu</th><th scope="col">Chờ chấm</th>
+      <th scope="col">Đánh dấu vấn đề</th><th scope="col">Luật hay gặp</th>
+    </tr></thead>
+    <tbody>${rows
+      .map((s) => {
+        const issues = Object.entries(s.issues || {})
+          .map(([k, n]) => `${esc(labels[k] || k)} ${n}`)
+          .join(" · ");
+        const top = (s.top_rules || []).map(([r, n]) => `${esc(ruleText(r))} ${n}`).join(" · ");
+        return `<tr>
+          <td>${esc(s.name || s.machine)}</td>
+          <td class="num">${s.splices}${s.manual ? ` <small class="muted">(+${s.manual} bấm tay cũ)</small>` : ""}</td>
+          <td class="num">${s.normal}${pct(s.normal, s.splices)}</td>
+          <td class="num">${s.warning}${pct(s.warning, s.splices)}</td>
+          <td class="num v-abnormal">${s.abnormal}${pct(s.abnormal, s.splices)}</td>
+          <td class="num v-stopped">${s.stopped}${pct(s.stopped, s.splices)}</td>
+          <td class="num">${s.idle ?? 0}</td>
+          <td class="num">${s.no_data}</td>
+          <td class="num">${s.pending}</td>
+          <td>${issues || "—"}</td>
+          <td>${top || "—"}</td>
+        </tr>`;
+      })
+      .join("")}</tbody>`;
+}
+
+function abnItemHtml(x) {
+  const rules = x.rules.length ? x.rules.map(ruleText).join(", ") : "";
+  const mark = x.mark
+    ? `<span class="tag mark" title="${esc(x.mark.note || "")}">⚑ ${esc(x.mark.label)}</span>`
+    : "";
+  const canMark = x.status !== "manual";
+  return `<li data-id="${x.id}">
+    <span class="ts">${x.ts.replace("T", " ").slice(0, 19)}</span>
+    <span class="tag mc">${esc(DEVICE_LABEL[x.machine] || x.machine)}</span>
+    <span class="tag v-${esc(x.status)}">${esc(VERDICT_LABEL[x.status] || x.status)}</span>
+    ${x.stale ? `<span class="tag stale" title="Chấm theo luật/ngưỡng cũ — đang chờ chấm lại hoặc mẫu đã hết hạn">luật cũ</span>` : ""}
+    ${mark}
+    <span class="ev-note">${esc(rules)}${x.mark && x.mark.note ? ` <i>· ${esc(x.mark.note)}</i>` : ""}</span>
+    ${canMark ? `<button class="btn ghost" type="button" data-mark="${x.id}">${x.mark ? "Sửa đánh dấu" : "Đánh dấu"}</button>` : ""}
+    <button class="btn ghost" type="button" data-abn="${x.id}">Tra cứu</button>
+  </li>`;
+}
+
+async function renderAbnList() {
+  abnMessage("");
+  const m = abnFilter.machine;
+  try {
+    const [list, stats] = await Promise.all([
+      fetchAbn(`/api/splice-checks?${abnQuery({ machine: m, verdict: abnFilter.verdict, limit: "1000" })}`),
+      fetchAbn(`/api/splice-checks/stats?${abnQuery()}`),
+    ]);
+    if (m !== "ALL") stats.machines = (stats.machines || []).filter((s) => s.machine === m);
+    renderStats(stats);
+    abnItems = list.items || [];
+    $("#abn-events").innerHTML = abnItems.length
+      ? abnItems.map(abnItemHtml).join("")
+      : `<li class="empty">Không có lần nối nào khớp bộ lọc</li>`;
+    return abnItems;
+  } catch (err) {
+    abnMessage(err.message || "Không tải được danh sách lần nối");
+    $("#abn-stats").innerHTML = "";
+    $("#abn-events").innerHTML = `<li class="empty">—</li>`;
+    return [];
+  }
+}
+
+async function openMarkForm(id) {
+  document.querySelectorAll(".mark-form").forEach((f) => f.remove());
+  const li = $(`#abn-events li[data-id="${id}"]`);
+  if (!li) return;
+  if (!issueTypes) {
+    try {
+      issueTypes = (await fetchAbn("/api/issue-types")).issues;
+    } catch (err) {
+      abnMessage(err.message);
+      return;
+    }
+  }
+  const item = abnItems.find((x) => String(x.id) === String(id)) || {};
+  const cur = item.mark || {};
+  const form = document.createElement("li");
+  form.className = "mark-form";
+  form.innerHTML = `
+    <span class="muted">Đánh dấu lần nối ${esc((item.ts || "").replace("T", " ").slice(0, 19))}
+      · ${esc(DEVICE_LABEL[item.machine] || item.machine || "")}</span>
+    <select class="mk-issue" aria-label="Loại vấn đề">
+      ${issueTypes.map((t) => `<option value="${t.code}" ${t.code === cur.issue ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
+    </select>
+    <input class="mk-note" type="text" maxlength="255" placeholder="Ghi chú (không bắt buộc)" value="${esc(cur.note || "")}">
+    <button class="btn danger mk-save" type="button">Lưu</button>
+    ${item.mark ? `<button class="btn ghost mk-del" type="button">Bỏ đánh dấu</button>` : ""}
+    <button class="btn ghost mk-cancel" type="button">Huỷ</button>`;
+  li.after(form);
+  form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  form.querySelector(".mk-cancel").addEventListener("click", () => form.remove());
+  form.querySelector(".mk-save").addEventListener("click", async () => {
+    try {
+      const res = await fetch(`/api/splice-marks/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ issue: form.querySelector(".mk-issue").value, note: form.querySelector(".mk-note").value.trim() }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : `Lỗi ${res.status}`);
+      abnMessage(`Đã đánh dấu: ${body.label}`, "ok");
+      await renderAbnList();
+    } catch (err) {
+      abnMessage(err.message || "Không lưu được");
+    }
+  });
+  const del = form.querySelector(".mk-del");
+  if (del)
+    del.addEventListener("click", async () => {
+      try {
+        const res = await fetch(`/api/splice-marks/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error(`Lỗi ${res.status}`);
+        abnMessage("Đã bỏ đánh dấu", "ok");
+        await renderAbnList();
+      } catch (err) {
+        abnMessage(err.message || "Không bỏ được đánh dấu");
+      }
+    });
 }
 
 const fmtVal = (v) => (typeof v === "boolean" ? (v ? "CÓ" : "—") : fmt(v, 0));
@@ -711,6 +999,8 @@ async function showAbnormal(id) {
 }
 
 $("#abn-events").addEventListener("click", (ev) => {
+  const mk = ev.target.closest("[data-mark]");
+  if (mk) return openMarkForm(mk.dataset.mark);
   const btn = ev.target.closest("[data-abn]");
   if (btn) showAbnormal(btn.dataset.abn);
 });
@@ -746,11 +1036,19 @@ $("#table-toggle").addEventListener("click", (ev) => {
 
 (async function init() {
   try {
-    const tags = await getJSON("/api/tags");
-    if (tags.thresholds) thresholds = { ...thresholds, ...tags.thresholds };
+    const list = (await getJSON("/api/machines")).machines || [];
+    if (list.length) {
+      machineList = list
+        .slice()
+        .sort((a, b) => (a.sort_no ?? 99) - (b.sort_no ?? 99))
+        .map((m) => ({ code: m.code, name: m.name || DEVICE_LABEL[m.code] || m.code, host: m.host, provisional: !!m.provisional }));
+      if (!machineInfo(machine)) machine = machineInfo(DEFAULT_MACHINE) ? DEFAULT_MACHINE : machineList[0].code;
+    }
   } catch {
-    /* dùng ngưỡng mặc định */
+    /* dùng danh sách mặc định */
   }
+  renderMachineBar();
+  await loadThresholds(machine, machineGen);
   await pollHealth();
   await Promise.all([pollLive(), refreshSamples(), refreshEvents()]);
 

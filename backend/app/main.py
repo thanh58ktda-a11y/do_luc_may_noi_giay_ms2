@@ -31,8 +31,8 @@ async def lifespan(app: FastAPI):
     buffer = SpoolBuffer(settings.spool_path, settings.buffer_hours, legacy_json=settings.buffer_path)
     cfg = load_config()
     hub = Hub(cfg, buffer, db_ok)
+    set_collector(hub)  # trước start(): luồng chấm (GĐ4) cần ngưỡng từng máy ngay vòng đầu
     hub.start()
-    set_collector(hub)
     log.info(
         "Thu thập %.0f Hz · %d máy: %s · MySQL: %s",
         cfg.poll_hz,

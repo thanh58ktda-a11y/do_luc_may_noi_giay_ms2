@@ -44,6 +44,36 @@ def _sample_table(name: str) -> Table:
 samples2 = _sample_table("samples2")
 splice_samples = _sample_table("splice_samples")
 
+# GĐ4: kết quả chấm từng lần nối/đứt — tạo bằng backend/migrations/feat002_gd4_up.sql.
+splice_checks = Table(
+    "splice_checks",
+    partitioned,  # cũng không để create_all tạo (bảng thiếu thì luồng chấm tự tắt)
+    Column("event_id", BigInteger, primary_key=True, autoincrement=False),
+    Column("machine", CHAR(2, charset="ascii"), nullable=False),
+    Column("ts", DATETIME(fsp=3), nullable=False),
+    Column("kind", String(16), nullable=False),
+    Column("verdict", String(16), nullable=False),
+    Column("n_serious", SMALLINT(unsigned=True), nullable=False),
+    Column("n_warning", SMALLINT(unsigned=True), nullable=False),
+    Column("rules", String(512), nullable=False, default=""),
+    Column("post_check", String(24)),
+    Column("min_dancer", SmallInteger),
+    Column("speed_at_30s", SMALLINT(unsigned=True)),
+    Column("n_samples", SMALLINT(unsigned=True), nullable=False),
+    Column("rules_ver", String(32), nullable=False),
+    Column("checked_at", DATETIME, nullable=False),
+)
+
+# GĐ4: vấn đề người vận hành đánh dấu cho một lần nối (luồng chấm không ghi bảng này).
+splice_marks = Table(
+    "splice_marks",
+    partitioned,
+    Column("event_id", BigInteger, primary_key=True, autoincrement=False),
+    Column("issue", String(32), nullable=False),
+    Column("note", String(255), nullable=False, default=""),
+    Column("marked_at", DATETIME(fsp=3), nullable=False),
+)
+
 
 class Event(Base):
     """Sự kiện: nối giấy (tự động từ X10), đứt giấy, ghi chú — theo máy."""

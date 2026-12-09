@@ -50,10 +50,13 @@
     }
   },
   "machines": [
-    {"code": "GM", "name": "Giấy mặt", "host": "192.168.111.16"},
+    {"code": "GM", "name": "Giấy mặt", "host": "192.168.111.16",
+     "thresholds": {"pid_rst_lo": 2000, "pid_rst_hi": 2500}},
     {"code": "SB", "name": "Sóng B",   "host": "192.168.111.15"},
-    {"code": "MB", "name": "Mặt B",    "host": "192.168.111.14"},
+    {"code": "MB", "name": "Mặt B",    "host": "192.168.111.14",
+     "thresholds": {"pid_rst_lo": 1800, "pid_rst_hi": 2000, "ao_zero_speed": 10, "brake_base_speed": 15}},
     {"code": "SC", "name": "Sóng C",   "host": "192.168.111.13", "thresholds_verified": true},
-    {"code": "MC", "name": "Mặt C",    "host": "192.168.111.12"}
+    {"code": "MC", "name": "Mặt C",    "host": "192.168.111.12",
+     "thresholds": {"ao_zero_speed": 10, "brake_base_speed": 15}}
   ]
 }
