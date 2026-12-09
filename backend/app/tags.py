@@ -39,9 +39,11 @@ DEFAULT_THRESHOLDS: dict[str, float] = {
 # Số đo thật samples2 08–09/12/2026: SC/SB nằm ở 1800 (3363 / 1740 mẫu khi chạy), GM/MB/MC kẹp trần ở 2000
 # (MC 2858 mẫu, liền tới 837 s), số mẫu đúng 1800 chỉ 0/0/3 — chương trình PLC các máy này khác file ladder SC
 # (kiểm toán DB3-01, anh Dũng chọn "đặt mức riêng cho từng máy" 09/12/2026).
+# Sàn (DB4-01, anh Dũng chọn "MB 20, GM 70" 09/12/2026): MB kẹp ở 20 (994 mẫu, 0 mẫu dưới 20, liền tới 93,7 s);
+# GM chủ yếu ở 70 (1228 mẫu, 0 mẫu dưới 70) — GM còn các bậc 100/150 chưa giải thích, chờ ladder GM.
 MACHINE_THRESHOLDS: dict[str, dict[str, float]] = {
-    "GM": {"brake_cap_level": 2000.0},
-    "MB": {"brake_cap_level": 2000.0},
+    "GM": {"brake_cap_level": 2000.0, "brake_floor_level": 70.0},
+    "MB": {"brake_cap_level": 2000.0, "brake_floor_level": 20.0},
     "MC": {"brake_cap_level": 2000.0},
 }
 
