@@ -28,3 +28,14 @@
 - 2026-12-09 subagent deep_audit_gdb r4 APPROVED (md5 + git status 2 thư mục không đổi). DB4-01 MEDIUM: sàn MB 20 (rõ), GM 70/100/150 (chưa rõ) → hỏi anh sau commit. DB4-02 LOW test B13 + _thr; DB4-03/04 INFO. Commit GĐ B.
 - 2026-12-09 anh Dũng (DB4-01), nguyên văn: "MB 20, GM 70". claude: MACHINE_THRESHOLDS GM brake_floor_level 70, MB 20. Test: B13 theo mức mới, B13c _thr khi không có collector (DB4-02), B16 số thật MB 09:25–09:45 (sàn 20 → 2 brake_floor, sàn 100 → 3). Test r8: gd_b 35/35, gd_a 48/48, api 12/12. Giao deep_audit_gdb_r5.
 - 2026-12-09 subagent deep_audit_gdb r5 APPROVED (md5 + git status 2 thư mục không đổi). DB5-01 LOW test _thr khi có collector nhưng máy bỏ khỏi cấu hình; DB5-02 INFO B16 chỉ samples2; DB5-03 INFO GM bậc 100/150 chờ ladder GM; DB5-04 INFO MC 8 brake_cap sau 11:20 (dài nhất 87 s) → báo anh. Commit sàn GM/MB.
+
+## 10/12/2026 — Gộp main (PR #1: FEAT-002 GĐ4 + FIX-002) vào nhánh FEAT-003 để gỡ xung đột PR #2
+- Xung đột 4 file: README.md, analysis.py, api.py, tags.py. Anh Dũng: "Gộp theo đề xuất".
+- Gộp: phanh B giữ luật vượt dải, bỏ khỏi bão hoà/nhảy bậc/kẹp; "đang chạy" = brake_base_speed theo máy (bỏ run_speed_min);
+  pid_reset = luật FEAT-003 (chỉ SC) với dải pid_rst_lo/hi theo máy; brake_out_of_range bắt cả giá trị âm; RULES_VER g6.0.
+- Test: gd_a 48/48, gd_b 35/35, api 11/12 (A1 chỉ lệch rules_ver F3 → g6.0), fix002 38/46 (8 ca = luật đã thay có chủ đích).
+  FEAT-002 brake_range/gd4 real không chạy được (DB thật chưa feat003_up) → thay bằng chấm lại 409 sự kiện thật (chỉ SELECT):
+  10 đổi kết luận (8 → warning do brake_floor/brake_cap, 2 → normal do bỏ pid_reset cũ), 0 bất thường mới (merge_compare_main_vs_merged.log).
+- deep_audit_merge r1 (opus): APPROVED. Sửa DM1-01 (README §11 sao lưu theo XAMPP + kiểm 0 byte), DM1-05 (script so lưu ở test_logs/merge_compare.py).
+  Để lại: DM1-02 (run_speed_min thừa trong config/tags.json — vùng cấm), DM1-03 (nhãn frontend brake_floor/brake_cap/neg_cmd/pid_reset → GĐ C),
+  DM1-04 (cập nhật kỳ vọng test FIX-002), DM1-06 (phanh A âm ra cả brake_range_A và neg_cmd — chờ anh quyết), DM1-08 (dải theo máy chỉ tác dụng ở SC).

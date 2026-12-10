@@ -21,10 +21,15 @@ from . import db
 from .analysis import (
     AUTO_NOTE_PREFIX,
     DIGITAL_KEYS,
+    PACKED_KEYS,
     SIGNAL_KEYS,
+    DIAG_POST_S,
+    DIAG_PRE_S,
     data_quality,
     detect_anomalies,
+    diagnose,
     is_real,
+    scan_anomalies,
 )
 from .config import get_settings
 from . import checks
@@ -80,13 +85,14 @@ def _machine(code: str | None):
 
 
 def _thr(code: str) -> dict:
-    """Ngưỡng của máy; máy đã bỏ khỏi cấu hình (sự kiện cũ) thì dùng ngưỡng chung."""
+    """Ngưỡng của máy; máy đã bỏ khỏi cấu hình (sự kiện cũ) thì dùng ngưỡng chung + mặc định theo máy."""
+    from .tags import DEFAULT_THRESHOLDS, MACHINE_THRESHOLDS
     hub = collector
+    per = MACHINE_THRESHOLDS.get(str(code).upper(), {})
     if hub is None:
-        from .tags import DEFAULT_THRESHOLDS
-        return dict(DEFAULT_THRESHOLDS)
+        return {**DEFAULT_THRESHOLDS, **per}
     mc = hub.get(code)
-    return mc.spec.thresholds if mc is not None else hub.cfg.thresholds
+    return mc.spec.thresholds if mc is not None else {**hub.cfg.thresholds, **per}
 
 
 def _pct(v):
@@ -95,7 +101,7 @@ def _pct(v):
 
 def _live_out(row: dict) -> dict:
     out = {"ts": row["ts"].isoformat(timespec="milliseconds")}
-    out.update({k: row.get(k) for k in (*SIGNAL_KEYS, *DIGITAL_KEYS)})
+    out.update({k: row.get(k) for k in (*SIGNAL_KEYS, *DIGITAL_KEYS, *PACKED_KEYS)})
     out["machine"] = row.get("machine")
     out["provisional"] = bool(row.get("provisional"))
     out["ok"] = bool(row.get("ok"))
@@ -279,6 +285,15 @@ def tags(machine: str = Query(DEFAULT_MACHINE)) -> dict:
     dev = mc.spec.device
     items = [{"key": t.key, "label": t.label, "unit": t.unit, "addr": t.addr, "area": area, "slow": t.slow}
              for area, group in (("holding", dev.holding), ("coil", dev.coils)) for t in group.values()]
+    items += [{"key": b.key, "label": b.label, "unit": "bit", "addr": b.addr, "area": "coil", "slow": False}
+              for b in dev.bit_blocks.values()]
+    for blk in dev.rotate:  # khối luân phiên (FEAT-003 §3.2)
+        if blk.area == "coil":
+            items.append({"key": blk.key, "label": blk.label, "unit": "bit", "addr": blk.addr, "area": "coil",
+                          "slow": True})
+        else:
+            items += [{"key": f.key, "label": f.label, "unit": f.unit, "addr": blk.addr + f.offset,
+                       "area": "holding", "slow": True} for f in blk.fields]
     return {
         "machine": mc.code,
         "poll_hz": hub.cfg.poll_hz,
@@ -526,7 +541,10 @@ def _anomalies(event: dict, real: list[dict]) -> list[dict]:
     if not real:
         return []
     splice_at = event["ts_dt"] if event.get("kind") == "splice" else None
-    return detect_anomalies(real, _thr(event["machine"]), splice_at=splice_at)
+    out = detect_anomalies(real, _thr(event["machine"]), splice_at=splice_at, machine=event["machine"])
+    # Trang hiện có gán mọi mức ≠ serious thành "CẢNH BÁO" → chưa trả mức info tới khi làm giao diện
+    # GĐ C (kiểm toán DB1-03). Mức info vẫn có đủ trong /diagnosis.
+    return [a for a in out if a["level"] != "info"]
 
 
 def _event_out(event: dict) -> dict:
@@ -842,3 +860,51 @@ def delete_splice_mark(event_id: int) -> dict:
     except SQLAlchemyError as exc:
         raise HTTPException(503, f"MySQL không sẵn sàng: {exc}") from exc
     return {"event_id": event_id, "deleted": n}
+
+
+# ------------------------------------------------------------------ FEAT-003 GĐ B
+
+SCAN_MAX_S = 2 * 3600  # /scan tối đa 2 giờ (plan §4.3c)
+
+
+@router.get("/events/{event_id}/diagnosis")
+def event_diagnosis(event_id: int) -> dict:
+    """Chỉ số chẩn đoán một lần nối theo logic chương trình PLC (plan FEAT-003 §4.2), cửa sổ −10…+40 s."""
+    event, rows = _load_event(event_id, int(DIAG_PRE_S), int(DIAG_POST_S))
+    if event.get("kind") != "splice":
+        raise HTTPException(400, "Chỉ chẩn đoán sự kiện nối (kind = splice)")
+    real = [r for r in rows if is_real(r)]
+    out = diagnose(real, event["ts_dt"], _thr(event["machine"]), event["machine"])
+    return {"event": _event_out(event), **out}
+
+
+@router.get("/m/{code}/scan")
+def machine_scan(
+    code: str,
+    start: datetime = Query(..., alias="from"),
+    end: datetime = Query(..., alias="to"),
+) -> dict:
+    """Quét lịch sử một máy (≤ 2 giờ): các luật không phụ thuộc lần nối (plan FEAT-003 §4.3c).
+
+    Dùng khi tra một lần đứt giấy không có X10.
+    """
+    mc = _machine(code)
+    # Có múi giờ (vd ...Z) → đổi về giờ máy chủ rồi bỏ tzinfo (mốc trong DB là giờ máy, không múi giờ) (DB1-08)
+    start, end = (t.astimezone().replace(tzinfo=None) if t.tzinfo else t for t in (start, end))
+    span = (end - start).total_seconds()
+    if span <= 0 or span > SCAN_MAX_S:
+        raise HTTPException(400, f"Khoảng quét phải > 0 và ≤ {SCAN_MAX_S // 3600} giờ")
+    rows, source = _window_rows(mc.code, start, end)
+    real = [r for r in rows if is_real(r)]
+    splice_ts: list[datetime] = []
+    if source == "db":
+        try:
+            with Session() as session:
+                splice_ts = [e.ts for e in session.execute(
+                    select(Event).where(Event.machine == mc.code, Event.kind == "splice",
+                                        Event.ts >= start, Event.ts <= end)).scalars()]
+        except SQLAlchemyError:
+            splice_ts = []
+    out = scan_anomalies(real, _thr(mc.code), splice_ts, machine=mc.code)
+    return {"machine": mc.code, "from": start.isoformat(timespec="seconds"), "to": end.isoformat(timespec="seconds"),
+            "source": source, "count": len(real), "total": len(out["anomalies"]), **out}

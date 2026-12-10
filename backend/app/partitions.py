@@ -19,6 +19,10 @@ from sqlalchemy import text
 log = logging.getLogger(__name__)
 
 TABLES = {"samples2": "day", "splice_samples": "month"}
+# FEAT-003: cột mới phải có, 4 ngõ ra analog phải có dấu (backend/migrations/feat003_up.sql)
+FEAT003_COLS = ("sv", "err", "ki_off", "torque_cmd", "torque_dir", "pass_torque", "base_max_b",
+                "rev_pulses", "xbits", "ybits", "mbits")
+FEAT003_SIGNED = ("brake_a", "brake_b", "torque_ao", "speed_ao")
 AHEAD_DAYS = 7  # luôn có sẵn phân vùng cho hôm nay + 7 ngày tới
 LOCK_WAIT_S = 5
 
@@ -41,7 +45,8 @@ def list_partitions(conn, table: str) -> list[tuple[str, datetime | None]]:
 
 
 def schema_ready(conn) -> tuple[bool, str]:
-    """Đã chạy feat002_up.sql chưa: 2 bảng có phân vùng pmax, events có cột machine."""
+    """Đã chạy feat002_up.sql + feat003_up.sql chưa: 2 bảng có phân vùng pmax, events có cột machine,
+    đủ cột FEAT-003 và 4 ngõ ra analog có dấu. Chưa đủ → backend chỉ ghi bộ đệm, không ghi DB."""
     for table in TABLES:
         parts = list_partitions(conn, table)
         if not parts:
@@ -56,6 +61,21 @@ def schema_ready(conn) -> tuple[bool, str]:
     ).scalar()
     if not has_machine:
         return False, "Bảng events chưa có cột machine — chưa chạy feat002_up.sql"
+    for table in TABLES:
+        cols = dict(conn.execute(
+            text(
+                "SELECT COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS "
+                "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t"
+            ),
+            {"t": table},
+        ).all())
+        missing = [c for c in FEAT003_COLS if c not in cols]
+        if missing:
+            return False, f"Bảng `{table}` thiếu cột {', '.join(missing)} — chưa chạy backend/migrations/feat003_up.sql"
+        unsigned = [c for c in FEAT003_SIGNED if "unsigned" in str(cols.get(c, "")).lower()]
+        if unsigned:
+            return False, (f"Bảng `{table}`: cột {', '.join(unsigned)} còn không dấu — "
+                           "chưa chạy backend/migrations/feat003_up.sql")
     return True, ""
 
 

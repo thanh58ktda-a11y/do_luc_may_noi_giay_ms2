@@ -1,0 +1,15 @@
+ M README.md
+ M backend/app/api.py
+ M backend/app/machine.py
+ M backend/app/models.py
+ M backend/app/tags.py
+ M backend/frontend/app.js
+ M backend/frontend/index.html
+ M backend/frontend/style.css
+ M config/tags.json
+ M docs/plc-map.md
+?? .orchestration/work/FEAT-003-chan-doan-dut-giay-theo-plc/evidence/mc_311_video/
+?? .orchestration/work/FEAT-004-thu-thap-dau-song-ghep-lop/plan.md
+?? .orchestration/work/FEAT-004-thu-thap-dau-song-ghep-lop/state.json
+?? .orchestration/work/FEAT-004-thu-thap-dau-song-ghep-lop/test_logs/
+?? .orchestration/work/FIX-003-ghi-cau-va-nhan-r3905/
